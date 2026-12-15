@@ -117,6 +117,30 @@ def local_slope(z: np.ndarray, res: float, smooth_px: int = 3) -> np.ndarray:
     return out
 
 
+def local_relief(z: np.ndarray, res: float, window_m: float) -> np.ndarray:
+    """Highest minus lowest elevation in a square window around each DEM cell.
+
+    With the window about one brain coral wavelength across, this is the
+    base-to-crest height of the ridges. Cells whose window touches a gap
+    are NaN.
+    """
+    size = max(3, int(round(window_m / res)) | 1)
+    z = np.asarray(z, dtype=np.float32)
+    valid = np.isfinite(z)
+    hi = ndimage.maximum_filter(np.where(valid, z, -np.inf), size, mode="nearest")
+    lo = ndimage.minimum_filter(np.where(valid, z, np.inf), size, mode="nearest")
+    out = (hi - lo).astype(np.float32)
+    out[~ndimage.minimum_filter(valid, size, mode="nearest")] = np.nan
+    return out
+
+
+def share_at_most(values: np.ndarray, region_grid: np.ndarray, code: int, limit: float) -> float:
+    """Fraction of a region's valid cells whose value is at most ``limit``."""
+    v = np.asarray(values)[(region_grid == code)]
+    v = v[np.isfinite(v)]
+    return float((v <= limit).mean()) if len(v) else float("nan")
+
+
 def sample_grid(
     grid: np.ndarray, grid_transform: Affine, image_transform: Affine, rows: np.ndarray, cols: np.ndarray
 ) -> np.ndarray:
