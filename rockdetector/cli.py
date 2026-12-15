@@ -132,17 +132,29 @@ def cmd_analyze(args: argparse.Namespace) -> None:
     rocks["rel_elev_m"], rocks["slope_deg"] = analysis.sample_terrain(
         maps, image_transform, rocks["row"].to_numpy(), rocks["col"].to_numpy()
     )
+    rocks["local_slope_deg"] = analysis.sample_grid(
+        maps.local_slope_deg,
+        maps.transform,
+        image_transform,
+        rocks["row"].to_numpy(),
+        rocks["col"].to_numpy(),
+    )
     grid = analysis.terrain_region_grid(maps, image_transform, shape, brain, valid_small)
     min_d = args.min_diameter if args.min_diameter is not None else args.min_px * geometry.scale_m
     print(f"Counting rocks at least {min_d:.2f} m across ({min_d / geometry.scale_m:.1f} px)")
     summary = analysis.region_summary(rocks, areas, min_diameter_m=min_d)
     bins = np.linspace(-args.max_rel, args.max_rel, 21)
     enrich = analysis.elevation_enrichment(rocks, maps, grid, bins, min_diameter_m=min_d)
+    slope_bins = np.arange(0, 31, 1.0)
+    slope_plane = analysis.slope_enrichment(rocks, maps, grid, slope_bins, min_diameter_m=min_d)
+    slope_local = analysis.slope_enrichment(rocks, maps, grid, slope_bins, min_diameter_m=min_d, local=True)
     out = Path(args.outdir)
     out.mkdir(parents=True, exist_ok=True)
     rocks.to_csv(out / "rocks_with_terrain.csv", index=False)
     summary.to_csv(out / "region_summary.csv", index=False)
     enrich.to_csv(out / "elevation_enrichment.csv", index=False)
+    slope_plane.to_csv(out / "slope_enrichment.csv", index=False)
+    slope_local.to_csv(out / "local_slope_enrichment.csv", index=False)
     sfd = analysis.size_frequency_table(rocks, areas, min_diameter_m=min_d)
     sfd.to_csv(out / "size_frequency.csv", index=False)
     plot_size_frequency(sfd, out / "size_frequency.png")

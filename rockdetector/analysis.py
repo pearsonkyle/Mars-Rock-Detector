@@ -54,6 +54,7 @@ class TerrainMaps:
     slope_deg: np.ndarray
     transform: Affine
     resolution_m: float
+    local_slope_deg: np.ndarray | None = None
 
 
 def _box_moment(values: np.ndarray, px: np.ndarray, py: np.ndarray) -> np.ndarray:
@@ -99,7 +100,7 @@ def terrain_maps(
         rel[r0 : r0 + rows] = r_blk[keep]
         slope[r0 : r0 + rows] = s_blk[keep] / res
     slope = np.degrees(np.arctan(slope)).astype(np.float32)
-    return TerrainMaps(rel, slope, transform, res)
+    return TerrainMaps(rel, slope, transform, res, local_slope_deg=local_slope(z, res))
 
 
 def _plane_fit(z: np.ndarray, size: int) -> tuple[np.ndarray, np.ndarray]:
@@ -135,21 +136,52 @@ def _plane_fit(z: np.ndarray, size: int) -> tuple[np.ndarray, np.ndarray]:
     return rel.astype(np.float32), grad
 
 
+def local_slope(z: np.ndarray, res: float, smooth_px: int = 3) -> np.ndarray:
+    """Slope in degrees at the DEM's own posting, lightly smoothed.
+
+    Unlike the plane-fit slope, which describes the ~100 m surface, this
+    resolves the flanks of individual brain coral ridges and troughs.
+    """
+    valid = np.isfinite(z)
+    # float32 throughout: a full HiRISE DTM has ~10^8 cells
+    zf = np.where(valid, z, 0.0).astype(np.float32)
+    n = ndimage.uniform_filter(valid.astype(np.float32), smooth_px, mode="nearest")
+    zs = ndimage.uniform_filter(zf, smooth_px, mode="nearest")
+    del zf
+    zs /= np.maximum(n, 1e-6)
+    gy, gx = np.gradient(zs, res)
+    del zs
+    out = np.hypot(gx, gy)
+    del gx, gy
+    np.arctan(out, out=out)
+    np.degrees(out, out=out)
+    out[(n < 0.99) | ~valid] = np.nan
+    return out
+
+
+def sample_grid(
+    grid: np.ndarray, grid_transform: Affine, image_transform: Affine, rows: np.ndarray, cols: np.ndarray
+) -> np.ndarray:
+    """Values of a georeferenced grid at image pixel positions; NaN off the grid."""
+    xs, ys = image_transform @ (np.asarray(cols) + 0.5, np.asarray(rows) + 0.5)
+    dc, dr = ~grid_transform @ (xs, ys)
+    dr = np.floor(dr).astype(np.int64)
+    dc = np.floor(dc).astype(np.int64)
+    h, w = grid.shape
+    ok = (dr >= 0) & (dr < h) & (dc >= 0) & (dc < w)
+    out = np.full(len(dr), np.nan, dtype=np.float32)
+    out[ok] = grid[dr[ok], dc[ok]]
+    return out
+
+
 def sample_terrain(
     maps: TerrainMaps, image_transform: Affine, rows: np.ndarray, cols: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Relative elevation and slope at image pixel positions (georeferenced)."""
-    xs, ys = image_transform @ (np.asarray(cols) + 0.5, np.asarray(rows) + 0.5)
-    dc, dr = ~maps.transform @ (xs, ys)
-    dr = np.floor(dr).astype(np.int64)
-    dc = np.floor(dc).astype(np.int64)
-    h, w = maps.relative_elevation.shape
-    ok = (dr >= 0) & (dr < h) & (dc >= 0) & (dc < w)
-    rel = np.full(len(dr), np.nan, dtype=np.float32)
-    slope = np.full(len(dr), np.nan, dtype=np.float32)
-    rel[ok] = maps.relative_elevation[dr[ok], dc[ok]]
-    slope[ok] = maps.slope_deg[dr[ok], dc[ok]]
-    return rel, slope
+    """Relative elevation and plane slope at image pixel positions (georeferenced)."""
+    return (
+        sample_grid(maps.relative_elevation, maps.transform, image_transform, rows, cols),
+        sample_grid(maps.slope_deg, maps.transform, image_transform, rows, cols),
+    )
 
 
 def terrain_region_grid(
@@ -274,6 +306,53 @@ def region_summary(
     return pd.DataFrame(rows)
 
 
+def terrain_enrichment(
+    rocks: pd.DataFrame,
+    terrain_values: np.ndarray,
+    rock_column: str,
+    region_grid: np.ndarray,
+    bins: np.ndarray,
+    cell_km2: float,
+    min_diameter_m: float = 1.5,
+) -> pd.DataFrame:
+    """Rock density per km² of terrain in bins of a terrain property, by region.
+
+    Dividing rock counts by the terrain area in each bin removes how common
+    each value is, so a flat profile means rocks ignore that property.
+    """
+    out = []
+    for code, region in ((1, "brain_coral"), (0, "outside")):
+        terrain = terrain_values[(region_grid == code)]
+        terrain = terrain[np.isfinite(terrain)]
+        sel = rocks[(rocks["region"] == region) & (rocks["diameter_m"] >= min_diameter_m)]
+        r = sel[rock_column].to_numpy(dtype=float)
+        r = r[np.isfinite(r)]
+        n_t, _ = np.histogram(terrain, bins)
+        n_r, _ = np.histogram(r, bins)
+        area = n_t * cell_km2
+        with np.errstate(divide="ignore", invalid="ignore"):
+            dens = np.where(area > 0, n_r / area, np.nan)
+            err = np.where(area > 0, np.sqrt(n_r) / area, np.nan)
+        ks = stats.ks_2samp(r, terrain) if len(r) > 1 and len(terrain) > 1 else None
+        for i in range(len(bins) - 1):
+            out.append(
+                {
+                    "region": region,
+                    "bin_lo": bins[i],
+                    "bin_hi": bins[i + 1],
+                    "terrain_km2": area[i],
+                    "n_rocks": int(n_r[i]),
+                    "density_per_km2": dens[i],
+                    "density_err": err[i],
+                    "rock_median": float(np.median(r)) if len(r) else np.nan,
+                    "terrain_median": float(np.median(terrain)) if len(terrain) else np.nan,
+                    "ks_stat": ks.statistic if ks else np.nan,
+                    "ks_p": ks.pvalue if ks else np.nan,
+                }
+            )
+    return pd.DataFrame(out)
+
+
 def elevation_enrichment(
     rocks: pd.DataFrame,
     maps: TerrainMaps,
@@ -281,42 +360,50 @@ def elevation_enrichment(
     bins_m: np.ndarray,
     min_diameter_m: float = 1.5,
 ) -> pd.DataFrame:
-    """Rock density per km² in bins of relative elevation, by region.
+    """Rock density per km² in bins of relative elevation, by region."""
+    out = terrain_enrichment(
+        rocks,
+        maps.relative_elevation,
+        "rel_elev_m",
+        region_grid,
+        bins_m,
+        maps.resolution_m**2 / 1e6,
+        min_diameter_m,
+    )
+    return out.rename(
+        columns={
+            "bin_lo": "bin_lo_m",
+            "bin_hi": "bin_hi_m",
+            "rock_median": "rock_median_rel_m",
+            "terrain_median": "terrain_median_rel_m",
+        }
+    )
 
-    Dividing rock counts by the terrain area in each bin removes the
-    shape of the terrain itself, so a flat profile means rocks ignore
-    topography and a rising one means they collect on highs.
+
+def slope_enrichment(
+    rocks: pd.DataFrame,
+    maps: TerrainMaps,
+    region_grid: np.ndarray,
+    bins_deg: np.ndarray,
+    min_diameter_m: float = 1.5,
+    local: bool = False,
+) -> pd.DataFrame:
+    """Rock density per km² in bins of slope, by region.
+
+    ``local=True`` uses the slope at the DEM's own posting (ridge flanks);
+    otherwise the slope of the plane fitted in the analysis box.
     """
-    cell_km2 = maps.resolution_m**2 / 1e6
-    rel = maps.relative_elevation
-    out = []
-    for code, region in ((1, "brain_coral"), (0, "outside")):
-        terrain = rel[(region_grid == code)]
-        terrain = terrain[np.isfinite(terrain)]
-        sel = rocks[(rocks["region"] == region) & (rocks["diameter_m"] >= min_diameter_m)]
-        r = sel["rel_elev_m"].to_numpy()
-        r = r[np.isfinite(r)]
-        n_t, _ = np.histogram(terrain, bins_m)
-        n_r, _ = np.histogram(r, bins_m)
-        area = n_t * cell_km2
-        with np.errstate(divide="ignore", invalid="ignore"):
-            dens = np.where(area > 0, n_r / area, np.nan)
-            err = np.where(area > 0, np.sqrt(n_r) / area, np.nan)
-        ks = stats.ks_2samp(r, terrain) if len(r) > 1 and len(terrain) > 1 else None
-        for i in range(len(bins_m) - 1):
-            out.append(
-                {
-                    "region": region,
-                    "bin_lo_m": bins_m[i],
-                    "bin_hi_m": bins_m[i + 1],
-                    "terrain_km2": area[i],
-                    "n_rocks": int(n_r[i]),
-                    "density_per_km2": dens[i],
-                    "density_err": err[i],
-                    "rock_median_rel_m": float(np.median(r)) if len(r) else np.nan,
-                    "terrain_median_rel_m": float(np.median(terrain)) if len(terrain) else np.nan,
-                    "ks_stat": ks.statistic if ks else np.nan,
-                    "ks_p": ks.pvalue if ks else np.nan,
-                }
-            )
-    return pd.DataFrame(out)
+    if local and maps.local_slope_deg is None:
+        raise ValueError("these terrain maps have no local slope")
+    values, column = (maps.local_slope_deg, "local_slope_deg") if local else (maps.slope_deg, "slope_deg")
+    out = terrain_enrichment(
+        rocks, values, column, region_grid, bins_deg, maps.resolution_m**2 / 1e6, min_diameter_m
+    )
+    return out.rename(
+        columns={
+            "bin_lo": "bin_lo_deg",
+            "bin_hi": "bin_hi_deg",
+            "rock_median": "rock_median_slope_deg",
+            "terrain_median": "terrain_median_slope_deg",
+        }
+    )

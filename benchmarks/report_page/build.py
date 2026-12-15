@@ -27,7 +27,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import rasterio  # noqa: E402
 from PIL import Image  # noqa: E402
-from scipy import ndimage  # noqa: E402
+from scipy import ndimage, stats  # noqa: E402
 from skimage import measure  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -109,6 +109,75 @@ def above_share(enr: pd.DataFrame, region: str) -> float:
     e = enr[enr.region == region]
     total = e.n_rocks.sum()
     return float(e[e.bin_lo_m >= 0].n_rocks.sum() / total) if total else np.nan
+
+
+MIN_KM2 = 0.05  # terrain area a bin needs in each region before its ratio is shown
+MIN_ROCKS = 100  # rocks a bin needs in each region before its ratio is shown
+
+
+def ratio_curve(table: pd.DataFrame, lo: str, hi: str) -> list[list[float]]:
+    """Inside ÷ outside rock density per bin, where both regions have enough terrain and rocks."""
+    p = table.pivot_table(
+        index=[lo, hi], columns="region", values=["density_per_km2", "terrain_km2", "n_rocks"]
+    )
+    pts = []
+    for (a, b), r in p.iterrows():
+        ok = all(
+            r[("terrain_km2", g)] >= MIN_KM2 and r[("n_rocks", g)] >= MIN_ROCKS for g in analysis.REGIONS
+        )
+        if ok:
+            pts.append(
+                [(a + b) / 2, r[("density_per_km2", "brain_coral")] / r[("density_per_km2", "outside")]]
+            )
+    return pts
+
+
+def size_shape(sfd: pd.DataFrame) -> list[list[float]]:
+    """Inside ÷ outside share of rocks in each size bin: 1 everywhere means the same size distribution."""
+    out = []
+    tot = sfd.groupby("region").n.sum()
+    p = sfd.assign(d=sfd.d_lo_m.round(2)).pivot_table(index="d", columns="region", values="n", aggfunc="sum")
+    for d, r in p.iterrows():
+        if min(r.get("brain_coral", 0), r.get("outside", 0)) >= MIN_ROCKS:
+            share = {g: r[g] / tot[g] for g in analysis.REGIONS}
+            out.append([d + 0.125, share["brain_coral"] / share["outside"]])
+    return out
+
+
+def contrast(run: Path, min_d: float, rng: np.random.Generator) -> dict:
+    """Curves and tests that compare brain coral with the terrain around it in one scene."""
+    a = run / "analysis_100m"
+    out: dict = {
+        "rel": ratio_curve(pd.read_csv(a / "elevation_enrichment.csv"), "bin_lo_m", "bin_hi_m"),
+        "size": size_shape(pd.read_csv(a / "size_frequency.csv")),
+    }
+    for name, f in (("lslope", "local_slope_enrichment.csv"), ("pslope", "slope_enrichment.csv")):
+        if (a / f).exists():
+            out[name] = ratio_curve(pd.read_csv(a / f), "bin_lo_deg", "bin_hi_deg")
+    cols = ["region", "diameter_m", "height_m", "local_slope_deg"]
+    r = pd.read_csv(a / "rocks_with_terrain.csv", usecols=lambda c: c in cols)
+    r = r[r.diameter_m >= min_d]
+    tests = {}
+    for key, values in (("diameter", r.diameter_m), ("aspect", r.height_m / r.diameter_m)):
+        g = {k: values[r.region == k].dropna().to_numpy() for k in analysis.REGIONS}
+        if min(len(v) for v in g.values()) < 50:
+            continue
+        sub = {k: rng.choice(v, min(len(v), 200_000), replace=False) for k, v in g.items()}
+        ks = stats.ks_2samp(sub["brain_coral"], sub["outside"])
+        tests[key] = {
+            "median_bc": float(np.median(g["brain_coral"])),
+            "median_out": float(np.median(g["outside"])),
+            "ks": float(ks.statistic),
+        }
+    if "local_slope_deg" in r:
+        g = {k: r.local_slope_deg[r.region == k].dropna().to_numpy() for k in analysis.REGIONS}
+        if min(len(v) for v in g.values()) >= 50:
+            tests["rock_slope"] = {
+                "median_bc": float(np.median(g["brain_coral"])),
+                "median_out": float(np.median(g["outside"])),
+            }
+    out["tests"] = tests
+    return out
 
 
 def build_scene(obs: str, run: Path, ens, out: Path) -> dict:
@@ -196,22 +265,33 @@ def build_scene(obs: str, run: Path, ens, out: Path) -> dict:
     bm = analysis.resample_mask(brain, (oh, ow)) * valid
     d["ov"]["brain"] = contour_paths(bm, 1.0, 8)
 
-    # ---- hero crop straddling the brain coral edge ----
+    # ---- hero crop inside the brain coral, where its ridges and troughs are strongest ----
     mh, mw = brain.shape
     best = None
-    rr_, cc_ = (big.row.to_numpy() // 256).astype(int), (big.col.to_numpy() // 256).astype(int)
-    grid = np.zeros((h // 256 + 1, w // 256 + 1))
-    np.add.at(grid, (rr_, cc_), 1)
     for r in range(0, h - HERO, 256):
         for c in range(0, w - HERO, 256):
             cells = brain[r * mh // h : (r + HERO) * mh // h + 1, c * mw // w : (c + HERO) * mw // w + 1]
-            if not 0.35 < cells.mean() < 0.65:
+            frac = round(float(cells.mean()), 1)
+            if frac < 0.8:
                 continue
             if (np.asarray(img[r : r + HERO : 32, c : c + HERO : 32]) == 0).any():
                 continue
-            n = grid[r // 256 : r // 256 + 4, c // 256 : c // 256 + 4].sum()
-            if best is None or n > best[0]:
-                best = (n, r, c)
+            # relief inside the crop, sampled on a coarse grid of DEM cells
+            # brain coral ridges repeat every ~10-20 m: score the crop by DEM relief
+            # left after removing a 5-sample (~20 m) running mean
+            gr, gc = np.mgrid[0:64, 0:64]
+            xs, ys = itf @ (c + gc * HERO / 64, r + gr * HERO / 64)
+            dc, dr = ~dtf @ (xs, ys)
+            dr = np.clip(np.floor(dr).astype(int), 0, dem.shape[0] - 1)
+            dc = np.clip(np.floor(dc).astype(int), 0, dem.shape[1] - 1)
+            rel = maps.relative_elevation[dr, dc]
+            if np.isnan(rel).mean() > 0.02:
+                continue
+            rel = np.nan_to_num(rel, nan=float(np.nanmean(rel)))
+            short = rel - ndimage.uniform_filter(rel, 5, mode="nearest")
+            score = (frac, float(short[4:-4, 4:-4].std()))
+            if best is None or score > best[0]:
+                best = (score, r, c)
     if best is None:
         best = (0, h // 2 - HERO // 2, w // 2 - HERO // 2)
     _, r0, c0 = best
@@ -226,7 +306,7 @@ def build_scene(obs: str, run: Path, ens, out: Path) -> dict:
     dr = np.clip(np.floor(dr).astype(int), 0, dem.shape[0] - 1)
     dc = np.clip(np.floor(dc).astype(int), 0, dem.shape[1] - 1)
     rel = maps.relative_elevation[dr, dc]
-    slope = maps.slope_deg[dr, dc]
+    slope = maps.local_slope_deg[dr, dc]
     hero["rel"] = webp(np.dstack([ramp((rel + 2) / 4, REL_STOPS), np.where(np.isfinite(rel), 255, 0)]))
     smax = float(np.nanpercentile(slope, 98)) if np.isfinite(slope).any() else 10.0
     smax = max(2.0, math.ceil(smax))
@@ -337,7 +417,7 @@ def main() -> None:
     ens = None
     cache = out / "data" / "_rows.json"
     rows = json.loads(cache.read_text()) if cache.exists() else {}
-    all_sfd, all_enr = [], []
+    all_sfd, all_enr, all_slope = [], [], []
     for run in sorted(Path(args.runs).iterdir()):
         if not (run / "analysis_20m" / "region_summary.csv").exists():
             continue
@@ -355,6 +435,10 @@ def main() -> None:
         e = pd.read_csv(run / "analysis_100m" / "elevation_enrichment.csv")
         e["obs"] = obs
         all_enr.append(e)
+        rows[obs]["contrast"] = contrast(run, rows[obs]["min_d"], np.random.default_rng(0))
+        ls = run / "analysis_100m" / "local_slope_enrichment.csv"
+        if ls.exists():
+            all_slope.append(pd.read_csv(ls))
     combined: dict = {"scenes": sorted(rows.values(), key=lambda r: r["obs"])}
     if all_sfd:
         s = pd.concat(all_sfd)
@@ -378,6 +462,18 @@ def main() -> None:
         en["density_per_km2"] = en.n_rocks / en.terrain_km2.where(en.terrain_km2 > 0)
         en["density_err"] = np.sqrt(en.n_rocks) / en.terrain_km2.where(en.terrain_km2 > 0)
         combined["enrich"] = en.to_dict("records")
+        pooled = {"rel": ratio_curve(en, "bin_lo_m", "bin_hi_m")}
+        if all_slope:
+            sl = (
+                pd.concat(all_slope)
+                .groupby(["region", "bin_lo_deg", "bin_hi_deg"])
+                .agg(n_rocks=("n_rocks", "sum"), terrain_km2=("terrain_km2", "sum"))
+                .reset_index()
+            )
+            sl["density_per_km2"] = sl.n_rocks / sl.terrain_km2.where(sl.terrain_km2 > 0)
+            pooled["lslope"] = ratio_curve(sl, "bin_lo_deg", "bin_hi_deg")
+        pooled["size"] = size_shape(tot)
+        combined["pooled_contrast"] = pooled
     if args.old_sorting and Path(args.old_sorting).exists():
         old = pd.read_csv(args.old_sorting).set_index("image")
         combined["old_sorting"] = {

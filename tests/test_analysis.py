@@ -94,3 +94,43 @@ def test_size_frequency_table_cumulative():
     )
     assert list(t["n"]) == [2, 1, 1]
     assert list(t["cum_n_per_km2"]) == [2.0, 1.0, 0.5]
+
+
+def test_slope_enrichment_finds_rocks_on_steep_ground():
+    rng = np.random.default_rng(2)
+    slope = rng.uniform(0, 20, (300, 300)).astype(np.float32)
+    maps = analysis.TerrainMaps(slope * 0, slope, Affine(1, 0, 0, 0, -1, 0), 1.0)
+    grid = np.zeros(slope.shape, dtype=np.int8)
+    steep = slope.ravel()[slope.ravel() > 10]
+    rocks = pd.DataFrame({"region": "outside", "diameter_m": 2.0, "slope_deg": rng.choice(steep, 5000)})
+    out = analysis.slope_enrichment(rocks, maps, grid, np.arange(0, 21, 5))
+    o = out[out.region == "outside"].set_index("bin_lo_deg")
+    assert o.loc[0, "density_per_km2"] == 0
+    assert o.loc[15, "density_per_km2"] > 0
+    assert {"bin_hi_deg", "terrain_km2", "n_rocks"} <= set(out.columns)
+
+
+def test_elevation_enrichment_keeps_metre_columns():
+    rel = np.zeros((10, 10), dtype=np.float32)
+    maps = analysis.TerrainMaps(rel, rel, Affine(1, 0, 0, 0, -1, 0), 1.0)
+    rocks = pd.DataFrame({"region": ["brain_coral"], "diameter_m": [2.0], "rel_elev_m": [0.0]})
+    out = analysis.elevation_enrichment(rocks, maps, np.ones((10, 10), np.int8), np.array([-1.0, 1.0]))
+    assert {"bin_lo_m", "bin_hi_m", "rock_median_rel_m"} <= set(out.columns)
+
+
+def test_terrain_maps_local_slope_of_a_plane():
+    yy, xx = np.mgrid[0:200, 0:200]
+    dem = 0.1 * xx.astype(float)
+    maps = analysis.terrain_maps(dem, Affine(1, 0, 0, 0, -1, 0), box_m=21)
+    inner = maps.local_slope_deg[20:-20, 20:-20]
+    assert np.allclose(inner, np.degrees(np.arctan(0.1)), atol=0.01)
+
+
+def test_slope_enrichment_can_use_local_slope():
+    s = np.full((20, 20), 5.0, dtype=np.float32)
+    maps = analysis.TerrainMaps(s * 0, s * 0, Affine(1, 0, 0, 0, -1, 0), 1.0, local_slope_deg=s)
+    rocks = pd.DataFrame({"region": ["outside"], "diameter_m": [2.0], "local_slope_deg": [5.0]})
+    out = analysis.slope_enrichment(
+        rocks, maps, np.zeros((20, 20), np.int8), np.array([0.0, 4, 6]), local=True
+    )
+    assert out[(out.region == "outside") & (out.bin_lo_deg == 4)].n_rocks.iloc[0] == 1

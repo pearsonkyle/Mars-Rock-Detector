@@ -22,7 +22,7 @@
 6. `pip install glymur tqdm rasterio`
 7. `unzip training.zip`
 
-## Faster detector (v1.0, `rockdetector` package)
+## Faster detector (v1.1, `rockdetector` package)
 
 The `rockdetector` package replaces `eval_rock.py` and the shadow-area sizing in `mask2density.py`/`mask2dem.py`. It is about 11x faster than the random-forest ensemble on the same hardware (600k vs 53k pixels per second on 4 cores; a full 1.2-gigapixel ORTHO in about 30 minutes instead of about 5 hours), fixes the tile-seam gaps in the old masks, and reports rock diameter and height from the sun geometry instead of shadow area.
 
@@ -31,7 +31,7 @@ pip install -e ".[dev]"
 unzip training.zip
 
 # 1. train once and save the model (seeded, so it is reproducible)
-python -m rockdetector train --train training/training_data_121.csv --model models/rock_hgb.joblib
+python benchmarks/train_all.py --training training/ --out models/rock_hgb.joblib   # every labelled set, with held-out checks
 
 # 2. find and measure rocks; the RDR label supplies incidence and sun azimuth
 python -m rockdetector detect -i images/PSP_001410_2210_RED_A_01_ORTHO.JP2 \
@@ -128,6 +128,38 @@ The new detector finds the same rocks after retraining as often as the old one (
 Caveats: rocks wider than about 3 m are not measured (15 px background box); shadow width likely inflates diameters at 1 to 2 m, so absolute rock cover and the fitted Golombek k (about 20%) run high; the 1 m DEM smooths the smallest brain coral ridges.
 
 `benchmarks/compare_models.py` compares the old ensemble with the new classifier on the labelled patches. Run the tests with `pytest tests/ -v` and lint with `ruff check rockdetector tests`.
+
+## Validation of each component (v1.1)
+
+Every step has a check that anyone can rerun. Unit tests run with `pytest tests/ -v` (46 tests); the benchmark scripts write the numbers below.
+
+| Component | Check | Result | Where |
+| --- | --- | --- | --- |
+| Classifier | Each labelled set held out, model trained on the rest (3 seeds) | PSP_001410 test CSV: AUC 0.976, F1 0.906; ESP_016287 RDR patches: AUC 0.999, F1 0.907; PSP_001410 training CSV: AUC 0.953, F1 0.823 | `benchmarks/train_all.py`, `benchmarks/results/train_all.json` |
+| Classifier vs old ensemble | Same held-out patches | AUC 0.979 vs 0.972, F1 0.896 vs 0.870 (test CSV) | `benchmarks/compare_models.py` |
+| Stability | Retrained on random 90% subsets; image gain changed | 97% same rocks (old 97%); 100% same rocks after a brightness change (old 93%) | `benchmarks/validate_scene.py` |
+| v1.1 vs v1.0 model | Rocks of 3 px and more on six scenes' map crops | 94.6% of v1.1 rocks are in v1.0, counts within 1.2% | `benchmarks/results/train_all.json` |
+| Linear gate | Threshold set for 99% recall of labelled rocks; trees run only where they can change the result | Same shadows with and without the gate's support mask | `tests/test_shadows.py` |
+| Tiling and workers | Tiled, untiled and multi-process runs on synthetic scenes | Identical rock tables | `tests/test_tiling.py`, `tests/test_shadows.py` |
+| Sizes from labels | MAP_SCALE, incidence and azimuth parsed from PDS3 labels | Unit tests on label parsing and shadow direction | `tests/test_labels.py` |
+| Repeat imaging | Same sites imaged twice under different sun (ESP_035862/035928, ESP_046707/055146) | Densities agree within 3 to 5% | `output/rockdetector_v1_region_summary_all_scenes.csv` |
+| DTM placement | Georeferenced sampling and plane removal on synthetic DEMs | Plane removed to 1e-6 m; slope of a known plane within 0.01° | `tests/test_analysis.py` |
+| Terrain enrichment | Rocks that follow the terrain give a flat density profile | Profile flat within 10% | `tests/test_analysis.py` |
+| Cross-check with earlier outputs | Share of brain coral rocks above the local plane vs the old pipeline's outputs | Within 4 points in 8 of 10 scenes | `benchmarks/data/old_rock_sorting_per_image.csv` |
+| Browser export | JSON model evaluated by the reference evaluator | Identical probabilities on the held-out patches | `tests/test_export.py` |
+
+Not yet validated: there is no full-scene ground truth, so precision and recall on whole images are unknown. Hand labels from the labelling page (`benchmarks/label_page/`) across all ten scenes will fill that gap. Rock heights depend on the sun angle (height ÷ diameter is 0.5 at 62° incidence and 1.2 at 42°), so heights are compared only within a scene.
+
+## References
+
+- Golombek, M. P., et al. (2008). Size-frequency distributions of rocks on the northern plains of Mars with special reference to Phoenix landing surfaces. *J. Geophys. Res.* 113, E00A09. [doi:10.1029/2007JE003065](https://doi.org/10.1029/2007JE003065). Shadow-based rock diameter and height from HiRISE.
+- Kirk, R. L., et al. (2008). Ultrahigh resolution topographic mapping of Mars with MRO HiRISE stereo images. *J. Geophys. Res.* 113, E00A24. [doi:10.1029/2007JE003000](https://doi.org/10.1029/2007JE003000). The DTMs used here.
+- Levy, J. S., Head, J. W., & Marchant, D. R. (2009). Concentric crater fill in Utopia Planitia: History and interaction between glacial "brain terrain" and periglacial mantle processes. *Icarus* 202, 462–476. [doi:10.1016/j.icarus.2009.02.018](https://doi.org/10.1016/j.icarus.2009.02.018).
+- McEwen, A. S., et al. (2007). Mars Reconnaissance Orbiter's High Resolution Imaging Science Experiment (HiRISE). *J. Geophys. Res.* 112, E05S02. [doi:10.1029/2005JE002605](https://doi.org/10.1029/2005JE002605).
+- Morgan, A. M., et al. (2025). Crater retention timescales of brain coral terrain record past climatic change on Mars. *Planet. Sci. J.* [doi:10.3847/PSJ/adf1aa](https://doi.org/10.3847/psj/adf1aa).
+- Noe Dobrea, E. Z., et al. (2007). Patterned ground as an alternative explanation for the formation of brain coral textures in the mid latitudes of Mars. *7th Int. Conf. on Mars*, abstract 3358. [PDF](https://www.lpi.usra.edu/meetings/7thmars2007/pdf/3358.pdf). Notes that the texture fades where slopes steepen.
+- Pearson, K. A., et al. (2024). Mapping "brain terrain" regions on Mars using deep learning. *Planet. Sci. J.* 5, 167. [doi:10.3847/PSJ/ad5673](https://doi.org/10.3847/PSJ/ad5673). Source of the brain coral masks.
+- Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. *J. Mach. Learn. Res.* 12, 2825–2830. Gradient-boosted trees and logistic regression used here.
 
 ## Evaluation (original pipeline)
 
