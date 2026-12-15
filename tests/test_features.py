@@ -20,9 +20,8 @@ def test_zscore_rows_standardised():
 def test_features_invariant_to_gain_and_offset(toy_patches):
     patches, _ = toy_patches
     a = shadow_features(patches[:50])
-    b = shadow_features(patches[:50] * 0.25 + 0.0)
-    # all but the coefficient-of-variation column are gain invariant
-    assert np.allclose(a[:, :-1], b[:, :-1], atol=1e-3)
+    b = shadow_features(patches[:50] * 0.25 + 40.0)
+    assert np.allclose(a, b, atol=1e-3)
 
 
 def test_lower_decile_matches_percentile():

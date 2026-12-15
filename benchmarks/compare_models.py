@@ -43,7 +43,9 @@ def load_pickles(folder: Path) -> tuple[np.ndarray, np.ndarray]:
 def old_model(x: np.ndarray, y: np.ndarray, seed: int):
     from sklearn.ensemble import RandomForestClassifier
 
-    ens = Ensembler([RandomForestClassifier(class_weight="balanced", random_state=seed + i, n_jobs=-1) for i in range(9)])
+    ens = Ensembler(
+        [RandomForestClassifier(class_weight="balanced", random_state=seed + i, n_jobs=-1) for i in range(9)]
+    )
     ens.fit(x, y)
     return lambda p: ens.predict(p, prob=True)[0][:, 1]
 
@@ -62,6 +64,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--training", default="training/")
     ap.add_argument("--seeds", type=int, default=3)
+    ap.add_argument("--json", help="also write the table as JSON records")
     args = ap.parse_args()
     tdir = Path(args.training)
     xtr, ytr = load_csv(tdir / "training_data_121.csv")
@@ -78,6 +81,8 @@ def main() -> None:
             rows.append({"model": "new HGB @0.5", "set": name, **scores(y, new.predict_proba(x), 0.5)})
     df = pd.DataFrame(rows).groupby(["set", "model"], sort=False).mean().round(3)
     print(df.to_string())
+    if args.json:
+        Path(args.json).write_text(df.reset_index().to_json(orient="records", indent=1))
 
 
 if __name__ == "__main__":

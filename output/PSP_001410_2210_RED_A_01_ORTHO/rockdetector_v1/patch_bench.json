@@ -1,0 +1,56 @@
+[
+ {
+  "set":"test CSV",
+  "model":"old RF ensemble @0.6",
+  "AUC":0.972,
+  "AP":0.954,
+  "precision":0.91,
+  "recall":0.834,
+  "F1":0.87
+ },
+ {
+  "set":"test CSV",
+  "model":"new HGB @0.5",
+  "AUC":0.979,
+  "AP":0.97,
+  "precision":0.933,
+  "recall":0.862,
+  "F1":0.896
+ },
+ {
+  "set":"ESP_016287",
+  "model":"old RF ensemble @0.6",
+  "AUC":0.992,
+  "AP":0.985,
+  "precision":0.83,
+  "recall":0.987,
+  "F1":0.902
+ },
+ {
+  "set":"ESP_016287",
+  "model":"new HGB @0.5",
+  "AUC":0.998,
+  "AP":0.997,
+  "precision":0.823,
+  "recall":1.0,
+  "F1":0.903
+ },
+ {
+  "set":"ESP_016287, 8-bit",
+  "model":"old RF ensemble @0.6",
+  "AUC":0.993,
+  "AP":0.987,
+  "precision":0.832,
+  "recall":0.987,
+  "F1":0.903
+ },
+ {
+  "set":"ESP_016287, 8-bit",
+  "model":"new HGB @0.5",
+  "AUC":0.998,
+  "AP":0.996,
+  "precision":0.81,
+  "recall":1.0,
+  "F1":0.895
+ }
+]

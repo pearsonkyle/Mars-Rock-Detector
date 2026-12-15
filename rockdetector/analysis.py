@@ -77,11 +77,12 @@ def terrain_maps(
     mean = ndimage.uniform_filter(zf, size, mode="constant") / np.maximum(n, 1e-9)
     half = size // 2
     ramp = np.arange(-half, half + 1, dtype=np.float64)
-    kx = np.tile(ramp, (size, 1))
-    ky = kx.T
     denom = float((ramp**2).sum() * size)
-    gx = ndimage.correlate(zf, kx, mode="constant") / denom / res
-    gy = ndimage.correlate(zf, ky, mode="constant") / denom / res
+    # the plane-fit kernels are separable: a ramp along one axis, a box along the other
+    sx = ndimage.correlate1d(zf, ramp, axis=1, mode="constant")
+    gx = ndimage.uniform_filter1d(sx, size, axis=0, mode="constant") * size / denom / res
+    sy = ndimage.correlate1d(zf, ramp, axis=0, mode="constant")
+    gy = ndimage.uniform_filter1d(sy, size, axis=1, mode="constant") * size / denom / res
     rel = z - mean
     slope = np.degrees(np.arctan(np.hypot(gx, gy)))
     poor = (~valid) | (n < 0.9)

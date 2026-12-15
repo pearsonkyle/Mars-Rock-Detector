@@ -98,7 +98,7 @@ def cmd_analyze(args: argparse.Namespace) -> None:
     if brain is None:
         raise FileNotFoundError(args.brain_mask)
     brain = (brain > 0).astype(np.uint8)
-    with rasterio.open(args.image) as src:
+    with rasterio.open(args.georef or args.image) as src:
         image_transform = src.transform
         shape = src.shape
     image = _read_image(args.image, args.threads)
@@ -161,6 +161,7 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--rocks", required=True)
     a.add_argument("-i", "--image", required=True)
     a.add_argument("--label", required=True)
+    a.add_argument("--georef", help="raster to read georeferencing from (default: --image)")
     a.add_argument("--dem", required=True)
     a.add_argument("-b", "--brain-mask", required=True)
     a.add_argument("-o", "--outdir", required=True)

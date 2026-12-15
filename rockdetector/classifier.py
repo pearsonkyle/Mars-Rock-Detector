@@ -33,13 +33,12 @@ class RockClassifier:
     def __post_init__(self) -> None:
         if self.estimator is None:
             self.estimator = HistGradientBoostingClassifier(
-                max_iter=300,
+                max_iter=120,
                 learning_rate=0.08,
                 max_leaf_nodes=31,
                 l2_regularization=1.0,
                 class_weight="balanced",
-                early_stopping=True,
-                validation_fraction=0.15,
+                early_stopping=False,
                 random_state=self.random_state,
             )
 

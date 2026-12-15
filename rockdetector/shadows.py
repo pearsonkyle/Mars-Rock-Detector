@@ -31,11 +31,12 @@ class ShadowParams:
     """Thresholds that turn a probability map into individual shadows."""
 
     prob_threshold: float = 0.5
-    background_size: int = 31
+    background_size: int = 15
     pixel_sigma: float = 1.0
     peak_sigma: float = 2.0
     min_area_px: int = 3
-    max_area_px: int = 2000
+    max_area_px: int = 400
+    max_elongation: float = 2.5
     grow_px: int = 2
 
     @property
@@ -51,7 +52,9 @@ def shadow_zscore(image: np.ndarray, params: ShadowParams) -> np.ndarray:
     return (img - mean) / (std + 1e-3)
 
 
-def classifier_support(z: np.ndarray, params: ShadowParams, nodata_mask: np.ndarray | None = None) -> np.ndarray:
+def classifier_support(
+    z: np.ndarray, params: ShadowParams, nodata_mask: np.ndarray | None = None
+) -> np.ndarray:
     """Pixels where the classifier's answer can change the result.
 
     A shadow pixel needs a detection within ``grow_px`` and must belong to
@@ -108,7 +111,31 @@ def segment_shadows(
     area = np.bincount(labels.ravel(), minlength=n + 1)[1:]
     zmin = ndimage.minimum(z, labels, ids)
     keep = (area >= params.min_area_px) & (area <= params.max_area_px) & (zmin < -params.peak_sigma)
+    if params.max_elongation and keep.any():
+        elong = elongation(labels, ids[keep])
+        keep[np.nonzero(keep)[0][elong > params.max_elongation]] = False
     return labels, ids[keep], z
+
+
+def elongation(labels: np.ndarray, ids: np.ndarray) -> np.ndarray:
+    """Ratio of major to minor axis (from second moments) of each label.
+
+    Rock shadows are compact; long thin dark streaks are usually terrain
+    shading along troughs and are rejected by ``max_elongation``.
+    """
+    rr, cc = np.indices(labels.shape)
+    w = np.ones(labels.shape)
+    n = ndimage.sum(w, labels, ids)
+    mr = ndimage.sum(rr, labels, ids) / n
+    mc = ndimage.sum(cc, labels, ids) / n
+    srr = ndimage.sum(rr * rr, labels, ids) / n - mr**2 + 1 / 12
+    scc = ndimage.sum(cc * cc, labels, ids) / n - mc**2 + 1 / 12
+    src = ndimage.sum(rr * cc, labels, ids) / n - mr * mc
+    tr = srr + scc
+    det = np.sqrt(np.maximum((srr - scc) ** 2 / 4 + src**2, 0))
+    major = tr / 2 + det
+    minor = np.maximum(tr / 2 - det, 1e-9)
+    return np.sqrt(major / minor)
 
 
 def measure_shadows(

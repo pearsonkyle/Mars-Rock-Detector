@@ -24,7 +24,7 @@
 
 ## Faster detector (v1.0, `rockdetector` package)
 
-The `rockdetector` package replaces `eval_rock.py` and the shadow-area sizing in `mask2density.py`/`mask2dem.py`. It is about 20x faster on a full HiRISE ORTHO, fixes the tile-seam gaps in the old masks, and reports rock diameter and height from the sun geometry instead of shadow area.
+The `rockdetector` package replaces `eval_rock.py` and the shadow-area sizing in `mask2density.py`/`mask2dem.py`. It is about 11x faster than the random-forest ensemble on the same hardware (600k vs 53k pixels per second on 4 cores; a full 1.2-gigapixel ORTHO in about 30 minutes instead of about 5 hours), fixes the tile-seam gaps in the old masks, and reports rock diameter and height from the sun geometry instead of shadow area.
 
 ```
 pip install -e ".[dev]"
@@ -56,6 +56,28 @@ How it works:
 6. **Terrain.** Rock positions are mapped to the DEM through both rasters' georeferencing. Relative elevation is the elevation minus a least-squares plane fitted in a 100 m box, computed for the whole DEM with box filters. Rock density is then reported per km² of terrain in each relative-elevation bin, inside and outside the brain coral mask, so the shape of the terrain itself cancels out.
 
 Outputs of `detect`: `rocks.csv` (one row per rock: position, shadow size, contrast, diameter, height), `shadow_mask.png`, and `detect_meta.json` (geometry, parameters, timing). Outputs of `analyze`: `region_summary.csv` (density, median size, Golombek k for each region), `elevation_enrichment.csv`, `size_frequency.png` and `elevation_enrichment.png`.
+
+### Results on PSP_001410_2210
+
+![](figures/rock_layers_brain_coral_edge.png)
+
+| Region | Area (km²) | Rocks ≥ 1.5 m | Rocks per km² | Median diameter (m) |
+| --- | --- | --- | --- | --- |
+| Brain coral | 22.3 | 133,259 | 5,969 | 1.72 |
+| Outside | 37.9 | 367,516 | 9,707 | 1.72 |
+
+Brain coral holds about 40% fewer rocks per km² than the terrain around it, with the same median size. Inside the brain coral, ground more than 0.9 m below the local 100 m plane holds about 56% of the rock density found near the plane; outside, the same lows hold about 93%.
+
+![](figures/elevation_enrichment.png)
+![](figures/size_frequency.png)
+
+Old versus new on four 1024x1024 crops (two inside, two outside the brain coral), each detector retrained three times on a different random 90% of the labels:
+
+![](figures/old_vs_new_validation.png)
+
+The new detector finds the same rocks after retraining as often as the old one (97%), is unaffected by a change of image gain and offset (100% vs 93%), and keeps about 1,650 rocks per crop where the old one flags about 4,400 blobs. 98% of the new rocks are also in the old output. No full-scene ground truth exists yet, so these are agreement measures, not precision and recall. Outputs are in `output/PSP_001410_2210_RED_A_01_ORTHO/rockdetector_v1/`, and `benchmarks/report_page/` builds the interactive report.
+
+Caveats: one image so far; rocks wider than about 3 m are not measured (15 px background box); shadow width likely inflates diameters at 1 to 2 m, so absolute rock cover and the fitted Golombek k (about 20%) run high; the 1 m DEM smooths the smallest brain coral ridges.
 
 `benchmarks/compare_models.py` compares the old ensemble with the new classifier on the labelled patches. Run the tests with `pytest tests/ -v` and lint with `ruff check rockdetector tests`.
 

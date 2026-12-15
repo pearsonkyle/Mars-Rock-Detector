@@ -67,3 +67,14 @@ def test_support_restriction_does_not_change_result(toy_model, toy_scene):
     la, ia, _ = segment_shadows(img, full, params, z=z)
     lb, ib, _ = segment_shadows(img, limited, params, z=z)
     assert np.array_equal(np.isin(la, ia), np.isin(lb, ib))
+
+
+def test_elongation_separates_streaks_from_blobs():
+    from rockdetector.shadows import elongation
+
+    labels = np.zeros((40, 40), dtype=int)
+    labels[5:8, 5:8] = 1
+    labels[10:30, 20:22] = 2
+    e = elongation(labels, np.array([1, 2]))
+    assert e[0] == pytest.approx(1.0, abs=0.01)
+    assert e[1] > 5

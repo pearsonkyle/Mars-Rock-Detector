@@ -43,9 +43,8 @@ def shadow_features(patches: np.ndarray) -> np.ndarray:
     """Return z-scored pixels plus summary features that describe a shadow.
 
     Extra columns: patch minimum, 10th percentile, mean and minimum of the
-    central 5x5 block, mean absolute x and y gradients, the offset of the
-    darkest pixel from the centre, and the coefficient of variation
-    (std / mean), which measures contrast without depending on gain.
+    central 5x5 block, mean absolute x and y gradients, and the offset of
+    the darkest pixel from the centre. All are unchanged by ``a * x + b``.
     """
     x = np.asarray(patches, dtype=np.float32)
     n, npix = x.shape
@@ -59,8 +58,6 @@ def shadow_features(patches: np.ndarray) -> np.ndarray:
     argmin = z.argmin(axis=1)
     dy = argmin // ws - half
     dx = argmin % ws - half
-    mean = x.mean(axis=1)
-    cv = x.std(axis=1) / (np.abs(mean) + EPS)
     extra = np.column_stack(
         [
             z.min(axis=1),
@@ -71,7 +68,6 @@ def shadow_features(patches: np.ndarray) -> np.ndarray:
             np.abs(gy).mean(axis=(1, 2)),
             dx,
             dy,
-            cv,
         ]
     ).astype(np.float32)
     return np.hstack([z, extra])
