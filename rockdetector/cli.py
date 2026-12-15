@@ -1,4 +1,4 @@
-"""Command line interface: ``python -m rockdetector {train,detect,analyze}``."""
+"""Command line interface: ``python -m rockdetector {train,detect,analyze,export}``."""
 
 from __future__ import annotations
 
@@ -163,6 +163,11 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("--candidates", help="candidates.npz written by benchmarks/sample_labels.py")
     t.set_defaults(func=cmd_train)
 
+    x = sub.add_parser("export", help="write a trained classifier as JSON for the browser demo")
+    x.add_argument("--model", default="models/rock_hgb.joblib")
+    x.add_argument("-o", "--output", default="web/model.json")
+    x.set_defaults(func=cmd_export)
+
     d = sub.add_parser("detect", help="find and measure rocks in an image")
     d.add_argument("-i", "--image", required=True, help="JPEG2000 ORTHO image (or .npy)")
     d.add_argument("--label", help="image PDS label (default: image path with .LBL)")
@@ -193,6 +198,14 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("-th", "--threads", type=int, default=4)
     a.set_defaults(func=cmd_analyze)
     return p
+
+
+def cmd_export(args: argparse.Namespace) -> None:
+    from .export import write_export
+
+    doc = write_export(args.model, args.output)
+    size = Path(args.output).stat().st_size
+    print(f"Exported {len(doc['trees'])} trees ({size / 1e6:.2f} MB) to {args.output}")
 
 
 def main(argv: list[str] | None = None) -> None:
