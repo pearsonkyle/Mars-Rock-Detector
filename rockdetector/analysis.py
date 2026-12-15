@@ -164,6 +164,39 @@ def fit_golombek_k(grid_m: np.ndarray, cfa: np.ndarray) -> float:
     return float(np.exp(res.x))
 
 
+def size_frequency_table(
+    rocks: pd.DataFrame,
+    areas_km2: dict[str, float],
+    min_diameter_m: float,
+    step_m: float = 0.25,
+    max_diameter_m: float = 6.0,
+) -> pd.DataFrame:
+    """Cumulative and incremental rock counts per km² by diameter, per region."""
+    edges = np.arange(min_diameter_m, max_diameter_m + step_m, step_m)
+    rows = []
+    for region in REGIONS:
+        area = areas_km2.get(region, 0.0)
+        if area <= 0:
+            continue
+        d = rocks.loc[rocks["region"] == region, "diameter_m"].to_numpy()
+        d = np.sort(d[d >= min_diameter_m])
+        counts, _ = np.histogram(d, edges)
+        cum = len(d) - np.searchsorted(d, edges[:-1], side="left")
+        for lo, hi, n, c in zip(edges[:-1], edges[1:], counts, cum):
+            rows.append(
+                {
+                    "region": region,
+                    "d_lo_m": lo,
+                    "d_hi_m": hi,
+                    "n": int(n),
+                    "n_per_km2": n / area,
+                    "cum_n_per_km2": c / area,
+                    "cum_err": np.sqrt(c) / area,
+                }
+            )
+    return pd.DataFrame(rows)
+
+
 def region_summary(
     rocks: pd.DataFrame,
     areas_km2: dict[str, float],
@@ -187,6 +220,9 @@ def region_summary(
                 "density_per_km2": len(sel) / area,
                 "median_diameter_m": float(sel["diameter_m"].median()) if len(sel) else np.nan,
                 "median_height_m": float(sel["height_m"].median()) if len(sel) else np.nan,
+                "min_diameter_m": min_diameter_m,
+                "n_ge_1m_per_km2": float((sel["diameter_m"] >= 1.0).sum() / area),
+                "n_ge_2m_per_km2": float((sel["diameter_m"] >= 2.0).sum() / area),
                 "cfa_at_min_d": float(cfa[0]),
                 "golombek_k": fit_golombek_k(grid, cfa),
             }

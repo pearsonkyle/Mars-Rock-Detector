@@ -28,6 +28,16 @@ def cmd_train(args: argparse.Namespace) -> None:
     from .classifier import RockClassifier
 
     patches, labels = _read_training(args.train)
+    if args.labels:
+        from .training import labelled_patches, parse_label_csv
+
+        if not args.candidates:
+            raise SystemExit("--labels needs --candidates (the sampler's candidates.npz)")
+        with np.load(args.candidates) as cand:
+            extra_x, extra_y = labelled_patches(cand["ids"], cand["patches"], parse_label_csv(args.labels))
+        patches = np.vstack([patches, extra_x.astype(np.float32)])
+        labels = np.concatenate([labels, extra_y])
+        print(f"Added {len(extra_y)} hand-labelled candidates ({extra_y.sum()} rocks)")
     model = RockClassifier(random_state=args.seed, threshold=args.threshold).fit(patches, labels)
     Path(args.model).parent.mkdir(parents=True, exist_ok=True)
     model.save(args.model)
@@ -64,7 +74,9 @@ def cmd_detect(args: argparse.Namespace) -> None:
     out.mkdir(parents=True, exist_ok=True)
     mask = np.zeros(image.shape, dtype=np.uint8)
     t0 = time.time()
-    rocks = find_rocks(image, model, geometry, params, tile=args.tile, shadow_mask=mask, progress=True)
+    rocks = find_rocks(
+        image, model, geometry, params, tile=args.tile, shadow_mask=mask, progress=True, workers=args.workers
+    )
     t_detect = time.time() - t0
     rocks.to_csv(out / "rocks.csv", index=False)
     cv2.imwrite(str(out / "shadow_mask.png"), mask)
@@ -121,15 +133,19 @@ def cmd_analyze(args: argparse.Namespace) -> None:
         maps, image_transform, rocks["row"].to_numpy(), rocks["col"].to_numpy()
     )
     grid = analysis.terrain_region_grid(maps, image_transform, shape, brain, valid_small)
-    summary = analysis.region_summary(rocks, areas, min_diameter_m=args.min_diameter)
+    min_d = args.min_diameter if args.min_diameter is not None else args.min_px * geometry.scale_m
+    print(f"Counting rocks at least {min_d:.2f} m across ({min_d / geometry.scale_m:.1f} px)")
+    summary = analysis.region_summary(rocks, areas, min_diameter_m=min_d)
     bins = np.linspace(-args.max_rel, args.max_rel, 21)
-    enrich = analysis.elevation_enrichment(rocks, maps, grid, bins, min_diameter_m=args.min_diameter)
+    enrich = analysis.elevation_enrichment(rocks, maps, grid, bins, min_diameter_m=min_d)
     out = Path(args.outdir)
     out.mkdir(parents=True, exist_ok=True)
     rocks.to_csv(out / "rocks_with_terrain.csv", index=False)
     summary.to_csv(out / "region_summary.csv", index=False)
     enrich.to_csv(out / "elevation_enrichment.csv", index=False)
-    plot_size_frequency(rocks, areas, out / "size_frequency.png", min_diameter_m=args.min_diameter)
+    sfd = analysis.size_frequency_table(rocks, areas, min_diameter_m=min_d)
+    sfd.to_csv(out / "size_frequency.csv", index=False)
+    plot_size_frequency(sfd, out / "size_frequency.png")
     plot_elevation_enrichment(enrich, out / "elevation_enrichment.png")
     print(summary.to_string(index=False))
 
@@ -143,6 +159,8 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("--model", default="models/rock_hgb.joblib")
     t.add_argument("--seed", type=int, default=0)
     t.add_argument("--threshold", type=float, default=0.5)
+    t.add_argument("--labels", help="CSV from the labelling page (scene,row,col,label)")
+    t.add_argument("--candidates", help="candidates.npz written by benchmarks/sample_labels.py")
     t.set_defaults(func=cmd_train)
 
     d = sub.add_parser("detect", help="find and measure rocks in an image")
@@ -155,6 +173,7 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--peak-sigma", type=float, default=2.0)
     d.add_argument("--tile", type=int, default=2048)
     d.add_argument("-th", "--threads", type=int, default=4)
+    d.add_argument("-w", "--workers", type=int, default=os.cpu_count() or 1, help="parallel tile processes")
     d.set_defaults(func=cmd_detect)
 
     a = sub.add_parser("analyze", help="compare rocks inside and outside brain coral against a DEM")
@@ -167,7 +186,10 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("-o", "--outdir", required=True)
     a.add_argument("--box-m", type=float, default=100.0)
     a.add_argument("--max-rel", type=float, default=3.0)
-    a.add_argument("--min-diameter", type=float, default=1.5)
+    a.add_argument(
+        "--min-px", type=float, default=3.0, help="smallest rock counted, in pixels of shadow width"
+    )
+    a.add_argument("--min-diameter", type=float, default=None, help="override --min-px with a size in metres")
     a.add_argument("-th", "--threads", type=int, default=4)
     a.set_defaults(func=cmd_analyze)
     return p

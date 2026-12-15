@@ -78,3 +78,18 @@ def test_elongation_separates_streaks_from_blobs():
     e = elongation(labels, np.array([1, 2]))
     assert e[0] == pytest.approx(1.0, abs=0.01)
     assert e[1] > 5
+
+
+def test_parallel_matches_serial(tmp_path, toy_model, toy_scene):
+    img, _ = toy_scene
+    path = tmp_path / "scene.npy"
+    np.save(path, img)
+    mm = np.load(path, mmap_mode="r")
+    geo = ImageGeometry(scale_m=0.25, incidence_deg=45.0, sub_solar_azimuth_deg=180.0)
+    params = ShadowParams(background_size=21, max_area_px=200)
+    a = find_rocks(mm, toy_model, geo, params, tile=96).sort_values(["row", "col"]).reset_index(drop=True)
+    mask = np.zeros(img.shape, np.uint8)
+    b = find_rocks(mm, toy_model, geo, params, tile=96, workers=2, shadow_mask=mask)
+    b = b.sort_values(["row", "col"]).reset_index(drop=True)
+    assert len(a) == len(b) and np.allclose(a[["row", "col"]], b[["row", "col"]])
+    assert mask.max() == 255

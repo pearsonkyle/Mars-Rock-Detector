@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ProcessPoolExecutor
+
 import numpy as np
 import pandas as pd
 
@@ -27,6 +29,7 @@ def find_rocks(
     nodata: float | None = 0,
     shadow_mask: np.ndarray | None = None,
     progress: bool = False,
+    workers: int = 1,
 ) -> pd.DataFrame:
     """Detect, segment and measure every rock shadow in ``image``.
 
@@ -35,6 +38,8 @@ def find_rocks(
     only by the tile whose core holds its centroid, so nothing is lost
     or double counted at tile seams. If ``shadow_mask`` (uint8, same
     shape as the image) is given, accepted shadow pixels are set to 255.
+    With ``workers`` > 1 and a memory-mapped image, tiles run in parallel
+    processes; results are identical to a single process.
     """
     params = params or ShadowParams()
     img = np.asarray(image) if not isinstance(image, np.memmap) else image
@@ -50,28 +55,69 @@ def find_rocks(
 
         iterator = tqdm(tiles, desc="tiles")
     frames: list[pd.DataFrame] = []
-    for t in iterator:
-        padded = np.asarray(img[t.padded], dtype=np.float32)
-        if nodata is not None and not np.any(padded[t.inner] != nodata):
-            continue
-        z = shadow_zscore(padded, params)
-        nodata_mask = padded == nodata if nodata is not None else None
-        support = classifier_support(z, params, nodata_mask)
-        prob = probability_tile(padded, model, nodata=nodata, where=support)
-        labels, ids, z = segment_shadows(padded, prob, params, nodata=nodata, z=z)
-        origin = (t.row - t.pad_top, t.col - t.pad_left)
-        df = measure_shadows(labels, ids, z, prob, geometry, offset=origin)
-        if df.empty:
-            continue
-        r_local = np.floor(df["row"].to_numpy()) - t.row
-        c_local = np.floor(df["col"].to_numpy()) - t.col
-        own = (r_local >= 0) & (r_local < t.height) & (c_local >= 0) & (c_local < t.width)
-        df = df[own]
-        if shadow_mask is not None and len(df):
-            kept = ids[own]
-            sel = np.isin(labels[t.inner], kept)
-            shadow_mask[t.core][sel] = 255
-        frames.append(df)
+    if workers > 1 and isinstance(img, np.memmap) and img.filename:
+        jobs = [(t, nodata) for t in tiles]
+        with ProcessPoolExecutor(
+            max_workers=workers,
+            initializer=_init_worker,
+            initargs=(str(img.filename), model, geometry, params),
+        ) as pool:
+            results = pool.map(_worker_tile, jobs, chunksize=1)
+            if progress:
+                from tqdm import tqdm
+
+                results = tqdm(results, total=len(jobs), desc="tiles")
+            for t, (df, sel) in zip(tiles, results):
+                if df is None:
+                    continue
+                if shadow_mask is not None and sel is not None:
+                    shadow_mask[t.core][sel] = 255
+                frames.append(df)
+    else:
+        for t in iterator:
+            df, sel = _process_tile(img, t, model, geometry, params, nodata, shadow_mask is not None)
+            if df is None:
+                continue
+            if shadow_mask is not None and sel is not None:
+                shadow_mask[t.core][sel] = 255
+            frames.append(df)
     if not frames:
         return pd.DataFrame(columns=COLUMNS)
     return pd.concat(frames, ignore_index=True)
+
+
+def _process_tile(img, t, model, geometry, params, nodata, want_mask):
+    padded = np.asarray(img[t.padded], dtype=np.float32)
+    if nodata is not None and not np.any(padded[t.inner] != nodata):
+        return None, None
+    z = shadow_zscore(padded, params)
+    nodata_mask = padded == nodata if nodata is not None else None
+    support = classifier_support(z, params, nodata_mask)
+    prob = probability_tile(padded, model, nodata=nodata, where=support)
+    labels, ids, z = segment_shadows(padded, prob, params, nodata=nodata, z=z)
+    origin = (t.row - t.pad_top, t.col - t.pad_left)
+    df = measure_shadows(labels, ids, z, prob, geometry, offset=origin)
+    if df.empty:
+        return None, None
+    r_local = np.floor(df["row"].to_numpy()) - t.row
+    c_local = np.floor(df["col"].to_numpy()) - t.col
+    own = (r_local >= 0) & (r_local < t.height) & (c_local >= 0) & (c_local < t.width)
+    df = df[own]
+    sel = np.isin(labels[t.inner], ids[own]) if want_mask and len(df) else None
+    return df, sel
+
+
+_WORKER: dict = {}
+
+
+def _init_worker(path, model, geometry, params) -> None:
+    from threadpoolctl import threadpool_limits
+
+    threadpool_limits(1)
+    _WORKER.update(img=np.load(path, mmap_mode="r"), model=model, geometry=geometry, params=params)
+
+
+def _worker_tile(job):
+    t, nodata = job
+    w = _WORKER
+    return _process_tile(w["img"], t, w["model"], w["geometry"], w["params"], nodata, True)

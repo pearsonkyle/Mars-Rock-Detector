@@ -1,170 +1,396 @@
-"""Build data and images for the interactive report page."""
-import os, sys, json, base64, io
-os.environ["OPENCV_IO_MAX_IMAGE_PIXELS"] = str(2**40)
-sys.path.insert(0, '/home/user/Mars-Rock-Detector')
-import numpy as np, pandas as pd, cv2, rasterio
-from PIL import Image
-from skimage import measure
-from rockdetector import analysis
-from rockdetector.labels import ImageGeometry
+"""Build the data files for the interactive multi-scene report.
 
-D = '/home/user/data'
-img = np.load(f'{D}/psp1410.npy', mmap_mode='r')
-H, W = img.shape
-brain = (cv2.imread('/home/user/Mars-Rock-Detector/images/PSP_001410_2210_RED_A_01_ORTHO_classifier_mask.png', 0) > 0).astype(np.uint8)
-geo = ImageGeometry.from_labels(f'{D}/PSP_001410_2210_RED_A_01_ORTHO.LBL', f'{D}/PSP_001410_2210_RED.LBL')
-rocks = pd.read_csv(f'{D}/analysis/rocks_with_terrain.csv')
-with rasterio.open(f'{D}/PSP_001410_2210_RED_A_01_ORTHO.JP2') as s: itf = s.transform
-with rasterio.open(f'{D}/DTEEC_002175_2210_001410_2210_A01.IMG') as s:
-    dem = s.read(1).astype(np.float64); dtf = s.transform
-dem[dem < -1e6] = np.nan
-maps = analysis.terrain_maps(dem, dtf, box_m=100)
+For every finished scene in ``--runs`` (written by run_scenes.py) this
+writes ``<out>/data/<observation>.json`` with map images, rock positions
+and charts, and ``<out>/data/scenes.json`` with the cross-scene summary.
+``template.html`` is copied to ``<out>/index.html``.
 
-def b64(im, fmt='JPEG', q=82):
-    buf = io.BytesIO(); im.save(buf, fmt, quality=q) if fmt == 'JPEG' else im.save(buf, fmt, optimize=False)
-    return f"data:image/{fmt.lower()};base64," + base64.b64encode(buf.getvalue()).decode()
+    python benchmarks/report_page/build.py --runs runs/ --training training/ --out site/
+"""
 
-def diverging(v, lim):
-    # lows -> deep blue, zero -> pale, highs -> orange-red
-    t = np.clip((v + lim) / (2 * lim), 0, 1)
-    stops = np.array([[24, 66, 140], [86, 150, 200], [240, 238, 230], [240, 150, 60], [180, 40, 20]], float)
-    x = t * (len(stops) - 1); i = np.clip(np.floor(x).astype(int), 0, len(stops) - 2); f = (x - i)[..., None]
-    rgb = stops[i] * (1 - f) + stops[i + 1] * f
-    a = np.where(np.isfinite(v), 255, 0)
-    return np.dstack([rgb, a]).astype(np.uint8)
+from __future__ import annotations
 
-out = {}
-# ---------- overview ----------
-step = 48  # image px per overview px (12 m)
-small = np.asarray(img[::step, ::step]).astype(np.float32)
-valid_small = small > 0
-oh, ow = small.shape
-# hillshade on DEM resampled to overview grid
-rr, cc = np.mgrid[0:oh, 0:ow]
-xs, ys = itf @ (cc * step + step / 2, rr * step + step / 2)
-dc, dr = ~dtf @ (xs, ys)
-dr = np.clip(dr.astype(int), 0, dem.shape[0] - 1); dc = np.clip(dc.astype(int), 0, dem.shape[1] - 1)
-from scipy import ndimage
-dem_s = ndimage.gaussian_filter(np.nan_to_num(dem, nan=np.nanmean(dem)), 2)
-gy, gx = np.gradient(dem_s)
-az, alt = np.radians(315), np.radians(40)
-slope = np.arctan(np.hypot(gx, gy)); aspect = np.arctan2(-gx, gy)
-hs = np.sin(alt) * np.cos(slope) + np.cos(alt) * np.sin(slope) * np.cos(az - aspect)
-hs_o = hs[dr, dc]
-elev_o = dem[dr, dc]
-# rock density per overview cell (rocks >= 1.5 m) smoothed to 100 m
-big = rocks[rocks.diameter_m >= 1.5]
-cnt = np.zeros((oh, ow)); np.add.at(cnt, (np.clip((big.row // step).astype(int), 0, oh - 1), np.clip((big.col // step).astype(int), 0, ow - 1)), 1)
-cell_km2 = (step * geo.scale_m) ** 2 / 1e6
-k = 9
-num = ndimage.uniform_filter(cnt, k); den = ndimage.uniform_filter(valid_small.astype(float), k)
-dens = np.where(den > 0.5, num / np.maximum(den, 1e-9) / cell_km2, np.nan)
-dens[~valid_small] = np.nan
-# colour: elevation-tinted hillshade
-e = (elev_o - np.nanpercentile(elev_o, 2)) / (np.nanpercentile(elev_o, 98) - np.nanpercentile(elev_o, 2))
-e = np.clip(np.nan_to_num(e), 0, 1)
-base_lo, base_hi = np.array([70, 52, 44]), np.array([226, 200, 168])
-tint = base_lo * (1 - e[..., None]) + base_hi * e[..., None]
-shade = np.clip(0.55 + 0.6 * (hs_o[..., None] - 0.5), 0.2, 1.2)
-relief = np.clip(tint * shade, 0, 255)
-relief[~valid_small] = 0
-out['ov_w'], out['ov_h'] = int(ow), int(oh)
-out['ov_relief'] = b64(Image.fromarray(np.dstack([relief, np.where(valid_small, 255, 0)]).astype(np.uint8), 'RGBA'), 'PNG')
-out['ov_photo'] = b64(Image.fromarray(np.clip(small, 0, 255).astype(np.uint8)), 'JPEG')
-lo, hi = np.nanpercentile(dens, 5), np.nanpercentile(dens, 98)
-t = np.clip((dens - lo) / (hi - lo), 0, 1)
-heat_stops = np.array([[255, 245, 200], [253, 190, 90], [235, 100, 40], [170, 20, 40], [80, 0, 60]], float)
-x = np.nan_to_num(t) * (len(heat_stops) - 1); i = np.clip(np.floor(x).astype(int), 0, 3); f = (x - i)[..., None]
-heat = heat_stops[i] * (1 - f) + heat_stops[i + 1] * f
-alpha = np.where(np.isfinite(dens), 190, 0)
-out['ov_heat'] = b64(Image.fromarray(np.dstack([heat, alpha]).astype(np.uint8), 'RGBA'), 'PNG')
-out['heat_range'] = [float(lo), float(hi)]
-# brain coral outline in overview coords
-bm = analysis.resample_mask(brain, (oh, ow)).astype(float)
-bm[~valid_small] = 0
-paths = []
-for cpts in measure.find_contours(np.pad(bm, 1), 0.5):
-    if len(cpts) < 8: continue
-    paths.append('M' + 'L'.join(f'{p[1]-1:.1f},{p[0]-1:.1f}' for p in cpts[::2]) + 'Z')
-out['ov_brain'] = paths
-out['ov_m_per_px'] = step * geo.scale_m
+import argparse
+import base64
+import io
+import json
+import math
+import os
+import shutil
+import sys
+from pathlib import Path
 
-# ---------- hero crop straddling the boundary ----------
-C = 1024
-best = None
-mh, mw = brain.shape
-for r in range(0, H - C, 256):
-    for c in range(0, W - C, 256):
-        cells = brain[r * mh // H:(r + C) * mh // H + 1, c * mw // W:(c + C) * mw // W + 1]
-        frac = cells.mean()
-        if 0.4 < frac < 0.6:
-            sub = img[r:r + C:16, c:c + C:16]
-            if (np.asarray(sub) == 0).any(): continue
-            n = ((rocks.row >= r) & (rocks.row < r + C) & (rocks.col >= c) & (rocks.col < c + C)).sum()
-            if best is None or n > best[0]: best = (n, r, c)
-_, R0, C0 = best
-R0, C0 = 16384, 13824  # fixed so the old-detector overlay matches
-crop = np.asarray(img[R0:R0 + C, C0:C0 + C]).astype(np.float32)
-lo_, hi_ = np.percentile(crop, [0.5, 99.5])
-cimg = np.clip((crop - lo_) / (hi_ - lo_) * 255, 0, 255).astype(np.uint8)
-out['hero_photo'] = b64(Image.fromarray(cimg), 'JPEG', 80)
-out['hero'] = dict(row=int(R0), col=int(C0), size=C, m_per_px=geo.scale_m)
-# relative elevation + slope on hero footprint at 2 m display px
-g = C // 4
-rr, cc = np.mgrid[0:g, 0:g]
-xs, ys = itf @ (C0 + cc * 4 + 2, R0 + rr * 4 + 2)
-dc, dr = ~dtf @ (xs, ys)
-dr = np.clip(np.floor(dr).astype(int), 0, dem.shape[0] - 1); dc = np.clip(np.floor(dc).astype(int), 0, dem.shape[1] - 1)
-rel = maps.relative_elevation[dr, dc]; slp = maps.slope_deg[dr, dc]
-out['hero_rel'] = b64(Image.fromarray(diverging(rel, 2.0), 'RGBA'), 'PNG')
-sl = np.clip(np.nan_to_num(slp) / 8, 0, 1)
-slope_rgb = np.dstack([40 + 200 * sl, 30 + 120 * sl, 90 - 60 * sl, np.full(sl.shape, 255)]).astype(np.uint8)
-out['hero_slope'] = b64(Image.fromarray(slope_rgb, 'RGBA'), 'PNG')
-bmc = analysis.resample_mask(brain, (H // 64 + 1, W // 64 + 1))
-hb = np.array([[analysis.mask_at(brain, (H, W), np.array([R0 + y]), np.array([C0 + x]))[0] for x in range(0, C, 8)] for y in range(0, C, 8)], float)
-out['hero_brain'] = ['M' + 'L'.join(f'{p[1]*8:.0f},{p[0]*8:.0f}' for p in cp) for cp in measure.find_contours(hb, 0.5) if len(cp) > 3]
-sel = rocks[(rocks.row >= R0) & (rocks.row < R0 + C) & (rocks.col >= C0) & (rocks.col < C0 + C)]
-out['hero_rocks'] = [[round(r.col - C0, 1), round(r.row - R0, 1), round(r.diameter_m, 2), round(float(r.rel_elev_m), 2) if np.isfinite(r.rel_elev_m) else None, 1 if r.region == 'brain_coral' else 0] for r in sel.itertuples()]
-old = json.load(open(f'{D}/hero_old.json')) if os.path.exists(f'{D}/hero_old.json') else []
-out['hero_old'] = old
+os.environ.setdefault("OPENCV_IO_MAX_IMAGE_PIXELS", str(2**40))
 
-# ---------- charts ----------
-summ = pd.read_csv(f'{D}/analysis/region_summary.csv')
-enr = pd.read_csv(f'{D}/analysis/elevation_enrichment.csv')
-out['summary'] = summ.to_dict('records')
-out['enrich'] = enr.to_dict('records')
-out['enrich20'] = pd.read_csv(f'{D}/analysis_20m/elevation_enrichment.csv').to_dict('records')
-out['patch'] = json.load(open(f'{D}/patch_bench.json')) if os.path.exists(f'{D}/patch_bench.json') else []
-grid = np.linspace(1.0, 6.0, 26)
-fitg = np.linspace(1.5, 4.0, 11)
-areas = dict(zip(summ.region, summ.area_km2))
-sfd = {}
-for region in ('brain_coral', 'outside'):
-    d = rocks.loc[rocks.region == region, 'diameter_m'].to_numpy()
-    cfa = analysis.cumulative_fractional_area(d, areas[region] * 1e6, grid)
-    kk = analysis.fit_golombek_k(fitg, analysis.cumulative_fractional_area(d, areas[region] * 1e6, fitg))
-    sfd[region] = dict(d=grid.tolist(), cfa=cfa.tolist(), k=kk, model=analysis.golombek_cfa(grid, kk).tolist(),
-                       ncum=[float((d >= x).sum() / areas[region]) for x in grid])
-out['sfd'] = sfd
-# slope relation
-out['slope_bins'] = []
-for region in ('brain_coral', 'outside'):
-    s = rocks.loc[(rocks.region == region) & (rocks.diameter_m >= 1.5), 'slope_deg'].dropna()
-    h_, e_ = np.histogram(s, np.arange(0, 21, 2))
-    out['slope_bins'].append(dict(region=region, edges=e_.tolist(), frac=(h_ / max(h_.sum(), 1)).tolist()))
-val = json.load(open(f'{D}/validation.json')) if os.path.exists(f'{D}/validation.json') else []
-out['validation'] = val
-out['meta'] = json.load(open(f'{D}/out_new/psp1410/detect_meta.json'))
-out['n_rocks'] = int(len(rocks)); out['n_rocks_15'] = int((rocks.diameter_m >= 1.5).sum())
+import cv2  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import rasterio  # noqa: E402
+from PIL import Image  # noqa: E402
+from scipy import ndimage  # noqa: E402
+from skimage import measure  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "benchmarks"))
+
+from rockdetector import analysis  # noqa: E402
+from rockdetector.labels import ImageGeometry, label_float, parse_pds3_label  # noqa: E402
+
+HERO = 1024
+REL_STOPS = np.array([[24, 66, 140], [86, 150, 200], [240, 238, 230], [240, 150, 60], [180, 40, 20]], float)
+HEAT_STOPS = np.array([[255, 245, 200], [253, 190, 90], [235, 100, 40], [170, 20, 40], [80, 0, 60]], float)
+SLOPE_STOPS = np.array([[10, 10, 30], [70, 20, 110], [180, 50, 100], [245, 130, 60], [252, 240, 170]], float)
+
+
+def ramp(t: np.ndarray, stops: np.ndarray) -> np.ndarray:
+    t = np.clip(np.nan_to_num(t), 0, 1)
+    x = t * (len(stops) - 1)
+    i = np.clip(np.floor(x).astype(int), 0, len(stops) - 2)
+    f = (x - i)[..., None]
+    return stops[i] * (1 - f) + stops[i + 1] * f
+
+
+def webp(arr: np.ndarray, q: int = 82) -> str:
+    if arr.ndim == 2:
+        mode = "L"
+    else:
+        mode = "RGB" if arr.shape[2] == 3 else "RGBA"
+    buf = io.BytesIO()
+    Image.fromarray(arr.astype(np.uint8), mode).save(buf, "WEBP", quality=q, method=4)
+    return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
 def clean(o):
-    if isinstance(o, dict): return {k: clean(v) for k, v in o.items()}
-    if isinstance(o, (list, tuple)): return [clean(v) for v in o]
+    if isinstance(o, dict):
+        return {k: clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [clean(v) for v in o]
     if isinstance(o, (np.floating, float)):
-        return None if not np.isfinite(o) else round(float(o), 5)
-    if isinstance(o, np.integer): return int(o)
+        return None if not math.isfinite(float(o)) else round(float(o), 5)
+    if isinstance(o, np.integer):
+        return int(o)
     return o
-out = clean(out)
-json.dump(out, open('/home/user/page/data.json', 'w'))
-html = open('/home/user/page/template.html').read().replace('/*DATA*/null', json.dumps(out, allow_nan=False).replace('</', '<\\/'))
-open('/home/user/page/index.html', 'w').write(html)
-print('hero', R0, C0, len(sel), 'rocks; sizes', {k: len(v) if isinstance(v, str) else '' for k, v in out.items() if isinstance(v, str)})
+
+
+def contour_paths(mask: np.ndarray, scale: float, min_len: int = 4) -> list[str]:
+    out = []
+    for cp in measure.find_contours(np.pad(mask.astype(float), 1), 0.5):
+        if len(cp) < min_len:
+            continue
+        out.append("M" + "L".join(f"{(p[1] - 1) * scale:.1f},{(p[0] - 1) * scale:.1f}" for p in cp) + "Z")
+    return out
+
+
+def old_ensemble(training: Path):
+    from validate_scene import old_detector
+
+    tr = pd.read_csv(training / "training_data_121.csv")
+    x = tr.drop(columns="label").to_numpy(np.float32)
+    y = tr["label"].to_numpy().astype(int)
+    return old_detector(x, y, 0)
+
+
+def ratio(enr: pd.DataFrame, region: str) -> float:
+    e = enr[enr.region == region]
+    low = e[e.bin_hi_m <= -0.9]
+    mid = e[(e.bin_lo_m >= -0.3) & (e.bin_hi_m <= 0.3)]
+    high = e[e.bin_lo_m >= 0.9]
+
+    def dens(a):
+        area = a.terrain_km2.sum()
+        return a.n_rocks.sum() / area if area > 0 else np.nan
+
+    return dens(low) / dens(mid), dens(high) / dens(mid)
+
+
+def above_share(enr: pd.DataFrame, region: str) -> float:
+    """Fraction of a region's rocks that sit above the local plane."""
+    e = enr[enr.region == region]
+    total = e.n_rocks.sum()
+    return float(e[e.bin_lo_m >= 0].n_rocks.sum() / total) if total else np.nan
+
+
+def build_scene(obs: str, run: Path, ens, out: Path) -> dict:
+    paths = json.loads((run / "paths.json").read_text())
+    img = np.load(paths["npy"], mmap_mode="r")
+    h, w = img.shape
+    geo = ImageGeometry.from_labels(paths["label"], paths["rdr"])
+    lab = parse_pds3_label(Path(paths["label"]).read_text(errors="replace"))
+    lat = 0.5 * (label_float(lab, "MINIMUM_LATITUDE") + label_float(lab, "MAXIMUM_LATITUDE"))
+    lon = label_float(lab, "CENTER_LONGITUDE")
+    brain = (cv2.imread(paths["mask"], cv2.IMREAD_GRAYSCALE) > 0).astype(np.uint8)
+    a100 = run / "analysis_100m"
+    rocks = pd.read_csv(a100 / "rocks_with_terrain.csv")
+    summ = pd.read_csv(a100 / "region_summary.csv")
+    sfd = pd.read_csv(a100 / "size_frequency.csv")
+    enr = pd.read_csv(a100 / "elevation_enrichment.csv")
+    enr20 = pd.read_csv(run / "analysis_20m" / "elevation_enrichment.csv")
+    meta = json.loads(next(run.glob("*/detect_meta.json")).read_text())
+    min_d = float(summ.min_diameter_m.iloc[0])
+    big = rocks[rocks.diameter_m >= min_d]
+    with rasterio.open(paths["jp2"]) as s:
+        itf = s.transform
+    with rasterio.open(paths["dem"]) as s:
+        dem = s.read(1).astype(np.float64)
+        dtf = s.transform
+        nod = s.nodata
+    if nod is not None:
+        dem[dem == nod] = np.nan
+    dem[dem < -1e6] = np.nan
+    maps = analysis.terrain_maps(dem, dtf, box_m=100)
+
+    d: dict = {"obs": obs, "lat": lat, "lon": lon, "scale_m": geo.scale_m, "incidence": geo.incidence_deg}
+    d["azimuth"] = geo.sub_solar_azimuth_deg
+    d["shape"] = [h, w]
+    d["seconds"] = meta["seconds_detect"]
+    d["n_rocks"] = len(rocks)
+    d["min_d"] = min_d
+
+    # ---- overview ----
+    step = int(math.ceil(max(h, w) / 1100))
+    small = np.asarray(img[::step, ::step]).astype(np.float32)
+    valid = small > 0
+    oh, ow = small.shape
+    rr, cc = np.mgrid[0:oh, 0:ow]
+    xs, ys = itf @ (cc * step + step / 2, rr * step + step / 2)
+    dc, dr = ~dtf @ (xs, ys)
+    inside = (dr >= 0) & (dr < dem.shape[0]) & (dc >= 0) & (dc < dem.shape[1])
+    dr = np.clip(dr.astype(int), 0, dem.shape[0] - 1)
+    dc = np.clip(dc.astype(int), 0, dem.shape[1] - 1)
+    fill = np.nanmean(dem)
+    dem_s = ndimage.gaussian_filter(np.where(np.isfinite(dem), dem, fill), 2)
+    gy, gx = np.gradient(dem_s)
+    az, alt = np.radians(315), np.radians(40)
+    sl = np.arctan(np.hypot(gx, gy))
+    asp = np.arctan2(-gx, gy)
+    hs = (np.sin(alt) * np.cos(sl) + np.cos(alt) * np.sin(sl) * np.cos(az - asp))[dr, dc]
+    elev = np.where(inside, dem[dr, dc], np.nan)
+    e_lo, e_hi = np.nanpercentile(elev, 2), np.nanpercentile(elev, 98)
+    e = np.clip(np.nan_to_num((elev - e_lo) / max(e_hi - e_lo, 1e-6)), 0, 1)
+    tint = np.array([70, 52, 44]) * (1 - e[..., None]) + np.array([226, 200, 168]) * e[..., None]
+    relief = np.clip(tint * np.clip(0.55 + 0.6 * (hs[..., None] - 0.5), 0.2, 1.2), 0, 255)
+    alpha = np.where(valid & inside, 255, 0)
+    d["ov"] = {"w": ow, "h": oh, "step": step, "m_per_px": step * geo.scale_m, "elev": [e_lo, e_hi]}
+    d["ov"]["relief"] = webp(np.dstack([relief, alpha]))
+    d["ov"]["photo"] = webp(np.dstack([small, small, small, np.where(valid, 255, 0)]))
+    cnt = np.zeros((oh, ow))
+    np.add.at(
+        cnt,
+        (
+            np.clip((big.row // step).astype(int), 0, oh - 1),
+            np.clip((big.col // step).astype(int), 0, ow - 1),
+        ),
+        1,
+    )
+    k = max(3, int(round(100 / (step * geo.scale_m))) | 1)
+    num = ndimage.uniform_filter(cnt, k)
+    den = ndimage.uniform_filter(valid.astype(float), k)
+    dens = np.where(
+        (den > 0.5) & valid, num / np.maximum(den, 1e-9) / ((step * geo.scale_m) ** 2 / 1e6), np.nan
+    )
+    lo, hi = np.nanpercentile(dens, 5), np.nanpercentile(dens, 98)
+    heat = ramp((dens - lo) / max(hi - lo, 1e-9), HEAT_STOPS)
+    d["ov"]["heat"] = webp(np.dstack([heat, np.where(np.isfinite(dens), 255, 0)]))
+    d["ov"]["heat_range"] = [lo, hi]
+    bm = analysis.resample_mask(brain, (oh, ow)) * valid
+    d["ov"]["brain"] = contour_paths(bm, 1.0, 8)
+
+    # ---- hero crop straddling the brain coral edge ----
+    mh, mw = brain.shape
+    best = None
+    rr_, cc_ = (big.row.to_numpy() // 256).astype(int), (big.col.to_numpy() // 256).astype(int)
+    grid = np.zeros((h // 256 + 1, w // 256 + 1))
+    np.add.at(grid, (rr_, cc_), 1)
+    for r in range(0, h - HERO, 256):
+        for c in range(0, w - HERO, 256):
+            cells = brain[r * mh // h : (r + HERO) * mh // h + 1, c * mw // w : (c + HERO) * mw // w + 1]
+            if not 0.35 < cells.mean() < 0.65:
+                continue
+            if (np.asarray(img[r : r + HERO : 32, c : c + HERO : 32]) == 0).any():
+                continue
+            n = grid[r // 256 : r // 256 + 4, c // 256 : c // 256 + 4].sum()
+            if best is None or n > best[0]:
+                best = (n, r, c)
+    if best is None:
+        best = (0, h // 2 - HERO // 2, w // 2 - HERO // 2)
+    _, r0, c0 = best
+    crop = np.asarray(img[r0 : r0 + HERO, c0 : c0 + HERO])
+    hero: dict = {"row": r0, "col": c0, "size": HERO, "m_per_px": geo.scale_m}
+    hero["photo"] = webp(crop, 88)
+    hero["dn"] = [int(crop.min()), int(np.percentile(crop, 50)), int(crop.max())]
+    g = HERO // 4
+    gr, gc = np.mgrid[0:g, 0:g]
+    xs, ys = itf @ (c0 + gc * 4 + 2, r0 + gr * 4 + 2)
+    dc, dr = ~dtf @ (xs, ys)
+    dr = np.clip(np.floor(dr).astype(int), 0, dem.shape[0] - 1)
+    dc = np.clip(np.floor(dc).astype(int), 0, dem.shape[1] - 1)
+    rel = maps.relative_elevation[dr, dc]
+    slope = maps.slope_deg[dr, dc]
+    hero["rel"] = webp(np.dstack([ramp((rel + 2) / 4, REL_STOPS), np.where(np.isfinite(rel), 255, 0)]))
+    smax = float(np.nanpercentile(slope, 98)) if np.isfinite(slope).any() else 10.0
+    smax = max(2.0, math.ceil(smax))
+    hero["slope"] = webp(np.dstack([ramp(slope / smax, SLOPE_STOPS), np.where(np.isfinite(slope), 255, 0)]))
+    hero["slope_max"] = smax
+    hb = np.array(
+        [
+            [
+                analysis.mask_at(brain, (h, w), np.array([r0 + y]), np.array([c0 + x]))[0]
+                for x in range(0, HERO, 8)
+            ]
+            for y in range(0, HERO, 8)
+        ],
+        float,
+    )
+    hero["brain"] = [
+        "M" + "L".join(f"{p[1] * 8:.0f},{p[0] * 8:.0f}" for p in cp)
+        for cp in measure.find_contours(hb, 0.5)
+        if len(cp) > 3
+    ]
+    sel = rocks[(rocks.row >= r0) & (rocks.row < r0 + HERO) & (rocks.col >= c0) & (rocks.col < c0 + HERO)]
+    hero["rocks"] = [
+        [
+            round(r.col - c0, 1),
+            round(r.row - r0, 1),
+            round(r.diameter_m, 2),
+            None if not np.isfinite(r.rel_elev_m) else round(r.rel_elev_m, 2),
+            int(r.region == "brain_coral"),
+            None if not np.isfinite(r.height_m) else round(r.height_m, 2),
+        ]
+        for r in sel.itertuples()
+    ]
+    from validate_scene import run_old
+
+    old_df, old_s = run_old(ens, crop.astype(np.float32))
+    hero["old"] = [[round(r.col, 1), round(r.row, 1)] for r in old_df.itertuples()]
+    hero["seams"] = [[(512 - (c0 % 512)) % 512, (512 - (r0 % 512)) % 512]]
+    d["hero"] = hero
+
+    # ---- charts ----
+    d["summary"] = summ.to_dict("records")
+    d["sfd"] = sfd.to_dict("records")
+    d["enrich"] = enr.to_dict("records")
+    d["enrich20"] = enr20.to_dict("records")
+    hd = []
+    bins = np.arange(min_d, 4.01, 0.25)
+    for region in analysis.REGIONS:
+        s = rocks[(rocks.region == region) & (rocks.diameter_m >= min_d)]
+        idx = np.digitize(s.diameter_m, bins) - 1
+        for i in range(len(bins) - 1):
+            v = s.height_m[idx == i].dropna()
+            if len(v) >= 20:
+                hd.append(
+                    {
+                        "region": region,
+                        "d": (bins[i] + bins[i + 1]) / 2,
+                        "h50": v.median(),
+                        "h25": v.quantile(0.25),
+                        "h75": v.quantile(0.75),
+                        "n": len(v),
+                    }
+                )
+    d["height_diam"] = hd
+    lr = {reg: ratio(enr, reg) for reg in analysis.REGIONS}
+    d["low_ratio"] = {k: v[0] for k, v in lr.items()}
+    d["high_ratio"] = {k: v[1] for k, v in lr.items()}
+    d["above_share"] = {reg: above_share(enr, reg) for reg in analysis.REGIONS}
+    d = clean(d)
+    (out / "data" / f"{obs}.json").write_text(json.dumps(d, allow_nan=False, separators=(",", ":")))
+    row = {
+        k: d[k]
+        for k in (
+            "obs",
+            "lat",
+            "lon",
+            "scale_m",
+            "incidence",
+            "azimuth",
+            "seconds",
+            "n_rocks",
+            "min_d",
+            "low_ratio",
+            "high_ratio",
+            "above_share",
+        )
+    }
+    row["summary"] = d["summary"]
+    row["shape"] = d["shape"]
+    row["old_hero_blobs"] = len(hero["old"])
+    row["new_hero_rocks"] = len(hero["rocks"])
+    row["old_hero_seconds"] = old_s
+    return row, sfd, enr
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--runs", required=True)
+    ap.add_argument("--training", required=True)
+    ap.add_argument("--validation")
+    ap.add_argument("--patch")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--only", nargs="*")
+    ap.add_argument("--old-sorting", help="per-image rock-position table from the old detector outputs")
+    args = ap.parse_args()
+    out = Path(args.out)
+    (out / "data").mkdir(parents=True, exist_ok=True)
+    shutil.copy(Path(__file__).with_name("template.html"), out / "index.html")
+    ens = None
+    cache = out / "data" / "_rows.json"
+    rows = json.loads(cache.read_text()) if cache.exists() else {}
+    all_sfd, all_enr = [], []
+    for run in sorted(Path(args.runs).iterdir()):
+        if not (run / "analysis_20m" / "region_summary.csv").exists():
+            continue
+        obs = run.name
+        if obs not in rows or (args.only and obs in args.only) or not (out / "data" / f"{obs}.json").exists():
+            ens = ens or old_ensemble(Path(args.training))
+            print("building", obs, flush=True)
+            rows[obs], _, _ = build_scene(obs, run, ens, out)
+            cache.write_text(json.dumps(rows))
+        sfd = pd.read_csv(run / "analysis_100m" / "size_frequency.csv")
+        sfd["obs"] = obs
+        all_sfd.append(sfd)
+        e = pd.read_csv(run / "analysis_100m" / "elevation_enrichment.csv")
+        e["obs"] = obs
+        all_enr.append(e)
+    combined: dict = {"scenes": sorted(rows.values(), key=lambda r: r["obs"])}
+    if all_sfd:
+        s = pd.concat(all_sfd)
+        areas = {(r["obs"], q["region"]): q["area_km2"] for r in combined["scenes"] for q in r["summary"]}
+        s["area"] = [areas.get((o, g), np.nan) for o, g in zip(s.obs, s.region)]
+        tot = s.groupby(["region", "d_lo_m"]).agg(n=("n", "sum")).reset_index()
+        area_tot = {g: sum(v for (o, gg), v in areas.items() if gg == g) for g in analysis.REGIONS}
+        tot["n_per_km2"] = tot.n / tot.region.map(area_tot)
+        tot = tot.sort_values(["region", "d_lo_m"])
+        tot["cum_n_per_km2"] = tot.groupby("region")["n"].transform(
+            lambda x: x[::-1].cumsum()[::-1]
+        ) / tot.region.map(area_tot)
+        combined["sfd"] = tot.to_dict("records")
+        combined["area_km2"] = area_tot
+        en = (
+            pd.concat(all_enr)
+            .groupby(["region", "bin_lo_m", "bin_hi_m"])
+            .agg(n_rocks=("n_rocks", "sum"), terrain_km2=("terrain_km2", "sum"))
+            .reset_index()
+        )
+        en["density_per_km2"] = en.n_rocks / en.terrain_km2.where(en.terrain_km2 > 0)
+        en["density_err"] = np.sqrt(en.n_rocks) / en.terrain_km2.where(en.terrain_km2 > 0)
+        combined["enrich"] = en.to_dict("records")
+    if args.old_sorting and Path(args.old_sorting).exists():
+        old = pd.read_csv(args.old_sorting).set_index("image")
+        combined["old_sorting"] = {
+            k: {"bc_high": v.bc_high, "bg_high": v.bg_high, "bc_med": v.bc_med, "bg_med": v.bg_med}
+            for k, v in old.iterrows()
+        }
+    if args.validation and Path(args.validation).exists():
+        combined["validation"] = json.loads(Path(args.validation).read_text())
+    if args.patch and Path(args.patch).exists():
+        combined["patch"] = json.loads(Path(args.patch).read_text())
+    (out / "data" / "scenes.json").write_text(
+        json.dumps(clean(combined), allow_nan=False, separators=(",", ":"))
+    )
+    print("scenes:", len(combined["scenes"]))
+
+
+if __name__ == "__main__":
+    main()

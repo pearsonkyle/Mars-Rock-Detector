@@ -61,3 +61,12 @@ def test_elevation_enrichment_flat_when_rocks_follow_terrain():
     out = analysis.elevation_enrichment(rocks, maps, grid, np.linspace(-2, 2, 9))
     dens = out[out.region == "brain_coral"]["density_per_km2"].to_numpy()
     assert np.nanstd(dens) / np.nanmean(dens) < 0.1
+
+
+def test_size_frequency_table_cumulative():
+    rocks = pd.DataFrame({"region": "outside", "diameter_m": [0.8, 1.0, 1.2, 2.0, 3.1]})
+    t = analysis.size_frequency_table(
+        rocks, {"outside": 2.0}, min_diameter_m=1.0, step_m=1.0, max_diameter_m=4.0
+    )
+    assert list(t["n"]) == [2, 1, 1]
+    assert list(t["cum_n_per_km2"]) == [2.0, 1.0, 0.5]
