@@ -349,6 +349,8 @@ def main() -> None:
             cache.write_text(json.dumps(rows))
         sfd = pd.read_csv(run / "analysis_100m" / "size_frequency.csv")
         sfd["obs"] = obs
+        # each scene's bins start at its own 3 px limit; snap them to one grid
+        sfd["d_lo_m"] = sfd["d_lo_m"].round(2)
         all_sfd.append(sfd)
         e = pd.read_csv(run / "analysis_100m" / "elevation_enrichment.csv")
         e["obs"] = obs

@@ -1,0 +1,21 @@
+{
+  "image": "cache/ESP_033653_2225_RED_A_01_ORTHO.npy",
+  "model_version": "1.0.0",
+  "scale_m": 0.25033464954019,
+  "incidence_deg": 42.510693,
+  "sub_solar_azimuth_deg": 146.057748,
+  "params": {
+    "prob_threshold": 0.5,
+    "background_size": 15,
+    "pixel_sigma": 1.0,
+    "peak_sigma": 2.0,
+    "min_area_px": 3,
+    "max_area_px": 400,
+    "max_elongation": 2.5,
+    "grow_px": 2
+  },
+  "n_rocks": 1482599,
+  "seconds_read": 0.0,
+  "seconds_detect": 1059.5,
+  "pixels_per_second": 1459024
+}

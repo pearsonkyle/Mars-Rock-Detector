@@ -80,7 +80,32 @@ python -m rockdetector train --labels rock_labels.csv --candidates labelling/can
 
 `python -m rockdetector export -o web/model.json` writes the classifier, gate and shadow settings as plain JSON (about 130 KB gzipped) for an in-browser demo. `rockdetector.export.predict_from_export` is the reference evaluator; it matches `predict_proba` exactly on the held-out patches.
 
-### Results on PSP_001410_2210
+### Results on the ten brain coral scenes
+
+Rocks at least 3 px (about 0.75 m) across, per km², with each image's own scale and sun angle. 9.3 million rocks over 269 km² of brain coral and 272 km² of surrounding terrain; 2.5 hours for all ten images on 4 cores.
+
+| Scene | Brain coral rocks/km² | Outside rocks/km² | Ratio | Ridge ÷ trough, brain coral | Ridge ÷ trough, outside |
+| --- | --- | --- | --- | --- | --- |
+| ESP_016287_2205 | 23,670 | 31,937 | 0.74 | 1.73 | 1.03 |
+| ESP_028531_2205 | 7,689 | 19,054 | 0.40 | 0.77 | 0.84 |
+| ESP_033165_2195 | 11,238 | 10,141 | 1.11 | 1.37 | 0.95 |
+| ESP_033653_2225 | 15,634 | 28,215 | 0.55 | 1.61 | 1.09 |
+| ESP_035862_2195 | 6,350 | 13,339 | 0.48 | 1.12 | 0.83 |
+| ESP_035928_2195 | 6,659 | 13,016 | 0.51 | 1.00 | 0.79 |
+| ESP_046707_2220 | 6,954 | 13,989 | 0.50 | 1.86 | 0.71 |
+| ESP_055146_2220 | 6,597 | 14,402 | 0.46 | 1.60 | 0.70 |
+| ESP_062730_2210 | 11,734 | 22,863 | 0.51 | 0.79 | 0.98 |
+| PSP_001410_2210 | 16,999 | 27,312 | 0.62 | 1.75 | 1.04 |
+
+- **Fewer rocks in brain coral** in 9 of 10 scenes: 13,372 against 20,121 per km² overall (ratio 0.66). ESP_033165 is the exception.
+- **Ridges hold more rocks than troughs inside brain coral** in 8 of 10 scenes, more strongly than outside. Ridge ÷ trough is rock density on ground more than 0.9 m above the local 100 m plane divided by density more than 0.9 m below it, so terrain shape cancels out. ESP_028531 and ESP_062730 show no ridge preference, the same sites the frost heave study flagged.
+- **Repeat images agree.** ESP_035862/ESP_035928 and ESP_046707/ESP_055146 are the same sites under different sun angles; their densities differ by 3 to 5%.
+- **Cross-check with the old outputs.** The share of brain coral rocks above the local plane matches the frost heave study's old-detector numbers within 4 points in 8 of 10 scenes (6 and 9 points in the other two) (`benchmarks/data/old_rock_sorting_per_image.csv`).
+- Size sorting is not tested: it acts on pebbles far below the 0.75 m limit. Golombek-style models describe smaller rocks on the plains and are not fitted here.
+
+Per-scene tables and plots are in `output/<scene>_RED_A_01_ORTHO/rockdetector_v1/`, and `output/rockdetector_v1_region_summary_all_scenes.csv` combines them.
+
+### Results on PSP_001410_2210 (first scene, rocks of 1.5 m and more)
 
 ![](figures/rock_layers_brain_coral_edge.png)
 
@@ -100,7 +125,7 @@ Old versus new on four 1024x1024 crops (two inside, two outside the brain coral)
 
 The new detector finds the same rocks after retraining as often as the old one (97%), is unaffected by a change of image gain and offset (100% vs 93%), and keeps about 1,650 rocks per crop where the old one flags about 4,400 blobs. 98% of the new rocks are also in the old output. No full-scene ground truth exists yet, so these are agreement measures, not precision and recall. Outputs are in `output/PSP_001410_2210_RED_A_01_ORTHO/rockdetector_v1/`, and `benchmarks/report_page/` builds the interactive report.
 
-Caveats: one image so far; rocks wider than about 3 m are not measured (15 px background box); shadow width likely inflates diameters at 1 to 2 m, so absolute rock cover and the fitted Golombek k (about 20%) run high; the 1 m DEM smooths the smallest brain coral ridges.
+Caveats: rocks wider than about 3 m are not measured (15 px background box); shadow width likely inflates diameters at 1 to 2 m, so absolute rock cover and the fitted Golombek k (about 20%) run high; the 1 m DEM smooths the smallest brain coral ridges.
 
 `benchmarks/compare_models.py` compares the old ensemble with the new classifier on the labelled patches. Run the tests with `pytest tests/ -v` and lint with `ruff check rockdetector tests`.
 
