@@ -1,0 +1,241 @@
+"""Compare rock populations inside and outside brain coral terrain."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+from affine import Affine
+from scipy import ndimage, optimize, stats
+
+REGIONS = ("brain_coral", "outside")
+
+
+def resample_mask(mask: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
+    """Nearest-neighbour index arrays that map ``shape`` onto ``mask``."""
+    mh, mw = mask.shape
+    rows = np.minimum((np.arange(shape[0]) * mh) // shape[0], mh - 1)
+    cols = np.minimum((np.arange(shape[1]) * mw) // shape[1], mw - 1)
+    return np.asarray(mask)[np.ix_(rows, cols)]
+
+
+def mask_at(mask: np.ndarray, image_shape: tuple[int, int], rows: np.ndarray, cols: np.ndarray) -> np.ndarray:
+    """Value of a low-resolution mask at full-resolution pixel positions."""
+    mh, mw = mask.shape
+    r = np.clip((np.floor(rows).astype(np.int64) * mh) // image_shape[0], 0, mh - 1)
+    c = np.clip((np.floor(cols).astype(np.int64) * mw) // image_shape[1], 0, mw - 1)
+    return np.asarray(mask)[r, c]
+
+
+def valid_area_by_region(
+    image: np.ndarray, brain_mask: np.ndarray, scale_m: float, nodata: float = 0, chunk: int = 2048
+) -> dict[str, float]:
+    """Imaged area in km² inside and outside the brain coral mask."""
+    h, w = image.shape
+    mh, mw = brain_mask.shape
+    col_idx = np.minimum((np.arange(w) * mw) // w, mw - 1)
+    counts = {"brain_coral": 0, "outside": 0}
+    for r0 in range(0, h, chunk):
+        block = np.asarray(image[r0 : r0 + chunk]) != nodata
+        row_idx = np.minimum((np.arange(r0, r0 + block.shape[0]) * mh) // h, mh - 1)
+        region = np.asarray(brain_mask)[np.ix_(row_idx, col_idx)] > 0
+        counts["brain_coral"] += int(np.count_nonzero(block & region))
+        counts["outside"] += int(np.count_nonzero(block & ~region))
+    px_km2 = (scale_m * scale_m) / 1e6
+    return {k: v * px_km2 for k, v in counts.items()}
+
+
+@dataclass(frozen=True)
+class TerrainMaps:
+    """Detrended elevation and local slope on the DEM grid."""
+
+    relative_elevation: np.ndarray
+    slope_deg: np.ndarray
+    transform: Affine
+    resolution_m: float
+
+
+def terrain_maps(
+    dem: np.ndarray, transform: Affine, box_m: float = 100.0, nodata: float | None = None
+) -> TerrainMaps:
+    """Relative elevation and slope from a least-squares plane in a moving box.
+
+    For a box centred on a pixel, the fitted plane's value at the centre
+    is the box mean and its gradient is the x/y-weighted sum, so both are
+    box filters. NaN cells are handled with normalised convolution.
+    """
+    z = np.asarray(dem, dtype=np.float64).copy()
+    if nodata is not None:
+        z[z == nodata] = np.nan
+    z[z < -1e6] = np.nan
+    res = abs(transform.a)
+    size = max(3, int(round(box_m / res)) | 1)
+    valid = np.isfinite(z)
+    zf = np.where(valid, z, 0.0)
+    n = ndimage.uniform_filter(valid.astype(np.float64), size, mode="constant")
+    mean = ndimage.uniform_filter(zf, size, mode="constant") / np.maximum(n, 1e-9)
+    half = size // 2
+    ramp = np.arange(-half, half + 1, dtype=np.float64)
+    kx = np.tile(ramp, (size, 1))
+    ky = kx.T
+    denom = float((ramp**2).sum() * size)
+    gx = ndimage.correlate(zf, kx, mode="constant") / denom / res
+    gy = ndimage.correlate(zf, ky, mode="constant") / denom / res
+    rel = z - mean
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    poor = (~valid) | (n < 0.9)
+    rel[poor] = np.nan
+    slope[poor] = np.nan
+    return TerrainMaps(rel.astype(np.float32), slope.astype(np.float32), transform, res)
+
+
+def sample_terrain(
+    maps: TerrainMaps, image_transform: Affine, rows: np.ndarray, cols: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """Relative elevation and slope at image pixel positions (georeferenced)."""
+    xs, ys = image_transform @ (np.asarray(cols) + 0.5, np.asarray(rows) + 0.5)
+    dc, dr = ~maps.transform @ (xs, ys)
+    dr = np.floor(dr).astype(np.int64)
+    dc = np.floor(dc).astype(np.int64)
+    h, w = maps.relative_elevation.shape
+    ok = (dr >= 0) & (dr < h) & (dc >= 0) & (dc < w)
+    rel = np.full(len(dr), np.nan, dtype=np.float32)
+    slope = np.full(len(dr), np.nan, dtype=np.float32)
+    rel[ok] = maps.relative_elevation[dr[ok], dc[ok]]
+    slope[ok] = maps.slope_deg[dr[ok], dc[ok]]
+    return rel, slope
+
+
+def terrain_region_grid(
+    maps: TerrainMaps,
+    image_transform: Affine,
+    image_shape: tuple[int, int],
+    brain_mask: np.ndarray,
+    image_valid: np.ndarray | None = None,
+) -> np.ndarray:
+    """Region code for every DEM cell: 1 brain coral, 0 outside, -1 not imaged."""
+    h, w = maps.relative_elevation.shape
+    rr, cc = np.mgrid[0:h, 0:w]
+    xs, ys = maps.transform @ (cc + 0.5, rr + 0.5)
+    ic, ir = ~image_transform @ (xs, ys)
+    inside = (ir >= 0) & (ir < image_shape[0]) & (ic >= 0) & (ic < image_shape[1])
+    code = np.full((h, w), -1, dtype=np.int8)
+    bc = mask_at(brain_mask, image_shape, ir[inside], ic[inside]) > 0
+    code[inside] = bc.astype(np.int8)
+    if image_valid is not None:
+        ok = mask_at(image_valid, image_shape, ir[inside], ic[inside]) > 0
+        sub = code[inside]
+        sub[~ok] = -1
+        code[inside] = sub
+    code[~np.isfinite(maps.relative_elevation)] = -1
+    return code
+
+
+def golombek_cfa(diameter_m: np.ndarray, k: float) -> np.ndarray:
+    """Golombek & Rapp (1997) cumulative fractional area model."""
+    q = 1.79 + 0.152 / k
+    return k * np.exp(-q * np.asarray(diameter_m))
+
+
+def cumulative_fractional_area(diameters_m: np.ndarray, area_m2: float, grid_m: np.ndarray) -> np.ndarray:
+    """Fraction of ``area_m2`` covered by rocks at least each diameter in ``grid_m``."""
+    d = np.sort(np.asarray(diameters_m, dtype=np.float64))
+    rock_area = np.pi * d**2 / 4.0
+    tail = np.cumsum(rock_area[::-1])[::-1]
+    idx = np.searchsorted(d, grid_m, side="left")
+    out = np.zeros(len(grid_m))
+    has = idx < len(d)
+    out[has] = tail[idx[has]] / area_m2
+    return out
+
+
+def fit_golombek_k(grid_m: np.ndarray, cfa: np.ndarray) -> float:
+    """Rock abundance k that best fits a measured CFA curve (log space)."""
+    ok = cfa > 0
+    if ok.sum() < 2:
+        return float("nan")
+
+    def loss(log_k: float) -> float:
+        return float(np.sum((np.log(golombek_cfa(grid_m[ok], np.exp(log_k))) - np.log(cfa[ok])) ** 2))
+
+    res = optimize.minimize_scalar(loss, bounds=(np.log(1e-4), np.log(0.5)), method="bounded")
+    return float(np.exp(res.x))
+
+
+def region_summary(
+    rocks: pd.DataFrame,
+    areas_km2: dict[str, float],
+    min_diameter_m: float = 1.5,
+    fit_range_m: tuple[float, float] = (1.5, 4.0),
+) -> pd.DataFrame:
+    """Counts, density, sizes and Golombek k for each region."""
+    grid = np.linspace(fit_range_m[0], fit_range_m[1], 11)
+    rows = []
+    for region in REGIONS:
+        sel = rocks[(rocks["region"] == region) & (rocks["diameter_m"] >= min_diameter_m)]
+        area = areas_km2.get(region, 0.0)
+        if area <= 0:
+            continue
+        cfa = cumulative_fractional_area(sel["diameter_m"].to_numpy(), area * 1e6, grid)
+        rows.append(
+            {
+                "region": region,
+                "area_km2": area,
+                "n_rocks": len(sel),
+                "density_per_km2": len(sel) / area,
+                "median_diameter_m": float(sel["diameter_m"].median()) if len(sel) else np.nan,
+                "median_height_m": float(sel["height_m"].median()) if len(sel) else np.nan,
+                "cfa_at_min_d": float(cfa[0]),
+                "golombek_k": fit_golombek_k(grid, cfa),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def elevation_enrichment(
+    rocks: pd.DataFrame,
+    maps: TerrainMaps,
+    region_grid: np.ndarray,
+    bins_m: np.ndarray,
+    min_diameter_m: float = 1.5,
+) -> pd.DataFrame:
+    """Rock density per km² in bins of relative elevation, by region.
+
+    Dividing rock counts by the terrain area in each bin removes the
+    shape of the terrain itself, so a flat profile means rocks ignore
+    topography and a rising one means they collect on highs.
+    """
+    cell_km2 = maps.resolution_m**2 / 1e6
+    rel = maps.relative_elevation
+    out = []
+    for code, region in ((1, "brain_coral"), (0, "outside")):
+        terrain = rel[(region_grid == code)]
+        terrain = terrain[np.isfinite(terrain)]
+        sel = rocks[(rocks["region"] == region) & (rocks["diameter_m"] >= min_diameter_m)]
+        r = sel["rel_elev_m"].to_numpy()
+        r = r[np.isfinite(r)]
+        n_t, _ = np.histogram(terrain, bins_m)
+        n_r, _ = np.histogram(r, bins_m)
+        area = n_t * cell_km2
+        with np.errstate(divide="ignore", invalid="ignore"):
+            dens = np.where(area > 0, n_r / area, np.nan)
+            err = np.where(area > 0, np.sqrt(n_r) / area, np.nan)
+        ks = stats.ks_2samp(r, terrain) if len(r) > 1 and len(terrain) > 1 else None
+        for i in range(len(bins_m) - 1):
+            out.append(
+                {
+                    "region": region,
+                    "bin_lo_m": bins_m[i],
+                    "bin_hi_m": bins_m[i + 1],
+                    "terrain_km2": area[i],
+                    "n_rocks": int(n_r[i]),
+                    "density_per_km2": dens[i],
+                    "density_err": err[i],
+                    "rock_median_rel_m": float(np.median(r)) if len(r) else np.nan,
+                    "terrain_median_rel_m": float(np.median(terrain)) if len(terrain) else np.nan,
+                    "ks_stat": ks.statistic if ks else np.nan,
+                    "ks_p": ks.pvalue if ks else np.nan,
+                }
+            )
+    return pd.DataFrame(out)

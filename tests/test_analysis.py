@@ -1,0 +1,63 @@
+import numpy as np
+import pandas as pd
+import pytest
+from affine import Affine
+
+from rockdetector import analysis
+
+
+def test_terrain_maps_remove_plane():
+    yy, xx = np.mgrid[0:200, 0:200].astype(float)
+    dem = 0.1 * xx + 0.05 * yy + 1000
+    dem[100, 100] += 2.0
+    maps = analysis.terrain_maps(dem, Affine(1, 0, 0, 0, -1, 0), box_m=21)
+    assert maps.relative_elevation[100, 100] == pytest.approx(2.0, abs=0.05)
+    assert abs(maps.relative_elevation[50, 50]) < 1e-6
+    expected = np.degrees(np.arctan(np.hypot(0.1, 0.05)))
+    assert maps.slope_deg[60, 60] == pytest.approx(expected, abs=0.01)
+
+
+def test_sample_terrain_uses_georeferencing():
+    rel = np.arange(100, dtype=np.float32).reshape(10, 10)
+    maps = analysis.TerrainMaps(rel, rel * 0, Affine(1, 0, 0, 0, -1, 0), 1.0)
+    image_tf = Affine(0.25, 0, 2.0, 0, -0.25, -3.0)  # image offset by (2, -3) m
+    r, _ = analysis.sample_terrain(maps, image_tf, np.array([0.0]), np.array([0.0]))
+    assert r[0] == rel[3, 2]
+
+
+def test_cfa_and_golombek_fit_recover_k():
+    rng = np.random.default_rng(0)
+    grid = np.linspace(1.5, 4, 11)
+    k_true = 0.08
+    cfa = analysis.golombek_cfa(grid, k_true) * np.exp(rng.normal(0, 0.01, len(grid)))
+    assert analysis.fit_golombek_k(grid, cfa) == pytest.approx(k_true, rel=0.05)
+
+
+def test_cumulative_fractional_area():
+    d = np.array([1.0, 2.0])
+    cfa = analysis.cumulative_fractional_area(d, 100.0, np.array([0.5, 1.5, 3.0]))
+    assert cfa[0] == pytest.approx(np.pi * (1 + 4) / 4 / 100)
+    assert cfa[1] == pytest.approx(np.pi * 4 / 4 / 100)
+    assert cfa[2] == 0
+
+
+def test_region_assignment_and_areas():
+    brain = np.array([[1, 0], [0, 0]], dtype=np.uint8)
+    image = np.ones((100, 100), dtype=np.uint8)
+    areas = analysis.valid_area_by_region(image, brain, scale_m=1.0, chunk=30)
+    assert areas["brain_coral"] == pytest.approx(2500 / 1e6)
+    assert areas["outside"] == pytest.approx(7500 / 1e6)
+    inside = analysis.mask_at(brain, image.shape, np.array([10.0, 80.0]), np.array([10.0, 10.0]))
+    assert list(inside) == [1, 0]
+
+
+def test_elevation_enrichment_flat_when_rocks_follow_terrain():
+    rng = np.random.default_rng(1)
+    rel = rng.normal(0, 1, (300, 300)).astype(np.float32)
+    maps = analysis.TerrainMaps(rel, rel * 0, Affine(1, 0, 0, 0, -1, 0), 1.0)
+    grid = np.ones(rel.shape, dtype=np.int8)
+    idx = rng.choice(rel.size, 20000, replace=False)
+    rocks = pd.DataFrame({"region": "brain_coral", "diameter_m": 2.0, "rel_elev_m": rel.ravel()[idx]})
+    out = analysis.elevation_enrichment(rocks, maps, grid, np.linspace(-2, 2, 9))
+    dens = out[out.region == "brain_coral"]["density_per_km2"].to_numpy()
+    assert np.nanstd(dens) / np.nanmean(dens) < 0.1

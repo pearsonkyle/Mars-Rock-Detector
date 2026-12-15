@@ -22,7 +22,44 @@
 6. `pip install glymur tqdm rasterio`
 7. `unzip training.zip`
 
-## Evaluation
+## Faster detector (v1.0, `rockdetector` package)
+
+The `rockdetector` package replaces `eval_rock.py` and the shadow-area sizing in `mask2density.py`/`mask2dem.py`. It is about 20x faster on a full HiRISE ORTHO, fixes the tile-seam gaps in the old masks, and reports rock diameter and height from the sun geometry instead of shadow area.
+
+```
+pip install -e ".[dev]"
+unzip training.zip
+
+# 1. train once and save the model (seeded, so it is reproducible)
+python -m rockdetector train --train training/training_data_121.csv --model models/rock_hgb.joblib
+
+# 2. find and measure rocks; the RDR label supplies incidence and sun azimuth
+python -m rockdetector detect -i images/PSP_001410_2210_RED_A_01_ORTHO.JP2 \
+    --label images/PSP_001410_2210_RED_A_01_ORTHO.LBL --sun-label images/PSP_001410_2210_RED.LBL
+
+# 3. compare rocks inside and outside the brain coral mask against the DEM
+python -m rockdetector analyze --rocks output/PSP_001410_2210_RED_A_01_ORTHO/rocks.csv \
+    -i images/PSP_001410_2210_RED_A_01_ORTHO.JP2 --label images/PSP_001410_2210_RED_A_01_ORTHO.LBL \
+    --dem images/DTEEC_002175_2210_001410_2210_A01.IMG \
+    -b images/PSP_001410_2210_RED_A_01_ORTHO_classifier_mask.png -o output/PSP_001410_2210_RED_A_01_ORTHO/analysis
+```
+
+The RDR label is at `https://hirise-pds.lpl.arizona.edu/PDS/RDR/<PSP|ESP>/ORB_xxxx00_xxxx99/<OBS>/<OBS>_RED.LBL`, and the ORTHO label sits next to the JP2 in the DTM folder.
+
+How it works:
+
+1. **Classifier.** Gradient-boosted trees on z-scored 11x11 windows plus nine shadow features (darkest pixel, central darkness, gradients, offset of the darkest pixel). All features are independent of image gain and offset, so 10-bit RDR training patches transfer to 8-bit ORTHO products.
+2. **Cascade.** A logistic regression on the same windows is linear in the pixels, so it runs over the whole image as one correlation. Together with a local-darkness test it decides where the trees need to run. The trees also run only near dark groups that could become shadows, which gives exactly the same shadows as running everywhere.
+3. **Seam-free tiling.** Tiles overlap by a halo wide enough for every filter and the largest shadow. Each shadow is kept by the tile that holds its centroid, so tiled and untiled runs give identical results (see `tests/test_tiling.py` and `tests/test_shadows.py`).
+4. **Shadows.** A shadow is a connected group of pixels more than 1 local standard deviation (31 px box) darker than its surroundings, within 2 px of a detection, with its darkest pixel more than 2 deviations below the mean (`--peak-sigma`).
+5. **Size.** Width across the sun direction is the diameter. Length along it, divided by tan(incidence), is the height (Golombek et al. 2008). Pixel scale comes from `MAP_SCALE` rather than a fixed 0.3 m.
+6. **Terrain.** Rock positions are mapped to the DEM through both rasters' georeferencing. Relative elevation is the elevation minus a least-squares plane fitted in a 100 m box, computed for the whole DEM with box filters. Rock density is then reported per km² of terrain in each relative-elevation bin, inside and outside the brain coral mask, so the shape of the terrain itself cancels out.
+
+Outputs of `detect`: `rocks.csv` (one row per rock: position, shadow size, contrast, diameter, height), `shadow_mask.png`, and `detect_meta.json` (geometry, parameters, timing). Outputs of `analyze`: `region_summary.csv` (density, median size, Golombek k for each region), `elevation_enrichment.csv`, `size_frequency.png` and `elevation_enrichment.png`.
+
+`benchmarks/compare_models.py` compares the old ensemble with the new classifier on the labelled patches. Run the tests with `pytest tests/ -v` and lint with `ruff check rockdetector tests`.
+
+## Evaluation (original pipeline)
 
 To find/segment rocks in your image use the script below
 
