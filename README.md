@@ -48,14 +48,37 @@ The RDR label is at `https://hirise-pds.lpl.arizona.edu/PDS/RDR/<PSP|ESP>/ORB_xx
 
 How it works:
 
-1. **Classifier.** Gradient-boosted trees on z-scored 11x11 windows plus nine shadow features (darkest pixel, central darkness, gradients, offset of the darkest pixel). All features are independent of image gain and offset, so 10-bit RDR training patches transfer to 8-bit ORTHO products.
+1. **Classifier.** Gradient-boosted trees on z-scored 11x11 windows plus eight shadow features (darkest pixel, lower decile, central darkness, gradients, offset of the darkest pixel). All features are independent of image gain and offset, so 10-bit RDR training patches transfer to 8-bit ORTHO products.
 2. **Cascade.** A logistic regression on the same windows is linear in the pixels, so it runs over the whole image as one correlation. Together with a local-darkness test it decides where the trees need to run. The trees also run only near dark groups that could become shadows, which gives exactly the same shadows as running everywhere.
 3. **Seam-free tiling.** Tiles overlap by a halo wide enough for every filter and the largest shadow. Each shadow is kept by the tile that holds its centroid, so tiled and untiled runs give identical results (see `tests/test_tiling.py` and `tests/test_shadows.py`).
-4. **Shadows.** A shadow is a connected group of pixels more than 1 local standard deviation (31 px box) darker than its surroundings, within 2 px of a detection, with its darkest pixel more than 2 deviations below the mean (`--peak-sigma`).
-5. **Size.** Width across the sun direction is the diameter. Length along it, divided by tan(incidence), is the height (Golombek et al. 2008). Pixel scale comes from `MAP_SCALE` rather than a fixed 0.3 m.
+4. **Shadows.** A shadow is a connected group of pixels more than 1 local standard deviation (15 px box) darker than its surroundings, within 2 px of a detection, with its darkest pixel more than 2 deviations below the mean (`--peak-sigma`). Groups longer than 2.5 times their width (trough shading, not rocks) are dropped.
+5. **Size.** Width across the sun direction is the diameter. Length along it, divided by tan(incidence), is the height. Pixel scale comes from each image's own `MAP_SCALE` rather than a fixed 0.3 m, and `analyze` counts rocks down to 3 px (`--min-px`, about 0.75 m at 0.25 m per pixel).
 6. **Terrain.** Rock positions are mapped to the DEM through both rasters' georeferencing. Relative elevation is the elevation minus a least-squares plane fitted in a 100 m box, computed for the whole DEM with box filters. Rock density is then reported per km² of terrain in each relative-elevation bin, inside and outside the brain coral mask, so the shape of the terrain itself cancels out.
 
-Outputs of `detect`: `rocks.csv` (one row per rock: position, shadow size, contrast, diameter, height), `shadow_mask.png`, and `detect_meta.json` (geometry, parameters, timing). Outputs of `analyze`: `region_summary.csv` (density, median size, Golombek k for each region), `elevation_enrichment.csv`, `size_frequency.png` and `elevation_enrichment.png`.
+Outputs of `detect`: `rocks.csv` (one row per rock: position, shadow size, contrast, diameter, height), `shadow_mask.png`, and `detect_meta.json` (geometry, parameters, timing). Outputs of `analyze`: `region_summary.csv` (density, median size, rocks per km² at 1 m and 2 m for each region), `size_frequency.csv` (cumulative and per-bin rocks per km²), `elevation_enrichment.csv`, `size_frequency.png` and `elevation_enrichment.png`.
+
+### All ten brain coral scenes
+
+`benchmarks/catalog.json` lists the ten scenes. `benchmarks/run_scenes.py` takes that catalog of HiRISE PDS URLs (ORTHO JP2 and label, RDR label, DTM) and the folder they were downloaded to, then runs `detect` and `analyze` (100 m and 20 m planes) for each scene, skipping finished steps. `detect -w N` spreads tiles across N processes with the same output as one process.
+
+```
+benchmarks/download_scenes.sh benchmarks/catalog.json scenes/   # about 5.5 GB
+python benchmarks/run_scenes.py --catalog benchmarks/catalog.json --data scenes/ --out runs/
+python benchmarks/report_page/build.py --runs runs/ --training training/ --out site/ \
+    --old-sorting benchmarks/data/old_rock_sorting_per_image.csv
+```
+
+### More training data
+
+`benchmarks/sample_labels.py` draws rock candidates from every scene in three classifier-score bands (likely not, unsure, likely rock), and writes their 11x11 patches (`candidates.npz`) and 33x33 sprite sheets for `benchmarks/label_page/`. Labels from that page (CSV of scene, row, col, label) are added to training with:
+
+```
+python -m rockdetector train --labels rock_labels.csv --candidates labelling/candidates.npz
+```
+
+### Browser export
+
+`python -m rockdetector export -o web/model.json` writes the classifier, gate and shadow settings as plain JSON (about 130 KB gzipped) for an in-browser demo. `rockdetector.export.predict_from_export` is the reference evaluator; it matches `predict_proba` exactly on the held-out patches.
 
 ### Results on PSP_001410_2210
 
