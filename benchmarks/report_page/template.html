@@ -47,6 +47,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px sol
 button.nav{font:inherit;min-height:44px;min-width:44px;border:1px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);cursor:pointer}
 button:focus-visible,select:focus-visible,.tog:focus-within{outline:2px solid var(--bc);outline-offset:2px}
 .key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin:6px 0 0}
+.key i.ln{width:20px;height:3px;border-radius:0;vertical-align:4px}.key i.ln.dash{background:repeating-linear-gradient(90deg,var(--mute) 0 5px,transparent 5px 9px);height:2px}.key i.sq{border-radius:2px}.key i.eb{width:2px;height:12px;border-radius:0;background:var(--mute)}.lgd{margin:0 0 4px}
 .key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:4px;opacity:0;z-index:9}
 .note{font-size:14px;color:var(--mute)}
@@ -131,7 +132,7 @@ pre{background:var(--panel);padding:14px;border-radius:4px;font-size:13.5px;over
 <div class="key"><span><i style="background:var(--bc)"></i>Rock inside brain coral</span><span><i style="background:var(--out)"></i>Rock outside</span><span><i style="background:var(--old)"></i>Old detector blob</span><span><i style="background:var(--hi)"></i>Old blind strip</span></div>
 </div>
 <aside class="side">
-<h2 id="hero-h">256 m of the brain coral edge</h2>
+<h2 id="hero-h">256 m inside the brain coral</h2>
 <p id="hero-text"></p>
 <h3>Reading the plate</h3>
 <ul>
@@ -157,13 +158,13 @@ pre{background:var(--panel);padding:14px;border-radius:4px;font-size:13.5px;over
 <h2>Rock sizes</h2>
 <p id="sfd-text"></p>
 <div class="grid3">
-<div><h3>Rocks per km², D or larger</h3><svg class="chart" id="c-cum" role="img" aria-label="Cumulative size-frequency, log-log"></svg></div>
-<div><h3>Rocks per km² in each 0.25 m size bin</h3><svg class="chart" id="c-inc" role="img" aria-label="Diameter histogram"></svg></div>
-<div><h3>Height against diameter</h3><svg class="chart" id="c-hd" role="img" aria-label="Median rock height by diameter"></svg></div>
+<div><h3>Rocks per km², D or larger</h3><div class="key lgd"><span><i class="ln" style="background:var(--bc)"></i>Brain coral</span><span><i class="ln" style="background:var(--out)"></i>Outside</span><span><i class="eb"></i>Counting error</span></div><svg class="chart" id="c-cum" role="img" aria-label="Cumulative size-frequency, log-log"></svg></div>
+<div><h3>Rocks per km² in each 0.25 m size bin</h3><div class="key lgd"><span><i class="sq" style="background:var(--bc)"></i>Brain coral</span><span><i class="sq" style="background:var(--out)"></i>Outside</span></div><svg class="chart" id="c-inc" role="img" aria-label="Diameter histogram"></svg></div>
+<div><h3>Height against diameter</h3><div class="key lgd"><span><i class="ln" style="background:var(--bc)"></i>Brain coral</span><span><i class="ln" style="background:var(--out)"></i>Outside</span><span><i class="sq" style="background:var(--mute);opacity:.3"></i>Middle half of rocks</span><span><i class="ln dash"></i>Height = half the diameter</span></div><svg class="chart" id="c-hd" role="img" aria-label="Median rock height by diameter"></svg></div>
 </div>
 <p class="note">Diameter is the shadow's width across the sun direction; height is its length along the sun direction divided by tan(incidence). The height chart shows medians with the middle half of rocks shaded. All <span id="n-sc"></span> scenes combined: <span id="all-sfd-note"></span></p>
 <h3>All scenes combined</h3>
-<svg class="chart" id="c-all" style="max-width:760px" role="img" aria-label="Combined cumulative size-frequency across all scenes"></svg>
+<div class="key lgd"><span><i class="ln" style="background:var(--bc)"></i>Brain coral</span><span><i class="ln" style="background:var(--out)"></i>Outside</span></div><svg class="chart" id="c-all" style="max-width:760px" role="img" aria-label="Combined cumulative size-frequency across all scenes"></svg>
 </div></section>
 
 <section class="band"><div class="wrap grid2">
@@ -171,13 +172,13 @@ pre{background:var(--panel);padding:14px;border-radius:4px;font-size:13.5px;over
 <h2 id="enr-title">Where rocks sit on the terrain</h2>
 <p id="enr-text"></p>
 <div class="ctl"><div class="seg" role="group" aria-label="Detrending box"><button id="e100" aria-pressed="true">100 m plane</button><button id="e20" aria-pressed="false">20 m plane</button></div></div>
-<svg class="chart" id="c-enr" role="img" aria-label="Rock density by relative elevation for this scene"></svg>
+<div class="key lgd"><span><i class="ln" style="background:var(--bc)"></i>Brain coral</span><span><i class="ln" style="background:var(--out)"></i>Outside</span><span><i class="eb"></i>Counting error</span></div><svg class="chart" id="c-enr" role="img" aria-label="Rock density by relative elevation for this scene"></svg>
 <p class="note" id="enr-note"></p>
 </div>
 <div>
 <h2>All scenes, 100 m plane</h2>
 <p id="enr-all-text"></p>
-<svg class="chart" id="c-enr-all" role="img" aria-label="Rock density by relative elevation, all scenes"></svg>
+<div class="key lgd"><span><i class="ln" style="background:var(--bc)"></i>Brain coral</span><span><i class="ln" style="background:var(--out)"></i>Outside</span><span><i class="eb"></i>Counting error</span></div><svg class="chart" id="c-enr-all" role="img" aria-label="Rock density by relative elevation, all scenes"></svg>
 <p class="note">Density is rocks divided by the area of terrain at each height, so the shape of the terrain cancels out. Error bars are counting errors.</p>
 </div>
 </div></section>
@@ -197,7 +198,7 @@ pre{background:var(--panel);padding:14px;border-radius:4px;font-size:13.5px;over
 <div><h3>By local slope</h3><svg class="chart" id="c-r-slope" role="img" aria-label="Inside over outside rock density by local slope"></svg></div>
 <div><h3>By rock size</h3><svg class="chart" id="c-r-size" role="img" aria-label="Inside over outside share of rocks by diameter"></svg></div>
 </div>
-<div class="key"><span><i style="background:var(--ink)"></i>All ten scenes pooled</span><span><i style="background:var(--bc)"></i><span id="cmp-scene">Selected scene</span></span><span><i style="background:var(--old)"></i>Each other scene</span></div>
+<div class="key"><span><i class="ln" style="background:var(--ink);height:4px"></i>All ten scenes pooled</span><span><i class="ln" style="background:var(--bc)"></i><span id="cmp-scene">Selected scene</span></span><span><i class="ln" style="background:var(--old);height:2px"></i>Each other scene</span><span><i class="ln dash"></i>1× = no difference</span></div>
 <p class="note">Each curve divides brain coral by the terrain outside it. The first two compare rock density per km² of ground at the same height or slope, so they are not affected by how much of each kind of ground there is. The size chart compares the share of each region's rocks in each 0.25 m bin, so it shows only the shape of the size distribution: a flat line at 1 means the same mix of sizes. Local slope is measured on the DTM at its own posting, lightly smoothed over 3 cells. Bins need 0.05 km² of ground and 100 rocks on each side.</p>
 <h3 style="margin-top:24px">Size, shape and footing, scene by scene</h3>
 <div style="overflow-x:auto"><table class="stack" id="tbl-tests"></table></div>
@@ -265,7 +266,7 @@ function chart(el,o){const w=el.clientWidth,h=el.clientHeight,m={l:58,r:12,t:12,
   else s+=`<polyline fill="none" stroke="${sr.c}" stroke-width="${sr.wd||2.2}" ${sr.dash?'stroke-dasharray="5 4"':''} opacity="${sr.op||1}" points="${p.map(q=>X(q[0])+','+Y(q[1])).join(' ')}"/>`;
   if(sr.err)s+=p.map(q=>q[2]!=null?`<line x1="${X(q[0])}" x2="${X(q[0])}" y1="${Y(Math.max(q[1]-q[2],o.y[0]))}" y2="${Y(q[1]+q[2])}" stroke="${sr.c}"/>`:'').join('');
   if(sr.dot)s+=p.map(q=>`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="3" fill="${sr.c}"/>`).join('');
-  if(sr.label){const q=p[Math.min(p.length-1,Math.floor(p.length*(sr.at||0.75)))];labs.push({x:X(q[0]),y:Y(q[1])-9,c:sr.c,t:sr.label})}}
+  if(sr.label&&o.inline){const q=p[Math.min(p.length-1,Math.floor(p.length*(sr.at||0.75)))];labs.push({x:X(q[0]),y:Y(q[1])-9,c:sr.c,t:sr.label})}}
  labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<16)labs[i].y=labs[i-1].y+16;
  for(const L of labs){const x=Math.min(L.x,w-m.r-4);s+=`<text x="${x}" y="${Math.max(m.t+10,L.y)}" text-anchor="end" style="fill:${L.c};font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:3px">${esc(L.t)}</text>`}
  el.innerHTML=s;}
@@ -358,7 +359,7 @@ async function select(i){
 function drawScene(){const H=S.hero,R=H.rocks,O=H.old;
  $('scene-meta').textContent=`${fmt(S.lat,2)}°N ${fmt(S.lon,2)}°E · ${fmt(S.scale_m,3)} m/px · sun ${fmt(S.incidence,1)}° from vertical · ${fmt(S.n_rocks)} rocks`;
  $('m-photo').src=H.photo;setBase(base);
- $('hero-h').textContent=`256 m of the brain coral edge in ${S.obs}`;
+ $('hero-h').textContent=`256 m inside the brain coral of ${S.obs}`;
  $('hero-text').textContent=`This crop starts at row ${fmt(H.row)}, column ${fmt(H.col)}. The new detector keeps ${fmt(R.length)} rocks here; the old pipeline flags ${fmt(O.length)} blobs, ${fmt(O.length/Math.max(R.length,1),1)} times as many. Pixel values in this crop run from ${H.dn[0]} to ${H.dn[2]} (median ${H.dn[1]}).`;
  drawMap();drawOv();setOv(ovKey);drawCharts();setEnr(enrKey);if(ALL)drawCompare();}
 const svg=$('m-svg');
@@ -369,12 +370,14 @@ function drawMap(){if(!S)return;const H=S.hero,bc=css('--bc'),out=css('--out'),o
  if($('t-bc').checked)s+=H.brain.map(p=>`<path d="${p}" fill="none" stroke="${bc}" stroke-width="3" stroke-dasharray="10 6"/>`).join('');
  if($('t-old').checked)s+=`<g stroke="${old}" stroke-width="1.4">`+H.old.map(o=>`<path d="M${o[0]-3},${o[1]-3}l6,6m0,-6l-6,6"/>`).join('')+'</g>';
  if($('t-new').checked)s+=H.rocks.map((r,i)=>`<circle data-i="${i}" cx="${r[0]}" cy="${r[1]}" r="${Math.max(2,r[2]/H.m_per_px/2+0.5)}" fill="none" stroke="${r[4]?bc:out}" stroke-width="1.4"/>`).join('');
+ const L=50,px=L/H.m_per_px,x0=H.size-px-28,y0=28;
+ s+=`<g><rect x="${x0-12}" y="${y0-10}" width="${px+24}" height="46" rx="4" fill="rgba(16,19,26,.78)"/><rect x="${x0}" y="${y0}" width="${px}" height="7" fill="#fff"/><rect x="${x0+px/2}" y="${y0}" width="${px/2}" height="7" fill="#10131a" stroke="#fff" stroke-width="1"/><text x="${x0+px/2}" y="${y0+28}" text-anchor="middle" fill="#fff" font-size="18">${L} m</text></g>`;
  svg.innerHTML=s;}
 function setBase(b){base=b;for(const k of ['photo','rel','slope'])$('b-'+k).setAttribute('aria-pressed',k===b);
  const dem=$('m-dem');dem.hidden=b==='photo';if(S&&b!=='photo')dem.src=b==='rel'?S.hero.rel:S.hero.slope;dem.style.opacity=b==='rel'?'.8':'.92';
  const cb=$('cbar');
  if(b==='rel')cb.innerHTML=`Elevation relative to the local 100 m plane<div class="g" style="background:${REL_G}"></div><div class="lb"><span>−2 m</span><span>0</span><span>+2 m</span></div>`;
- else if(b==='slope')cb.innerHTML=`Local slope (100 m plane)<div class="g" style="background:${SLOPE_G}"></div><div class="lb"><span>0°</span><span>${fmt(S?S.hero.slope_max/2:0,1)}°</span><span>${fmt(S?S.hero.slope_max:0)}°+</span></div>`;
+ else if(b==='slope')cb.innerHTML=`Local slope at the DTM posting<div class="g" style="background:${SLOPE_G}"></div><div class="lb"><span>0°</span><span>${fmt(S?S.hero.slope_max/2:0,1)}°</span><span>${fmt(S?S.hero.slope_max:0)}°+</span></div>`;
  else cb.innerHTML=`Photo, original pixel values<div class="g" style="background:linear-gradient(90deg,#000,#fff)"></div><div class="lb"><span>0</span><span>${S?'crop '+S.hero.dn[0]+'–'+S.hero.dn[2]:''}</span><span>255</span></div>`;}
 for(const k of ['photo','rel','slope'])$('b-'+k).addEventListener('click',()=>setBase(k));
 for(const z of [1,2,4])$('z'+z).addEventListener('click',()=>{for(const q of [1,2,4])$('z'+q).setAttribute('aria-pressed',q===z);$('stage').style.width=(100*z)+'%'});

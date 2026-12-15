@@ -265,22 +265,33 @@ def build_scene(obs: str, run: Path, ens, out: Path) -> dict:
     bm = analysis.resample_mask(brain, (oh, ow)) * valid
     d["ov"]["brain"] = contour_paths(bm, 1.0, 8)
 
-    # ---- hero crop straddling the brain coral edge ----
+    # ---- hero crop inside the brain coral, where its ridges and troughs are strongest ----
     mh, mw = brain.shape
     best = None
-    rr_, cc_ = (big.row.to_numpy() // 256).astype(int), (big.col.to_numpy() // 256).astype(int)
-    grid = np.zeros((h // 256 + 1, w // 256 + 1))
-    np.add.at(grid, (rr_, cc_), 1)
     for r in range(0, h - HERO, 256):
         for c in range(0, w - HERO, 256):
             cells = brain[r * mh // h : (r + HERO) * mh // h + 1, c * mw // w : (c + HERO) * mw // w + 1]
-            if not 0.35 < cells.mean() < 0.65:
+            frac = round(float(cells.mean()), 1)
+            if frac < 0.8:
                 continue
             if (np.asarray(img[r : r + HERO : 32, c : c + HERO : 32]) == 0).any():
                 continue
-            n = grid[r // 256 : r // 256 + 4, c // 256 : c // 256 + 4].sum()
-            if best is None or n > best[0]:
-                best = (n, r, c)
+            # relief inside the crop, sampled on a coarse grid of DEM cells
+            # brain coral ridges repeat every ~10-20 m: score the crop by DEM relief
+            # left after removing a 5-sample (~20 m) running mean
+            gr, gc = np.mgrid[0:64, 0:64]
+            xs, ys = itf @ (c + gc * HERO / 64, r + gr * HERO / 64)
+            dc, dr = ~dtf @ (xs, ys)
+            dr = np.clip(np.floor(dr).astype(int), 0, dem.shape[0] - 1)
+            dc = np.clip(np.floor(dc).astype(int), 0, dem.shape[1] - 1)
+            rel = maps.relative_elevation[dr, dc]
+            if np.isnan(rel).mean() > 0.02:
+                continue
+            rel = np.nan_to_num(rel, nan=float(np.nanmean(rel)))
+            short = rel - ndimage.uniform_filter(rel, 5, mode="nearest")
+            score = (frac, float(short[4:-4, 4:-4].std()))
+            if best is None or score > best[0]:
+                best = (score, r, c)
     if best is None:
         best = (0, h // 2 - HERO // 2, w // 2 - HERO // 2)
     _, r0, c0 = best
@@ -295,7 +306,7 @@ def build_scene(obs: str, run: Path, ens, out: Path) -> dict:
     dr = np.clip(np.floor(dr).astype(int), 0, dem.shape[0] - 1)
     dc = np.clip(np.floor(dc).astype(int), 0, dem.shape[1] - 1)
     rel = maps.relative_elevation[dr, dc]
-    slope = maps.slope_deg[dr, dc]
+    slope = maps.local_slope_deg[dr, dc]
     hero["rel"] = webp(np.dstack([ramp((rel + 2) / 4, REL_STOPS), np.where(np.isfinite(rel), 255, 0)]))
     smax = float(np.nanpercentile(slope, 98)) if np.isfinite(slope).any() else 10.0
     smax = max(2.0, math.ceil(smax))

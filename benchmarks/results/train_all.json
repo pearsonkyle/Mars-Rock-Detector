@@ -1,0 +1,87 @@
+{
+ "sets": {
+  "PSP_001410 train CSV": {
+   "n": 4015,
+   "rocks": 1135
+  },
+  "PSP_001410 test CSV": {
+   "n": 447,
+   "rocks": 145
+  },
+  "ESP_016287 RDR patches": {
+   "n": 302,
+   "rocks": 102
+  }
+ },
+ "held_out": [
+  {
+   "held_out": "PSP_001410 train CSV",
+   "model": "trained on the other sets",
+   "AUC": 0.9532112701908958,
+   "AP": 0.9103943395504225,
+   "precision": 0.8820564516129034,
+   "recall": 0.7709251101321586,
+   "F1": 0.8227550540667607
+  },
+  {
+   "held_out": "PSP_001410 train CSV",
+   "model": "current model",
+   "AUC": 0.9999996940773372,
+   "AP": 0.9999992243880413,
+   "precision": 0.9982409850483729,
+   "recall": 1.0,
+   "F1": 0.9991197183098591
+  },
+  {
+   "held_out": "PSP_001410 test CSV",
+   "model": "trained on the other sets",
+   "AUC": 0.9756108700616579,
+   "AP": 0.9659294603405435,
+   "precision": 0.9473684210526315,
+   "recall": 0.8689655172413793,
+   "F1": 0.9064748201438849
+  },
+  {
+   "held_out": "PSP_001410 test CSV",
+   "model": "current model",
+   "AUC": 0.9787166019639186,
+   "AP": 0.9701272123799836,
+   "precision": 0.9328358208955224,
+   "recall": 0.8620689655172413,
+   "F1": 0.8960573476702509
+  },
+  {
+   "held_out": "ESP_016287 RDR patches",
+   "model": "trained on the other sets",
+   "AUC": 0.9986764705882353,
+   "AP": 0.9975371076589141,
+   "precision": 0.8292682926829268,
+   "recall": 1.0,
+   "F1": 0.9066666666666666
+  },
+  {
+   "held_out": "ESP_016287 RDR patches",
+   "model": "current model",
+   "AUC": 0.9983333333333334,
+   "AP": 0.996841456960162,
+   "precision": 0.8225806451612904,
+   "recall": 1.0,
+   "F1": 0.9026548672566371
+  }
+ ],
+ "final": {
+  "n": 4764,
+  "rocks": 1382,
+  "path": "models/rock_hgb.joblib",
+  "version": "1.1.0"
+ },
+ "agreement_with_v1_0_on_hero_crops": {
+  "scenes": 6,
+  "v1_0_rocks": 2290,
+  "v1_1_rocks": 2263,
+  "v1_1_in_v1_0": 0.946,
+  "v1_0_in_v1_1": 0.934,
+  "match_radius_px": 2,
+  "min_diameter_px": 3
+ }
+}
