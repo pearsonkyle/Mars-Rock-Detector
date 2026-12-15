@@ -56,14 +56,28 @@ class TerrainMaps:
     resolution_m: float
 
 
+def _box_moment(values: np.ndarray, px: np.ndarray, py: np.ndarray) -> np.ndarray:
+    """Sum over a box of ``values * x**i * y**j``, where ``px``/``py`` are the 1-D weights."""
+    out = ndimage.correlate1d(values, px, axis=1, mode="constant")
+    return ndimage.correlate1d(out, py, axis=0, mode="constant")
+
+
 def terrain_maps(
-    dem: np.ndarray, transform: Affine, box_m: float = 100.0, nodata: float | None = None
+    dem: np.ndarray,
+    transform: Affine,
+    box_m: float = 100.0,
+    nodata: float | None = None,
+    block_rows: int | None = None,
 ) -> TerrainMaps:
     """Relative elevation and slope from a least-squares plane in a moving box.
 
-    For a box centred on a pixel, the fitted plane's value at the centre
-    is the box mean and its gradient is the x/y-weighted sum, so both are
-    box filters. NaN cells are handled with normalised convolution.
+    The plane z = a + b x + c y is fitted to the valid cells of each box
+    (weighted least squares with weight 1 for valid and 0 for missing cells),
+    so boxes that reach a gap or the DEM's edge are fitted on what they hold.
+    Relative elevation is z minus the plane at the centre (a); slope is
+    atan(|(b, c)|). Elevations are taken about the DEM's median first so the
+    sums stay well conditioned at Martian elevations (-4 km and below).
+    Boxes with fewer than 90% valid cells are left out (NaN).
     """
     z = np.asarray(dem, dtype=np.float64).copy()
     if nodata is not None:
@@ -71,24 +85,54 @@ def terrain_maps(
     z[z < -1e6] = np.nan
     res = abs(transform.a)
     size = max(3, int(round(box_m / res)) | 1)
-    valid = np.isfinite(z)
-    zf = np.where(valid, z, 0.0)
-    n = ndimage.uniform_filter(valid.astype(np.float64), size, mode="constant")
-    mean = ndimage.uniform_filter(zf, size, mode="constant") / np.maximum(n, 1e-9)
     half = size // 2
+    z0 = float(np.nanmedian(z)) if np.isfinite(z).any() else 0.0
+    h, w = z.shape
+    rel = np.full((h, w), np.nan, dtype=np.float32)
+    slope = np.full((h, w), np.nan, dtype=np.float32)
+    # rows in blocks (with a halo of half a box) so memory stays bounded on full HiRISE DTMs
+    rows = block_rows or max(64, int(2_000_000 // max(w, 1)))
+    for r0 in range(0, h, rows):
+        lo, hi = max(0, r0 - half), min(h, r0 + rows + half)
+        r_blk, s_blk = _plane_fit(z[lo:hi] - z0, size)
+        keep = slice(r0 - lo, r0 - lo + min(rows, h - r0))
+        rel[r0 : r0 + rows] = r_blk[keep]
+        slope[r0 : r0 + rows] = s_blk[keep] / res
+    slope = np.degrees(np.arctan(slope)).astype(np.float32)
+    return TerrainMaps(rel, slope, transform, res)
+
+
+def _plane_fit(z: np.ndarray, size: int) -> tuple[np.ndarray, np.ndarray]:
+    """Relative elevation and gradient magnitude (per pixel) of a box plane fit on one block."""
+    valid = np.isfinite(z)
+    wgt = valid.astype(np.float64)
+    zf = np.where(valid, z, 0.0)
+    half = size // 2
+    one = np.ones(size)
     ramp = np.arange(-half, half + 1, dtype=np.float64)
-    denom = float((ramp**2).sum() * size)
-    # the plane-fit kernels are separable: a ramp along one axis, a box along the other
-    sx = ndimage.correlate1d(zf, ramp, axis=1, mode="constant")
-    gx = ndimage.uniform_filter1d(sx, size, axis=0, mode="constant") * size / denom / res
-    sy = ndimage.correlate1d(zf, ramp, axis=0, mode="constant")
-    gy = ndimage.uniform_filter1d(sy, size, axis=1, mode="constant") * size / denom / res
-    rel = z - mean
-    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
-    poor = (~valid) | (n < 0.9)
+    # moments of the box: x along columns, y along rows (pixel units, centred on the pixel)
+    n = _box_moment(wgt, one, one)
+    sx = _box_moment(wgt, ramp, one)
+    sy = _box_moment(wgt, one, ramp)
+    sxx = _box_moment(wgt, ramp**2, one)
+    syy = _box_moment(wgt, one, ramp**2)
+    sxy = _box_moment(wgt, ramp, ramp)
+    sz = _box_moment(zf, one, one)
+    sxz = _box_moment(zf, ramp, one)
+    syz = _box_moment(zf, one, ramp)
+    m = np.stack(
+        [np.stack([n, sx, sy], -1), np.stack([sx, sxx, sxy], -1), np.stack([sy, sxy, syy], -1)], -2
+    )
+    rhs = np.stack([sz, sxz, syz], -1)
+    poor = (~valid) | (n < 0.9 * size * size)
+    m[poor] = np.eye(3)
+    rhs[poor] = 0.0
+    a, b, c = np.moveaxis(np.linalg.solve(m, rhs[..., None])[..., 0], -1, 0)
+    rel = zf - a
+    grad = np.hypot(b, c)
     rel[poor] = np.nan
-    slope[poor] = np.nan
-    return TerrainMaps(rel.astype(np.float32), slope.astype(np.float32), transform, res)
+    grad[poor] = np.nan
+    return rel.astype(np.float32), grad
 
 
 def sample_terrain(

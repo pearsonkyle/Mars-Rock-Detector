@@ -17,6 +17,30 @@ def test_terrain_maps_remove_plane():
     assert maps.slope_deg[60, 60] == pytest.approx(expected, abs=0.01)
 
 
+def test_terrain_maps_plane_fit_near_gaps_and_edges():
+    # a 2 degree plane at Martian elevations with a hole in it: every valid cell must read 2 degrees
+    # and zero relative elevation, including boxes that lose up to a tenth of their cells
+    yy, xx = np.mgrid[0:300, 0:300].astype(float)
+    dem = -4000.0 + np.tan(np.radians(2.0)) * xx + 0.01 * yy
+    dem[150:160, 100:110] = np.nan
+    maps = analysis.terrain_maps(dem, Affine(1, 0, 0, 0, -1, 0), box_m=51)
+    expected = np.degrees(np.arctan(np.hypot(np.tan(np.radians(2.0)), 0.01)))
+    ok = np.isfinite(maps.slope_deg)
+    assert ok.sum() > 0.5 * dem.size
+    np.testing.assert_allclose(maps.slope_deg[ok], expected, atol=1e-3)
+    np.testing.assert_allclose(maps.relative_elevation[ok], 0.0, atol=1e-3)
+
+
+def test_terrain_maps_blocks_match_one_pass():
+    rng = np.random.default_rng(3)
+    dem = np.cumsum(rng.normal(0, 0.05, (230, 90)), axis=0) - 4000.0
+    dem[100:104, 10:14] = np.nan
+    whole = analysis.terrain_maps(dem, Affine(1, 0, 0, 0, -1, 0), box_m=21, block_rows=10_000)
+    parts = analysis.terrain_maps(dem, Affine(1, 0, 0, 0, -1, 0), box_m=21, block_rows=17)
+    np.testing.assert_allclose(parts.slope_deg, whole.slope_deg, atol=1e-4, equal_nan=True)
+    np.testing.assert_allclose(parts.relative_elevation, whole.relative_elevation, atol=1e-4, equal_nan=True)
+
+
 def test_sample_terrain_uses_georeferencing():
     rel = np.arange(100, dtype=np.float32).reshape(10, 10)
     maps = analysis.TerrainMaps(rel, rel * 0, Affine(1, 0, 0, 0, -1, 0), 1.0)
