@@ -121,3 +121,117 @@ def _worker_tile(job):
     t, nodata = job
     w = _WORKER
     return _process_tile(w["img"], t, w["model"], w["geometry"], w["params"], nodata, True)
+
+
+# Each level finds rocks whose shadows fit its classifier window: the 11 px window
+# sees rocks up to about 7 px across at full resolution, up to 14 px at half.
+PYRAMID_LEVELS = (1, 2, 4)
+PYRAMID_EDGES_PX = (7.0, 14.0)
+
+
+def downsample(image: np.ndarray, k: int, nodata: float | None = 0, chunk_rows: int = 4096) -> np.ndarray:
+    """Block-mean ``k`` x ``k`` downsampling in row chunks; a block touching no-data is no-data."""
+    img = image
+    h, w = (img.shape[0] // k) * k, (img.shape[1] // k) * k
+    out = np.zeros((h // k, w // k), dtype=np.asarray(img[:1, :1]).dtype)
+    step = max(k, (chunk_rows // k) * k)
+    for r0 in range(0, h, step):
+        block = np.asarray(img[r0 : min(r0 + step, h), :w], dtype=np.float32)
+        b = block.reshape(block.shape[0] // k, k, w // k, k)
+        mean = b.mean(axis=(1, 3))
+        if nodata is not None:
+            mean[(b == nodata).any(axis=(1, 3))] = nodata
+        if np.issubdtype(out.dtype, np.integer):
+            mean = np.rint(mean)
+            if nodata is not None:
+                # a valid block must not round onto the no-data value
+                mean[(mean == nodata) & ~(b == nodata).any(axis=(1, 3))] = nodata + 1
+        out[r0 // k : r0 // k + mean.shape[0]] = mean
+    return out
+
+
+def merge_levels(
+    frames: dict[int, pd.DataFrame], scale_m: float, edges_px: tuple[float, ...] = PYRAMID_EDGES_PX
+) -> pd.DataFrame:
+    """One rock table from several resolutions.
+
+    Level ``k`` keeps rocks whose measured diameter, in full-resolution
+    pixels, falls in its band; then each kept rock removes the finer
+    levels' detections inside its footprint, which are pieces of its
+    shadow that the finer level saw on their own.
+    """
+    levels = sorted(frames)
+    bounds = [0.0, *edges_px, np.inf]
+    kept: dict[int, pd.DataFrame] = {}
+    for i, k in enumerate(levels):
+        df = frames[k]
+        d_px = df["diameter_m"].to_numpy(float) / scale_m
+        kept[k] = df[(d_px >= bounds[i]) & (d_px < bounds[i + 1])].assign(level=k)
+    for i, k in enumerate(levels[1:], start=1):
+        big = kept[k]
+        if big.empty:
+            continue
+        br, bc = big["row"].to_numpy(float), big["col"].to_numpy(float)
+        rad = big["diameter_m"].to_numpy(float) / scale_m / 2 + 2
+        for fine in levels[:i]:
+            f = kept[fine]
+            if f.empty:
+                continue
+            d = np.hypot(f["row"].to_numpy(float)[:, None] - br, f["col"].to_numpy(float)[:, None] - bc)
+            kept[fine] = f[~(d <= rad).any(axis=1)]
+    frames_out = [kept[k] for k in levels if not kept[k].empty]
+    if not frames_out:
+        return pd.DataFrame(columns=[*COLUMNS, "level"])
+    return pd.concat(frames_out, ignore_index=True)
+
+
+def find_rocks_pyramid(
+    image: np.ndarray,
+    model: RockClassifier,
+    geometry: ImageGeometry,
+    params: ShadowParams | None = None,
+    levels: tuple[int, ...] = PYRAMID_LEVELS,
+    edges_px: tuple[float, ...] = PYRAMID_EDGES_PX,
+    tile: int = 2048,
+    nodata: float | None = 0,
+    shadow_mask: np.ndarray | None = None,
+    progress: bool = False,
+    workers: int = 1,
+    tmpdir: str | None = None,
+) -> pd.DataFrame:
+    """:func:`find_rocks` at full, half and quarter resolution, merged by size.
+
+    The classifier window is 11 px, so at full resolution it sees only part
+    of a shadow wider than about 7 px (1.75 m at 0.25 m/px) and those rocks
+    are missed or measured small. Downsampled copies bring them back into
+    the window. ``shadow_mask`` is filled from the full-resolution pass.
+    """
+    import tempfile
+    from dataclasses import replace
+
+    frames: dict[int, pd.DataFrame] = {}
+    for k in levels:
+        if k == 1:
+            frames[k] = find_rocks(
+                image, model, geometry, params, tile, nodata, shadow_mask, progress, workers
+            )
+            continue
+        small = downsample(image, k, nodata)
+        geo_k = replace(geometry, scale_m=geometry.scale_m * k)
+        with tempfile.TemporaryDirectory(dir=tmpdir) as td:
+            src: np.ndarray = small
+            if workers > 1:
+                path = f"{td}/level{k}.npy"
+                np.save(path, small)
+                del small
+                src = np.load(path, mmap_mode="r")
+            df = find_rocks(src, model, geo_k, params, tile, nodata, None, progress, workers)
+            del src
+        df = df.copy()
+        df["row"] = df["row"] * k + (k - 1) / 2
+        df["col"] = df["col"] * k + (k - 1) / 2
+        for col, p in (("area_px", 2), ("width_px", 1), ("length_px", 1)):
+            if col in df:
+                df[col] = df[col] * k**p
+        frames[k] = df
+    return merge_levels(frames, geometry.scale_m, edges_px)

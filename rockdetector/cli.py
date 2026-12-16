@@ -58,7 +58,7 @@ def cmd_detect(args: argparse.Namespace) -> None:
 
     from .classifier import RockClassifier
     from .labels import ImageGeometry
-    from .pipeline import find_rocks
+    from .pipeline import PYRAMID_LEVELS, find_rocks, find_rocks_pyramid
     from .shadows import ShadowParams
 
     model = RockClassifier.load(args.model)
@@ -74,7 +74,8 @@ def cmd_detect(args: argparse.Namespace) -> None:
     out.mkdir(parents=True, exist_ok=True)
     mask = np.zeros(image.shape, dtype=np.uint8)
     t0 = time.time()
-    rocks = find_rocks(
+    detect = find_rocks if args.single_scale else find_rocks_pyramid
+    rocks = detect(
         image, model, geometry, params, tile=args.tile, shadow_mask=mask, progress=True, workers=args.workers
     )
     t_detect = time.time() - t0
@@ -87,6 +88,7 @@ def cmd_detect(args: argparse.Namespace) -> None:
         "incidence_deg": geometry.incidence_deg,
         "sub_solar_azimuth_deg": geometry.sub_solar_azimuth_deg,
         "params": params.__dict__,
+        "pyramid_levels": [1] if args.single_scale else list(PYRAMID_LEVELS),
         "n_rocks": len(rocks),
         "seconds_read": round(t_read, 1),
         "seconds_detect": round(t_detect, 1),
@@ -191,6 +193,11 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--tile", type=int, default=2048)
     d.add_argument("-th", "--threads", type=int, default=4)
     d.add_argument("-w", "--workers", type=int, default=os.cpu_count() or 1, help="parallel tile processes")
+    d.add_argument(
+        "--single-scale",
+        action="store_true",
+        help="full resolution only (v1.1 behaviour); misses and undersizes rocks wider than ~7 px",
+    )
     d.set_defaults(func=cmd_detect)
 
     a = sub.add_parser("analyze", help="compare rocks inside and outside brain coral against a DEM")
