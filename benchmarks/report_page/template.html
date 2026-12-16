@@ -245,6 +245,17 @@ code{font-family:var(--mono);font-size:.92em}
 <p class="note">Median diameter and median height ÷ diameter of rocks at or above the 3 px limit; the KS column is the largest gap between the two cumulative diameter distributions (0 = identical, 1 = no overlap). Rock slope is the median local slope under the rocks. Heights come from shadow length and the sun angle, and height ÷ diameter swings with the sun's incidence from scene to scene (0.5 at 62° to 1.2 at 42°), so compare it inside against outside within a scene, not between scenes.</p>
 </div></section>
 
+<section class="band alt" id="ctrl" hidden><div class="wrap">
+<h2>Is it the brain coral, or the ground it sits on?</h2>
+<p id="ctrl-text"></p>
+<div class="seg" role="group" aria-label="Smallest rock counted"><button id="cf-1" aria-pressed="true">Rocks ≥ 1 m</button><button id="cf-2" aria-pressed="false">Rocks ≥ 2 m</button></div>
+<svg class="chart" id="c-forest" role="img" aria-label="Brain coral over outside rock density per site, raw and matched on slope, with 95% intervals" style="width:100%;display:block"></svg>
+<div class="key"><span><i class="ln" style="background:var(--bc);height:4px"></i>Matched on slope, with 95% interval</span><span><i style="display:inline-block;width:10px;height:10px;border:2px solid var(--mute);border-radius:50%;margin-right:6px;vertical-align:-1px"></i>Raw ratio</span><span><i style="display:inline-block;width:18px;height:10px;background:var(--mute);opacity:.25;margin-right:6px;vertical-align:-1px"></i>Range from fake patches on ground with no brain coral</span><span><i class="ln dash"></i>1× = no difference</span></div>
+<p class="note" id="ctrl-note"></p>
+<h3 style="margin-top:24px">Control scenes with no brain coral</h3>
+<div style="overflow-x:auto"><table class="stack" id="tbl-ctrl"></table></div>
+</div></section>
+
 </main>
 <!--ANALYZE-->
 <!--LABEL-->
@@ -389,6 +400,36 @@ function drawCompare(){
   h+=`<tr><td>${esc(r.obs)}</td><td>${d?fmt(d.median_bc,2)+' / '+fmt(d.median_out,2)+' m':'–'}</td><td>${d?fmt(d.ks,3):'–'}</td><td>${a?fmt(a.median_bc,2)+' / '+fmt(a.median_out,2):'–'}</td><td>${sl?fmt(sl.median_bc,1)+'° / '+fmt(sl.median_out,1)+'°':'–'}</td></tr>`}
  $('tbl-tests').innerHTML=h+'</tbody>';
 }
+let ctrlD='1.0';
+function drawControls(){const C=ALL.controls;if(!C)return;$('ctrl').hidden=false;
+ const key=`vs_outside_ge_${ctrlD}m`,sites=Object.entries(C.site_matched).map(([site,r])=>({site,scenes:r.scenes,m:r[key],raw:Math.exp(r.scenes.map(k=>Math.log(C.matched.find(q=>q.level==='scene'&&q.scene===k&&q.comparison==='raw_vs_'+key.slice(3))?.ratio)).reduce((a,b)=>a+b,0)/r.scenes.length)})).filter(r=>r.m).sort((a,b)=>a.m.ratio-b.m.ratio);
+ const nulls=Object.values(C.null.scenes).map(r=>r.strip?.[`ge_${ctrlD}m`]).filter(Boolean);
+ const nlo=nulls.length?Math.min(...nulls.map(q=>q['p2.5'])):null,nhi=nulls.length?Math.max(...nulls.map(q=>q['p97.5'])):null;
+ const A=C.across_sites[key],el=$('c-forest'),w=el.clientWidth||800,row=30,m={l:250,r:20,t:10,b:44},h=m.t+m.b+row*(sites.length+1.6);el.style.height=h+'px';
+ const lo=0.25,hi=2.5,X=v=>m.l+(Math.log(Math.max(lo,Math.min(hi,v)))-Math.log(lo))/(Math.log(hi)-Math.log(lo))*(w-m.l-m.r);
+ let s='';if(nlo!=null)s+=`<rect x="${X(nlo)}" y="${m.t}" width="${X(nhi)-X(nlo)}" height="${h-m.t-m.b}" fill="var(--mute)" opacity=".18"/>`;
+ for(const t of [0.25,0.5,1,2])s+=`<line class="ax" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${h-m.b}"/><text x="${X(t)}" y="${h-m.b+17}" text-anchor="middle">${t}×</text>`;
+ s+=`<line x1="${X(1)}" x2="${X(1)}" y1="${m.t}" y2="${h-m.b}" stroke="var(--mute)" stroke-dasharray="4 4"/>`;
+ s+=`<text x="${(m.l+w-m.r)/2}" y="${h-4}" text-anchor="middle">Brain coral ÷ outside rock density (log scale)</text>`;
+ const bc=css('--bc'),mu=css('--mute');
+ sites.forEach((r,i)=>{const y=m.t+row*(i+0.6),lab=r.scenes.map(k=>k.replace(/_\d{4}$/,'')).join(' + ');
+  s+=`<text x="${m.l-10}" y="${y+4}" text-anchor="end">${esc(lab)}</text>`;
+  s+=`<line x1="${X(r.m.ci_low)}" x2="${X(r.m.ci_high)}" y1="${y}" y2="${y}" stroke="${bc}" stroke-width="3"/>`;
+  if(isFinite(r.raw))s+=`<circle cx="${X(r.raw)}" cy="${y}" r="5" fill="none" stroke="${mu}" stroke-width="2"/>`;
+  s+=`<circle cx="${X(r.m.ratio)}" cy="${y}" r="5.5" fill="${bc}"><title>${esc(lab)}: ${fmt(r.m.ratio,2)}× (95% ${fmt(r.m.ci_low,2)}–${fmt(r.m.ci_high,2)}), raw ${fmt(r.raw,2)}×</title></circle>`});
+ if(A){const y=m.t+row*(sites.length+0.9),d=X(A.geo_mean);
+  s+=`<text x="${m.l-10}" y="${y+4}" text-anchor="end" style="font-weight:700">All ${A.n} sites</text><line x1="${X(A.ci_low)}" x2="${X(A.ci_high)}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="3"/><polygon points="${d-8},${y} ${d},${y-7} ${d+8},${y} ${d},${y+7}" fill="var(--ink)"/>`}
+ el.innerHTML=s;
+ const ctrlN=C.control_scenes.length;
+ $('ctrl-text').textContent=A?`Brain coral sits on gentler ground than its surroundings, and gentle ground carries fewer rocks, so part of the raw deficit is just terrain. Applying the outside density for each combination of 100 m slope and local slope to the brain coral's own ground removes that effect. Matched this way, brain coral holds ${fmt(A.geo_mean,2)} times the rocks ${ctrlD==='1.0'?'1 m':'2 m'} or larger that the ground around it would (95% interval ${fmt(A.ci_low,2)}–${fmt(A.ci_high,2)} across ${A.n} independent sites). It is below 1 at ${A.n_below_one} of ${A.n} sites (t-test on log ratios, p = ${fmt(A.t_p,A.t_p<0.01?4:3)}; sign test p = ${fmt(A.sign_p,3)}).`+(nlo!=null?` Fake "brain coral" strips of the same size drawn on ${ctrlN} scene${ctrlN>1?'s':''} with no brain coral give ratios between ${fmt(nlo,2)} and ${fmt(nhi,2)}, so patchiness alone does not produce a deficit this large.`:''):'';
+ $('ctrl-note').textContent=`Each site is one DTM; the two images of a stereo pair count once, as the geometric mean of the two. Intervals come from resampling 1 km tiles of each scene 1,000 times, so they include how patchy rocks are across a scene, not only counting noise. Terrain bins: 100 m plane slope (0–1–2–3–4–6–8–12°+) by local slope at the DTM posting (0–2–4–…–30°+); bins with less than 0.01 km² of outside ground are left out. The grey band is the widest 2.5–97.5% range over the control scenes when a random along-track strip covering ${fmt(C.null.share*100)}% of the scene, the average brain coral share, plays the part of brain coral.`;
+ const reg=(k,g)=>C.regions.find(q=>q.scene===k&&q.region===g);
+ let t='<thead><tr><th>Scene</th><th>Imaged area</th><th>Rocks ≥ 1 m per km²</th><th>Median 100 m slope</th><th>Fake-strip ratio range (≥ 1 m)</th></tr></thead><tbody>';
+ for(const k of C.control_scenes){const r=reg(k,'outside'),n=C.null.scenes[k]?.strip?.['ge_1.0m'];if(!r)continue;
+  t+=`<tr><td>${esc(k)}</td><td>${fmt(r.area_km2,1)} km²</td><td>${fmt(r['rocks_ge_1.0m_per_km2'])}</td><td>${fmt(r.median_slope100_deg,1)}°</td><td>${n?fmt(n['p2.5'],2)+'–'+fmt(n['p97.5'],2):'–'}</td></tr>`}
+ $('tbl-ctrl').innerHTML=t+'</tbody>';
+}
+for(const [id,d] of [['cf-1','1.0'],['cf-2','2.0']])$(id).addEventListener('click',()=>{ctrlD=d;$('cf-1').setAttribute('aria-pressed',d==='1.0');$('cf-2').setAttribute('aria-pressed',d==='2.0');drawControls()});
 function drawRidge(){
  const sc=ALL.scenes,old=ALL.old_sorting||{},pc=v=>v==null||!isFinite(v)?'–':fmt(v*100)+'%',rt=v=>v==null||!isFinite(v)?'–':fmt(v,2);
  const rr=(r,g)=>r.high_ratio?.[g]/r.low_ratio?.[g];
@@ -400,7 +441,7 @@ function drawRidge(){
  $('tbl-ridge').innerHTML=h+'</tbody>';
  $('ridge-text').textContent=n?`In ${more} of ${n} scenes, brain coral favours its ridges over its troughs more strongly than the terrain outside does. Size sorting is left out: it acts on pebbles far smaller than anything a 0.25 m pixel can resolve, so these numbers only test where boulders sit.`:'';
 }
-function drawAllCharts(){drawRidge();drawCompare();
+function drawAllCharts(){drawRidge();drawCompare();drawControls();
  const s=ALL.sfd||[];const series=REG.map(([k,c,n])=>({c:css(c),label:n,at:.45,dot:true,pts:s.filter(q=>q.region===k&&q.cum_n_per_km2>0&&q.d_lo_m<=5).map(q=>[q.d_lo_m,q.cum_n_per_km2])}));
  const ys=series.flatMap(x=>x.pts.map(q=>q[1]));if(ys.length){const lo=Math.min(...ys)/1.5,hi=Math.max(...ys)*1.5;
   chart($('c-all'),{x:[0.7,5],y:[lo,hi],xlog:1,ylog:1,xt:[0.75,1,1.5,2,3,4,5],yt:logTicks(lo,hi),xl:'Rock diameter D (m)',yl:'Rocks per km², D or larger',series});

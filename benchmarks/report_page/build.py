@@ -468,6 +468,7 @@ def main() -> None:
     ap.add_argument("--training", required=True)
     ap.add_argument("--validation")
     ap.add_argument("--patch")
+    ap.add_argument("--controls", help="region_metrics.json from benchmarks/control_regions.py --export")
     ap.add_argument("--out", required=True)
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--old-sorting", help="per-image rock-position table from the old detector outputs")
@@ -549,6 +550,8 @@ def main() -> None:
         }
     if args.validation and Path(args.validation).exists():
         combined["validation"] = json.loads(Path(args.validation).read_text())
+    if args.controls and Path(args.controls).exists():
+        combined["controls"] = json.loads(Path(args.controls).read_text())
     if args.patch and Path(args.patch).exists():
         combined["patch"] = json.loads(Path(args.patch).read_text())
     (out / "data" / "scenes.json").write_text(

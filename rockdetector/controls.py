@@ -79,3 +79,78 @@ def scene_consistency(ratios: list[float] | np.ndarray) -> dict[str, float]:
         "ci_high": float(np.exp(mean + t_crit * sem)),
         "t_p": float(stats.ttest_1samp(logs, 0.0).pvalue) if n > 1 else float("nan"),
     }
+
+
+def _ratio_from_sums(
+    n_in: np.ndarray, a_in: np.ndarray, n_out: np.ndarray, a_out: np.ndarray, min_area: float
+):
+    """Matched ratio for stacks of bin totals (last axis = terrain bins)."""
+    ok = a_out > min_area
+    dens = np.where(ok, n_out / np.where(ok, a_out, 1.0), 0.0)
+    expected = np.sum(np.where(ok, dens * a_in, 0.0), axis=-1)
+    observed = np.sum(np.where(ok, n_in, 0.0), axis=-1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(expected > 0, observed / expected, np.nan)
+
+
+def bootstrap_matched_ratio(
+    n_in: np.ndarray,
+    a_in: np.ndarray,
+    n_out: np.ndarray,
+    a_out: np.ndarray,
+    reps: int = 1000,
+    seed: int = 0,
+    min_area: float = 0.0,
+) -> np.ndarray:
+    """Bootstrap draws of :func:`matched_ratio`, resampling spatial tiles.
+
+    Inputs are (tiles, terrain bins). Each draw resamples whole tiles with
+    replacement, inside and outside parts together, so the spread includes
+    the patchiness of rocks across a scene and not only counting noise.
+    """
+    n_in, a_in, n_out, a_out = (np.asarray(x, dtype=float) for x in (n_in, a_in, n_out, a_out))
+    rng = np.random.default_rng(seed)
+    out = np.empty(reps)
+    for i in range(reps):
+        pick = rng.integers(0, n_in.shape[0], n_in.shape[0])
+        w = np.bincount(pick, minlength=n_in.shape[0]).astype(float)
+        out[i] = _ratio_from_sums(w @ n_in, w @ a_in, w @ n_out, w @ a_out, min_area)
+    return out
+
+
+def random_patch_null(
+    n: np.ndarray,
+    area: np.ndarray,
+    share: float = 0.3,
+    reps: int = 1000,
+    seed: int = 0,
+    min_area: float = 0.0,
+    ncols: int | None = None,
+) -> np.ndarray:
+    """Matched ratios for random sets of tiles playing the part of brain coral.
+
+    On ground with no brain coral, a random ``share`` of the tiles is called
+    "inside" and compared with the rest on matched terrain, as for a real
+    mask. The spread of these ratios is what patchiness alone produces.
+
+    With ``ncols`` (tiles stored row by row, ``ncols`` per row) the patch is
+    instead a contiguous run of whole tile rows, an along-track strip, which
+    like a real brain coral outcrop shares any large-scale trend in the scene.
+    """
+    n, area = np.asarray(n, dtype=float), np.asarray(area, dtype=float)
+    rng = np.random.default_rng(seed)
+    k = max(1, int(round(share * n.shape[0])))
+    n_tot, a_tot = n.sum(axis=0), area.sum(axis=0)
+    out = np.empty(reps)
+    if ncols:
+        nrows = n.shape[0] // ncols
+        krows = min(nrows - 1, max(1, int(round(share * nrows))))
+    for i in range(reps):
+        if ncols:
+            start = rng.integers(0, nrows - krows + 1)
+            pick = np.arange(start * ncols, (start + krows) * ncols)
+        else:
+            pick = rng.choice(n.shape[0], k, replace=False)
+        ni, ai = n[pick].sum(axis=0), area[pick].sum(axis=0)
+        out[i] = _ratio_from_sums(ni, ai, n_tot - ni, a_tot - ai, min_area)
+    return out
