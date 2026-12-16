@@ -86,3 +86,60 @@ class ImageGeometry:
             incidence_deg=label_float(sun, "INCIDENCE_ANGLE"),
             sub_solar_azimuth_deg=label_float(sun, "SUB_SOLAR_AZIMUTH"),
         )
+
+
+@dataclass(frozen=True)
+class EquirectProjection:
+    """The equirectangular map projection of a HiRISE RDR or ORTHO product (PDS3 label).
+
+    Map coordinates follow the PDS convention used by HiRISE:
+    ``x = (sample - SAMPLE_PROJECTION_OFFSET) * MAP_SCALE`` and
+    ``y = (LINE_PROJECTION_OFFSET - line) * MAP_SCALE``, with
+    ``x = R (lon - lon0) cos(lat0)`` and ``y = R lat`` on a sphere of the
+    label's ``A_AXIS_RADIUS``. Lines and samples here are 0-based pixel
+    positions; the half-pixel convention does not matter at mask scale.
+    """
+
+    radius_m: float
+    center_lat_deg: float
+    center_lon_deg: float
+    scale_m: float
+    line_offset: float
+    sample_offset: float
+
+    @classmethod
+    def from_label_text(cls, text: str) -> EquirectProjection:
+        lab = parse_pds3_label(text)
+
+        def need(key: str) -> float:
+            v = label_float(lab, key)
+            if v is None:
+                raise ValueError(f"{key} not found in label")
+            return v
+
+        return cls(
+            radius_m=need("A_AXIS_RADIUS") * 1000.0,
+            center_lat_deg=need("CENTER_LATITUDE"),
+            center_lon_deg=need("CENTER_LONGITUDE"),
+            scale_m=need("MAP_SCALE"),
+            line_offset=need("LINE_PROJECTION_OFFSET"),
+            sample_offset=need("SAMPLE_PROJECTION_OFFSET"),
+        )
+
+    def latlon(self, line, sample):
+        """Planetocentric latitude and east longitude (degrees) of pixel positions."""
+        x = (sample - self.sample_offset) * self.scale_m
+        y = (self.line_offset - line) * self.scale_m
+        lat = y / self.radius_m * 180.0 / math.pi
+        lon = (
+            self.center_lon_deg
+            + x / (self.radius_m * math.cos(math.radians(self.center_lat_deg))) * 180.0 / math.pi
+        )
+        return lat, lon
+
+    def pixel(self, lat, lon):
+        """Pixel position (line, sample) of latitudes and east longitudes in degrees."""
+        dlon = (lon - self.center_lon_deg + 180.0) % 360.0 - 180.0
+        x = math.radians(1.0) * dlon * self.radius_m * math.cos(math.radians(self.center_lat_deg))
+        y = math.radians(1.0) * lat * self.radius_m
+        return self.line_offset - y / self.scale_m, self.sample_offset + x / self.scale_m

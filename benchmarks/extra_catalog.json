@@ -1,0 +1,29 @@
+{
+ "ESP_061075_2195": {
+  "dem": "https://www.uahirise.org/PDS/DTM/ESP/ORB_061000_061099/ESP_061075_2195_ESP_061141_2195/DTEEC_061075_2195_061141_2195_A01.IMG",
+  "dtm_dir": "https://www.uahirise.org/PDS/DTM/ESP/ORB_061000_061099/ESP_061075_2195_ESP_061141_2195/",
+  "ortho": "https://www.uahirise.org/PDS/DTM/ESP/ORB_061000_061099/ESP_061075_2195_ESP_061141_2195/ESP_061075_2195_RED_A_01_ORTHO.JP2",
+  "ortho_lbl": "https://www.uahirise.org/PDS/DTM/ESP/ORB_061000_061099/ESP_061075_2195_ESP_061141_2195/ESP_061075_2195_RED_A_01_ORTHO.LBL",
+  "rdr_lbl": "https://hirise-pds.lpl.arizona.edu/PDS/RDR/ESP/ORB_061000_061099/ESP_061075_2195/ESP_061075_2195_RED.LBL",
+  "browse": "https://hirise-pds.lpl.arizona.edu/PDS/EXTRAS/RDR/ESP/ORB_061000_061099/ESP_061075_2195/ESP_061075_2195_RED.browse.jpg",
+  "title": "Candidate landing site for SpaceX Starship in Arcadia region"
+ },
+ "ESP_036884_2175": {
+  "dem": "https://www.uahirise.org/PDS/DTM/ESP/ORB_035600_035699/ESP_035618_2175_ESP_036884_2175/DTEEC_035618_2175_036884_2175_G01.IMG",
+  "dtm_dir": "https://www.uahirise.org/PDS/DTM/ESP/ORB_035600_035699/ESP_035618_2175_ESP_036884_2175/",
+  "ortho": "https://www.uahirise.org/PDS/DTM/ESP/ORB_035600_035699/ESP_035618_2175_ESP_036884_2175/ESP_036884_2175_RED_A_01_ORTHO.JP2",
+  "ortho_lbl": "https://www.uahirise.org/PDS/DTM/ESP/ORB_035600_035699/ESP_035618_2175_ESP_036884_2175/ESP_036884_2175_RED_A_01_ORTHO.LBL",
+  "rdr_lbl": "https://hirise-pds.lpl.arizona.edu/PDS/RDR/ESP/ORB_036800_036899/ESP_036884_2175/ESP_036884_2175_RED.LBL",
+  "browse": "https://hirise-pds.lpl.arizona.edu/PDS/EXTRAS/RDR/ESP/ORB_036800_036899/ESP_036884_2175/ESP_036884_2175_RED.browse.jpg",
+  "title": "Evidence of ice and rock in crater near side channel of Mamers Valles"
+ },
+ "ESP_035651_2210": {
+  "dem": "https://www.uahirise.org/PDS/DTM/ESP/ORB_035600_035699/ESP_035651_2210_ESP_036917_2210/DTEEC_035651_2210_036917_2210_A01.IMG",
+  "dtm_dir": "https://www.uahirise.org/PDS/DTM/ESP/ORB_035600_035699/ESP_035651_2210_ESP_036917_2210/",
+  "ortho": "https://www.uahirise.org/PDS/DTM/ESP/ORB_035600_035699/ESP_035651_2210_ESP_036917_2210/ESP_035651_2210_RED_A_01_ORTHO.JP2",
+  "ortho_lbl": "https://www.uahirise.org/PDS/DTM/ESP/ORB_035600_035699/ESP_035651_2210_ESP_036917_2210/ESP_035651_2210_RED_A_01_ORTHO.LBL",
+  "rdr_lbl": "https://hirise-pds.lpl.arizona.edu/PDS/RDR/ESP/ORB_035600_035699/ESP_035651_2210/ESP_035651_2210_RED.LBL",
+  "browse": "https://hirise-pds.lpl.arizona.edu/PDS/EXTRAS/RDR/ESP/ORB_035600_035699/ESP_035651_2210/ESP_035651_2210_RED.browse.jpg",
+  "title": "Doubly-terraced elongated crater in Amazonis Planitia"
+ }
+}

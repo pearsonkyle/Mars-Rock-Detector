@@ -66,32 +66,40 @@ def terrain_maps(
     is the box mean and its gradient is the x/y-weighted sum, so both are
     box filters. NaN cells are handled with normalised convolution.
     """
-    z = np.asarray(dem, dtype=np.float64).copy()
+    z = np.array(dem, dtype=np.float64)
     if nodata is not None:
         z[z == nodata] = np.nan
     z[z < -1e6] = np.nan
     res = abs(transform.a)
     size = max(3, int(round(box_m / res)) | 1)
     valid = np.isfinite(z)
-    zf = np.where(valid, z, 0.0)
+    # A 1 m DTM has ~10^8 cells; work in place and free each field once used
+    # so the peak stays near five DEM-sized float64 arrays.
+    z[~valid] = 0.0
     n = ndimage.uniform_filter(valid.astype(np.float64), size, mode="constant")
-    mean = ndimage.uniform_filter(zf, size, mode="constant") / np.maximum(n, 1e-9)
+    mean = ndimage.uniform_filter(z, size, mode="constant")
+    mean /= np.maximum(n, 1e-9)
+    rel = (z - mean).astype(np.float32)
+    del mean
+    poor = (~valid) | (n < 0.9)
+    del n
     half = size // 2
     ramp = np.arange(-half, half + 1, dtype=np.float64)
-    denom = float((ramp**2).sum() * size)
+    norm = size / float((ramp**2).sum() * size) / res
     # the plane-fit kernels are separable: a ramp along one axis, a box along the other
-    sx = ndimage.correlate1d(zf, ramp, axis=1, mode="constant")
-    gx = ndimage.uniform_filter1d(sx, size, axis=0, mode="constant") * size / denom / res
-    sy = ndimage.correlate1d(zf, ramp, axis=0, mode="constant")
-    gy = ndimage.uniform_filter1d(sy, size, axis=1, mode="constant") * size / denom / res
-    rel = z - mean
-    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
-    poor = (~valid) | (n < 0.9)
+    gx = ndimage.correlate1d(z, ramp, axis=1, mode="constant")
+    ndimage.uniform_filter1d(gx, size, axis=0, mode="constant", output=gx)
+    gy = ndimage.correlate1d(z, ramp, axis=0, mode="constant")
+    ndimage.uniform_filter1d(gy, size, axis=1, mode="constant", output=gy)
+    np.hypot(gx, gy, out=gx)
+    del gy
+    gx *= norm
+    slope = np.degrees(np.arctan(gx)).astype(np.float32)
+    del gx
+    z[~valid] = np.nan
     rel[poor] = np.nan
     slope[poor] = np.nan
-    return TerrainMaps(
-        rel.astype(np.float32), slope.astype(np.float32), transform, res, local_slope_deg=local_slope(z, res)
-    )
+    return TerrainMaps(rel, slope, transform, res, local_slope_deg=local_slope(z, res))
 
 
 def local_slope(z: np.ndarray, res: float, smooth_px: int = 3) -> np.ndarray:
@@ -172,21 +180,30 @@ def terrain_region_grid(
     image_shape: tuple[int, int],
     brain_mask: np.ndarray,
     image_valid: np.ndarray | None = None,
+    chunk: int = 1024,
 ) -> np.ndarray:
-    """Region code for every DEM cell: 1 brain coral, 0 outside, -1 not imaged."""
+    """Region code for every DEM cell: 1 brain coral, 0 outside, -1 not imaged.
+
+    Worked in blocks of ``chunk`` rows so the pixel coordinates of a 10^8-cell
+    DTM never sit in memory all at once.
+    """
     h, w = maps.relative_elevation.shape
-    rr, cc = np.mgrid[0:h, 0:w]
-    xs, ys = maps.transform @ (cc + 0.5, rr + 0.5)
-    ic, ir = ~image_transform @ (xs, ys)
-    inside = (ir >= 0) & (ir < image_shape[0]) & (ic >= 0) & (ic < image_shape[1])
     code = np.full((h, w), -1, dtype=np.int8)
-    bc = mask_at(brain_mask, image_shape, ir[inside], ic[inside]) > 0
-    code[inside] = bc.astype(np.int8)
-    if image_valid is not None:
-        ok = mask_at(image_valid, image_shape, ir[inside], ic[inside]) > 0
-        sub = code[inside]
-        sub[~ok] = -1
-        code[inside] = sub
+    cc = np.arange(w) + 0.5
+    for r0 in range(0, h, chunk):
+        rows = np.arange(r0, min(r0 + chunk, h)) + 0.5
+        c2, r2 = np.meshgrid(cc, rows)
+        xs, ys = maps.transform @ (c2, r2)
+        ic, ir = ~image_transform @ (xs, ys)
+        del c2, r2, xs, ys
+        inside = (ir >= 0) & (ir < image_shape[0]) & (ic >= 0) & (ic < image_shape[1])
+        ir, ic = ir[inside], ic[inside]
+        block = np.full(inside.shape, -1, dtype=np.int8)
+        sub = (mask_at(brain_mask, image_shape, ir, ic) > 0).astype(np.int8)
+        if image_valid is not None:
+            sub[mask_at(image_valid, image_shape, ir, ic) == 0] = -1
+        block[inside] = sub
+        code[r0 : r0 + block.shape[0]] = block
     code[~np.isfinite(maps.relative_elevation)] = -1
     return code
 
