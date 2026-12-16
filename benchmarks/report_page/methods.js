@@ -15,6 +15,9 @@ const VALIDATION = [
   ['DTM placement', 'Georeferenced sampling and plane removal on synthetic DEMs', 'Plane removed to 1e-6 m; slope of a known plane within 0.01°', 'tests/test_analysis.py'],
   ['Ridge relief', 'Max − min in a 21 m window on a synthetic ridge train; gaps give no value', 'Recovers the built-in 1.5 m relief', 'tests/test_analysis.py'],
   ['Whole-tile scoring', 'Precision and completeness by size from labelled tiles', 'Unit tests on synthetic labels; awaiting real tiles', 'tests/test_tiles.py'],
+  ['Mask transfer', 'Classifier masks moved from RDR to ORTHO grids, registered on the browse image, against hand-made ORTHO masks', 'IoU 0.64–0.87 on 5 scenes; pointing offsets up to 1.4 km found and removed', 'benchmarks/transfer_masks.py'],
+  ['Terrain matching', 'Outside density per slope bin applied to brain coral ground; synthetic regions with equal density per bin', 'Ratio 1 where the raw ratio is under 0.5; tile bootstrap covers a planted 0.7', 'rockdetector/controls.py, tests/test_controls.py'],
+  ['Null from control scenes', 'Fake brain coral strips on 4 scenes with no brain coral', 'Average of 11 fake sites 0.86–1.13 (95%)', 'benchmarks/control_regions.py'],
   ['Cross-check with earlier outputs', 'Share of brain coral rocks above the local plane vs the old pipeline', 'Within 4 points in 8 of 10 scenes', 'benchmarks/data/old_rock_sorting_per_image.csv'],
 ];
 

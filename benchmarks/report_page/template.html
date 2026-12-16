@@ -135,7 +135,7 @@ code{font-family:var(--mono);font-size:.92em}
 <main class="tabpanel" id="p-explore" data-tab="explore">
 <header class="band"><div class="wrap">
 <h1 id="title">Brain coral rock survey</h1>
-<p class="lead" id="lead">Every rock shadow in ten HiRISE images of brain coral terrain at about 0.25 m per pixel, measured from the sun angle and placed on each image's stereo DEM.</p>
+<p class="lead" id="lead">Every rock shadow in 13 HiRISE images of brain coral terrain at about 0.25 m per pixel, at 11 sites from Protonilus and Deuteronilus Mensae to Arcadia, Amazonis and Mamers Valles, measured from the sun angle and placed on each image's stereo DEM.</p>
 <div class="figs" id="figs"><p class="loading" id="loadmsg">Loading the scene summary…</p></div>
 </div></header>
 
@@ -238,7 +238,7 @@ code{font-family:var(--mono);font-size:.92em}
 <div><h3>By local slope</h3><svg class="chart" id="c-r-slope" role="img" aria-label="Inside over outside rock density by local slope"></svg></div>
 <div><h3>By rock size</h3><svg class="chart" id="c-r-size" role="img" aria-label="Inside over outside share of rocks by diameter"></svg></div>
 </div>
-<div class="key"><span><i class="ln" style="background:var(--ink);height:4px"></i>All ten scenes pooled</span><span><i class="ln" style="background:var(--bc)"></i><span id="cmp-scene">Selected scene</span></span><span><i class="ln" style="background:var(--old);height:2px"></i>Each other scene</span><span><i class="ln dash"></i>1× = no difference</span></div>
+<div class="key"><span><i class="ln" style="background:var(--ink);height:4px"></i>All scenes pooled</span><span><i class="ln" style="background:var(--bc)"></i><span id="cmp-scene">Selected scene</span></span><span><i class="ln" style="background:var(--old);height:2px"></i>Each other scene</span><span><i class="ln dash"></i>1× = no difference</span></div>
 <p class="note">Each curve divides brain coral by the terrain outside it. The first two compare rock density per km² of ground at the same height or slope, so they are not affected by how much of each kind of ground there is. The size chart compares the share of each region's rocks in each 0.25 m bin, so it shows only the shape of the size distribution: a flat line at 1 means the same mix of sizes. Local slope is measured on the DTM at its own posting, lightly smoothed over 3 cells. Bins need 0.05 km² of ground and 100 rocks on each side.</p>
 <h3 style="margin-top:24px">Size, shape and footing, scene by scene</h3>
 <div style="overflow-x:auto"><table class="stack" id="tbl-tests"></table></div>
@@ -289,9 +289,14 @@ python benchmarks/train_all.py --training training/ \
   --out models/rock_hgb.joblib --report results/train_all.json
 python benchmarks/learning_curve.py --training training/ \
   --out results/learning_curve.json
-# detect and analyse all ten scenes
+# detect and analyse every scene in the catalogs
 python benchmarks/run_scenes.py --catalog benchmarks/catalog.json \
   --data scenes/ --out runs/
+python benchmarks/run_scenes.py --catalog benchmarks/control_catalog.json \
+  --data controls/ --masks control_masks/ --out control_runs/
+# terrain-matched ratios, tile bootstrap and control null
+python benchmarks/control_regions.py --runs runs/ control_runs/ \
+  --tiles tiles/ --out results/control_regions.json --export rock-survey/
 python benchmarks/repeat_pairs.py --tables rock-survey/ \
   --out results/repeat_pairs.json
 python benchmarks/draft_observables.py --runs runs/ \
@@ -394,7 +399,7 @@ function drawCompare(){
  const avg=(c,lo,hi)=>{const v=(c||[]).filter(q=>q[0]>=lo&&q[0]<hi).map(q=>q[1]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:NaN};
  const flat=avg(P.lslope,0,8),steep=avg(P.lslope,15,30),low=avg(P.rel,-3,-0.9),high=avg(P.rel,0.9,3),sz=(P.size||[]).filter(q=>q[0]<2.5).map(q=>Math.abs(q[1]-1));
  const szmax=sz.length?Math.max(...sz):NaN;
- $('cmp-text').textContent=`Pooling all ten scenes, brain coral has ${fmt(flat,2)} times the outside rock density on gentle ground (under 8° local slope) but only ${fmt(steep,2)} times on steep flanks (15° and steeper), and ${fmt(low,2)} times in troughs against ${fmt(high,2)} times on ridges (more than 0.9 m below or above the local plane). `+(szmax<0.15?`The mix of rock sizes is nearly the same inside and out: below 2.5 m the share of rocks in any size bin differs by at most ${fmt(szmax*100)}%.`:`The size mix differs only modestly: rocks of 0.75 to 1.25 m make up ${fmt(avg(P.size,0.75,1.25),2)} times the share inside that they do outside, and rocks of 1.5 to 2.5 m ${fmt(avg(P.size,1.5,2.5),2)} times, so brain coral rocks run slightly smaller. The median diameter is the same or smaller inside in ${sc.filter(r=>{const d=r.contrast?.tests?.diameter;return d&&d.median_bc<=d.median_out+1e-9}).length} of ${sc.length} scenes.`);
+ $('cmp-text').textContent=`Pooling all ${sc.length} scenes, brain coral has ${fmt(flat,2)} times the outside rock density on gentle ground (under 8° local slope) but only ${fmt(steep,2)} times on steep flanks (15° and steeper), and ${fmt(low,2)} times in troughs against ${fmt(high,2)} times on ridges (more than 0.9 m below or above the local plane). `+(szmax<0.15?`The mix of rock sizes is nearly the same inside and out: below 2.5 m the share of rocks in any size bin differs by at most ${fmt(szmax*100)}%.`:`The size mix differs only modestly: rocks of 0.75 to 1.25 m make up ${fmt(avg(P.size,0.75,1.25),2)} times the share inside that they do outside, and rocks of 1.5 to 2.5 m ${fmt(avg(P.size,1.5,2.5),2)} times, so brain coral rocks run slightly smaller. The median diameter is the same or smaller inside in ${sc.filter(r=>{const d=r.contrast?.tests?.diameter;return d&&d.median_bc<=d.median_out+1e-9}).length} of ${sc.length} scenes.`);
  let h='<thead><tr><th>Scene</th><th>Median diameter, brain coral / outside</th><th>KS, diameter</th><th>Median height ÷ diameter, brain coral / outside</th><th>Rock slope, brain coral / outside</th></tr></thead><tbody>';
  for(const r of sc){const t=r.contrast?.tests||{},d=t.diameter,a=t.aspect,sl=t.rock_slope;
   h+=`<tr><td>${esc(r.obs)}</td><td>${d?fmt(d.median_bc,2)+' / '+fmt(d.median_out,2)+' m':'–'}</td><td>${d?fmt(d.ks,3):'–'}</td><td>${a?fmt(a.median_bc,2)+' / '+fmt(a.median_out,2):'–'}</td><td>${sl?fmt(sl.median_bc,1)+'° / '+fmt(sl.median_out,1)+'°':'–'}</td></tr>`}
@@ -403,8 +408,7 @@ function drawCompare(){
 let ctrlD='1.0';
 function drawControls(){const C=ALL.controls;if(!C)return;$('ctrl').hidden=false;
  const key=`vs_outside_ge_${ctrlD}m`,sites=Object.entries(C.site_matched).map(([site,r])=>({site,scenes:r.scenes,m:r[key],raw:Math.exp(r.scenes.map(k=>Math.log(C.matched.find(q=>q.level==='scene'&&q.scene===k&&q.comparison==='raw_vs_'+key.slice(3))?.ratio)).reduce((a,b)=>a+b,0)/r.scenes.length)})).filter(r=>r.m).sort((a,b)=>a.m.ratio-b.m.ratio);
- const nulls=Object.values(C.null.scenes).map(r=>r.strip?.[`ge_${ctrlD}m`]).filter(Boolean);
- const nlo=nulls.length?Math.min(...nulls.map(q=>q['p2.5'])):null,nhi=nulls.length?Math.max(...nulls.map(q=>q['p97.5'])):null;
+ const NP=C.null.pooled?.strip?.[`ge_${ctrlD}m`],nlo=NP?NP['p2.5']:null,nhi=NP?NP['p97.5']:null;
  const A=C.across_sites[key],el=$('c-forest'),w=el.clientWidth||800,row=30,m={l:250,r:20,t:10,b:44},h=m.t+m.b+row*(sites.length+1.6);el.style.height=h+'px';
  const lo=0.25,hi=2.5,X=v=>m.l+(Math.log(Math.max(lo,Math.min(hi,v)))-Math.log(lo))/(Math.log(hi)-Math.log(lo))*(w-m.l-m.r);
  let s='';if(nlo!=null)s+=`<rect x="${X(nlo)}" y="${m.t}" width="${X(nhi)-X(nlo)}" height="${h-m.t-m.b}" fill="var(--mute)" opacity=".18"/>`;
@@ -418,11 +422,12 @@ function drawControls(){const C=ALL.controls;if(!C)return;$('ctrl').hidden=false
   if(isFinite(r.raw))s+=`<circle cx="${X(r.raw)}" cy="${y}" r="5" fill="none" stroke="${mu}" stroke-width="2"/>`;
   s+=`<circle cx="${X(r.m.ratio)}" cy="${y}" r="5.5" fill="${bc}"><title>${esc(lab)}: ${fmt(r.m.ratio,2)}× (95% ${fmt(r.m.ci_low,2)}–${fmt(r.m.ci_high,2)}), raw ${fmt(r.raw,2)}×</title></circle>`});
  if(A){const y=m.t+row*(sites.length+0.9),d=X(A.geo_mean);
+  if(NP)s+=`<rect x="${X(NP['geo_mean_p2.5'])}" y="${y-11}" width="${X(NP['geo_mean_p97.5'])-X(NP['geo_mean_p2.5'])}" height="22" fill="var(--mute)" opacity=".35"/>`;
   s+=`<text x="${m.l-10}" y="${y+4}" text-anchor="end" style="font-weight:700">All ${A.n} sites</text><line x1="${X(A.ci_low)}" x2="${X(A.ci_high)}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="3"/><polygon points="${d-8},${y} ${d},${y-7} ${d+8},${y} ${d},${y+7}" fill="var(--ink)"/>`}
  el.innerHTML=s;
  const ctrlN=C.control_scenes.length;
- $('ctrl-text').textContent=A?`Brain coral sits on gentler ground than its surroundings, and gentle ground carries fewer rocks, so part of the raw deficit is just terrain. Applying the outside density for each combination of 100 m slope and local slope to the brain coral's own ground removes that effect. Matched this way, brain coral holds ${fmt(A.geo_mean,2)} times the rocks ${ctrlD==='1.0'?'1 m':'2 m'} or larger that the ground around it would (95% interval ${fmt(A.ci_low,2)}–${fmt(A.ci_high,2)} across ${A.n} independent sites). It is below 1 at ${A.n_below_one} of ${A.n} sites (t-test on log ratios, p = ${fmt(A.t_p,A.t_p<0.01?4:3)}; sign test p = ${fmt(A.sign_p,3)}).`+(nlo!=null?` Fake "brain coral" strips of the same size drawn on ${ctrlN} scene${ctrlN>1?'s':''} with no brain coral give ratios between ${fmt(nlo,2)} and ${fmt(nhi,2)}, so patchiness alone does not produce a deficit this large.`:''):'';
- $('ctrl-note').textContent=`Each site is one DTM; the two images of a stereo pair count once, as the geometric mean of the two. Intervals come from resampling 1 km tiles of each scene 1,000 times, so they include how patchy rocks are across a scene, not only counting noise. Terrain bins: 100 m plane slope (0–1–2–3–4–6–8–12°+) by local slope at the DTM posting (0–2–4–…–30°+); bins with less than 0.01 km² of outside ground are left out. The grey band is the widest 2.5–97.5% range over the control scenes when a random along-track strip covering ${fmt(C.null.share*100)}% of the scene, the average brain coral share, plays the part of brain coral.`;
+ $('ctrl-text').textContent=A?`Brain coral sits on gentler ground than its surroundings, and gentle ground carries fewer rocks, so part of the raw deficit is just terrain. Applying the outside density for each combination of 100 m slope and local slope to the brain coral's own ground removes that effect. Matched this way, brain coral holds ${fmt(A.geo_mean,2)} times the rocks ${ctrlD==='1.0'?'1 m':'2 m'} or larger that the ground around it would (95% interval ${fmt(A.ci_low,2)}–${fmt(A.ci_high,2)} across ${A.n} independent sites). It is below 1 at ${A.n_below_one} of ${A.n} sites (t-test on log ratios, p = ${fmt(A.t_p,A.t_p<0.01?4:3)}; sign test p = ${fmt(A.sign_p,3)}).`+(NP?` On ${ctrlN} scenes with no brain coral, fake "brain coral" strips of the same size give single ratios from ${fmt(nlo,2)} to ${fmt(nhi,2)} (wide, mostly from ESP_080745, which crosses the edge of a lobate viscous flow), so one site alone proves little. But ${A.n} fake sites averaging ${fmt(NP.observed_geo_mean,2)} or lower happens in ${NP.geo_mean_p<0.001?'fewer than 1 in 1,000':fmt(NP.geo_mean_p*100,1)+'%'} of draws; their average stays within ${fmt(NP['geo_mean_p2.5'],2)}–${fmt(NP['geo_mean_p97.5'],2)} (darker band).`:''):'';
+ $('ctrl-note').textContent=`Each site is one DTM; the two images of a stereo pair count once, as the geometric mean of the two. Intervals come from resampling 1 km tiles of each scene 1,000 times, so they include how patchy rocks are across a scene, not only counting noise. Terrain bins: 100 m plane slope (0–1–2–3–4–6–8–12°+) by local slope at the DTM posting (0–2–4–…–30°+); bins with less than 0.01 km² of outside ground are left out. The light band is the 2.5–97.5% range of the fake-site ratios, pooled over the control scenes, when a random along-track strip covering ${fmt(C.null.share*100)}% of a scene, the average brain coral share, plays the part of brain coral; the darker band on the last row is the same range for the average of ${A?A.n:''} fake sites.`;
  const reg=(k,g)=>C.regions.find(q=>q.scene===k&&q.region===g);
  let t='<thead><tr><th>Scene</th><th>Imaged area</th><th>Rocks ≥ 1 m per km²</th><th>Median 100 m slope</th><th>Fake-strip ratio range (≥ 1 m)</th></tr></thead><tbody>';
  for(const k of C.control_scenes){const r=reg(k,'outside'),n=C.null.scenes[k]?.strip?.['ge_1.0m'];if(!r)continue;
@@ -565,7 +570,7 @@ function drawValidation(){const V=ALL.validation||[];if(!V.length)return;const a
 $('caveats').innerHTML=[
  'There is no full-scene ground truth yet, so the true share of rocks missed is unknown. The Label tab collects whole labelled tiles to measure it.',
  'Small rocks are found unreliably. Where a site was imaged twice, only 36 to 49% of rocks 0.75 to 1 m across in one image are found again in the other, 59 to 65% at 1 to 1.5 m and 72 to 75% at 1.5 to 2.5 m (Repeatability). Counts below about 1 m are lower limits.',
- 'The main result does not depend on the smallest rocks: brain coral has fewer rocks than the ground around it in 9 of 10 scenes whether you count rocks of 0.75 m and up, 1 m and up, or 2 m and up.',
+ 'The main result does not depend on the smallest rocks: brain coral has fewer rocks than the ground around it in 12 of 13 scenes (10 of 11 independent sites) whether you count rocks of 0.75 m and up, 1 m and up, or 2 m and up.',
  'Sizes of 1 to 2.5 m repeat to within about 15% (middle half) between images. Above 2.5 m, a re-imaged rock measures about 0.8 times as large in either direction, so the largest shadows are often merged or split and their sizes are rough. Shadows wider than about 15 px (3.75 m) are not measured at all.',
  'Diameter comes from shadow width, which includes the soft edge of the shadow. The method is the same inside and outside the brain coral, so the comparison holds better than the absolute sizes.',
  'Heights depend on the sun angle (height ÷ diameter is 0.5 at 62° incidence and 1.2 at 42°), so compare heights within a scene, not between scenes.',

@@ -268,7 +268,8 @@ def add_uncertainty(result: dict, bc: list[str], ctrl: list[str], tiles_dir: Pat
             row = result["site_matched"].setdefault(site, {"scenes": members})
             row[key] = {"ratio": ratio, **_ci(np.exp(np.mean(logs, axis=0)))}
     mean_share = float(np.mean(share)) if share else 0.3
-    result["null"] = {"share": mean_share, "tile_m": TILE_M, "scenes": {}}
+    result["null"] = {"share": mean_share, "tile_m": TILE_M, "scenes": {}, "pooled": {}}
+    pooled: dict[str, dict[str, list[np.ndarray]]] = {}
     for k in ctrl:
         t = np.load(tiles_dir / f"{k}.npz")
         area = t["area_brain_coral"] + t["area_outside"]
@@ -277,10 +278,35 @@ def add_uncertainty(result: dict, bc: list[str], ctrl: list[str], tiles_dir: Pat
             n = t[f"n_brain_coral_{d}"] + t[f"n_outside_{d}"]
             for kind, ncols in (("scattered", None), ("strip", int(t["ncols"]))):
                 null = random_patch_null(n, area, mean_share, REPS, seed=0, min_area=MIN_BIN_KM2, ncols=ncols)
-                lo, med, hi = np.percentile(null[np.isfinite(null)], [2.5, 50, 97.5])
+                null = null[np.isfinite(null)]
+                pooled.setdefault(kind, {}).setdefault(str(d), []).append(null)
+                lo, med, hi = np.percentile(null, [2.5, 50, 97.5])
                 pct = {"p2.5": float(lo), "median": float(med), "p97.5": float(hi)}
                 row.setdefault(kind, {})[f"ge_{d}m"] = pct
         result["null"]["scenes"][k] = row
+    # Would sites drawn from no-brain-coral ground give a geometric mean this low?
+    # Each fake site takes one fake-patch ratio from a control scene chosen at random.
+    rng = np.random.default_rng(0)
+    n_sites = len({result["sites"][k] for k in bc})
+    for kind, by_d in pooled.items():
+        for d, nulls in by_d.items():
+            key = f"vs_outside_ge_{d}m"
+            obs = np.exp(np.mean(np.log(list(site_ratios(result, bc, key).values()))))
+            which = rng.integers(0, len(nulls), (20000, n_sites))
+            draws = np.array([[nulls[w][rng.integers(0, len(nulls[w]))] for w in row] for row in which])
+            gm = np.exp(np.log(draws).mean(axis=1))
+            allv = np.concatenate(nulls)
+            lo, hi = np.percentile(allv, [2.5, 97.5])
+            result["null"]["pooled"].setdefault(kind, {})[f"ge_{d}m"] = {
+                "p2.5": float(lo),
+                "p97.5": float(hi),
+                "share_below_observed_site": float(np.mean(allv <= obs)),
+                "geo_mean_p": float((np.sum(gm <= obs) + 1) / (gm.size + 1)),
+                "geo_mean_p2.5": float(np.percentile(gm, 2.5)),
+                "geo_mean_p97.5": float(np.percentile(gm, 97.5)),
+                "observed_geo_mean": float(obs),
+                "n_sites": n_sites,
+            }
 
 
 def site_ratios(result: dict, scenes: list[str], key: str) -> dict[str, float]:

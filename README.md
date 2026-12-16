@@ -57,15 +57,30 @@ How it works:
 
 Outputs of `detect`: `rocks.csv` (one row per rock: position, shadow size, contrast, diameter, height), `shadow_mask.png`, and `detect_meta.json` (geometry, parameters, timing). Outputs of `analyze`: `region_summary.csv` (density, median size, rocks per km² at 1 m and 2 m for each region), `size_frequency.csv` (cumulative and per-bin rocks per km²), `elevation_enrichment.csv`, `size_frequency.png` and `elevation_enrichment.png`.
 
-### All ten brain coral scenes
+### All brain coral scenes
 
-`benchmarks/catalog.json` lists the ten scenes. `benchmarks/run_scenes.py` takes that catalog of HiRISE PDS URLs (ORTHO JP2 and label, RDR label, DTM) and the folder they were downloaded to, then runs `detect` and `analyze` (100 m and 20 m planes) for each scene, skipping finished steps. `detect -w N` spreads tiles across N processes with the same output as one process.
+`benchmarks/catalog.json` lists the ten Mensae scenes, `benchmarks/extra_catalog.json` three more brain coral sites in Arcadia, Amazonis and Mamers Valles, and `benchmarks/control_catalog.json` four scenes at the same latitudes with no brain coral. `benchmarks/run_scenes.py` takes that catalog of HiRISE PDS URLs (ORTHO JP2 and label, RDR label, DTM) and the folder they were downloaded to, then runs `detect` and `analyze` (100 m and 20 m planes) for each scene, skipping finished steps. `detect -w N` spreads tiles across N processes with the same output as one process.
 
 ```
 benchmarks/download_scenes.sh benchmarks/catalog.json scenes/   # about 5.5 GB
 python benchmarks/run_scenes.py --catalog benchmarks/catalog.json --data scenes/ --out runs/
+# three more brain coral sites: masks moved from the classifier's RDR grid, then the same run
+python benchmarks/transfer_masks.py --rdr-mask masks/ESP_061075_2195.png \
+    --rdr-label scenes/ESP_061075_2195/ESP_061075_2195_RED.LBL \
+    --ortho-label scenes/ESP_061075_2195/ESP_061075_2195_RED_A_01_ORTHO.LBL \
+    --rdr-browse browse/ESP_061075_2195.browse.jpg \
+    --ortho-jp2 scenes/ESP_061075_2195/ESP_061075_2195_RED_A_01_ORTHO.JP2 --allow-unregistered \
+    --out images/ESP_061075_2195_RED_A_01_ORTHO_classifier_mask.png
+python benchmarks/run_scenes.py --catalog benchmarks/extra_catalog.json --data scenes/ --out runs/
+# control scenes with no brain coral (masks are empty)
+python benchmarks/run_scenes.py --catalog benchmarks/control_catalog.json --data controls/ \
+    --masks control_masks/ --out control_runs/
+# terrain-matched ratios, tile bootstrap, per-site tests and the control null
+python benchmarks/control_regions.py --runs runs/ control_runs/ --tiles tiles/ \
+    --out benchmarks/results/control_regions.json --export rock-survey/
 python benchmarks/report_page/build.py --runs runs/ --training training/ --out site/ \
-    --old-sorting benchmarks/data/old_rock_sorting_per_image.csv
+    --old-sorting benchmarks/data/old_rock_sorting_per_image.csv \
+    --controls rock-survey/region_metrics.json
 ```
 
 ### More training data
@@ -80,9 +95,9 @@ python -m rockdetector train --labels rock_labels.csv --candidates labelling/can
 
 `python -m rockdetector export -o web/model.json` writes the classifier, gate and shadow settings as plain JSON (about 130 KB gzipped) for an in-browser demo. `rockdetector.export.predict_from_export` is the reference evaluator; it matches `predict_proba` exactly on the held-out patches.
 
-### Results on the ten brain coral scenes
+### Results on the 13 brain coral scenes
 
-Rocks at least 3 px (about 0.75 m) across, per km², with each image's own scale and sun angle. 9.3 million rocks over 269 km² of brain coral and 272 km² of surrounding terrain; 2.5 hours for all ten images on 4 cores.
+Rocks at least 3 px (about 0.75 m) across, per km², with each image's own scale and sun angle. 10.7 million rocks over 316 km² of brain coral and 378 km² of surrounding terrain; 3 hours for all 13 images on 4 cores.
 
 | Scene | Brain coral rocks/km² | Outside rocks/km² | Ratio | Ridge ÷ trough, brain coral | Ridge ÷ trough, outside |
 | --- | --- | --- | --- | --- | --- |
@@ -96,9 +111,13 @@ Rocks at least 3 px (about 0.75 m) across, per km², with each image's own scale
 | ESP_055146_2220 | 6,597 | 14,402 | 0.46 | 1.60 | 0.70 |
 | ESP_062730_2210 | 11,734 | 22,863 | 0.51 | 0.79 | 0.98 |
 | PSP_001410_2210 | 16,999 | 27,312 | 0.62 | 1.75 | 1.04 |
+| ESP_035651_2210 (Amazonis) | 7,462 | 9,384 | 0.80 | 0.63 | 1.02 |
+| ESP_036884_2175 (Mamers Valles) | 5,073 | 10,550 | 0.48 | 1.33 | 1.05 |
+| ESP_061075_2195 (Arcadia) | 8,132 | 10,168 | 0.80 | 0.57 | 0.58 |
 
-- **Fewer rocks in brain coral** in 9 of 10 scenes: 13,372 against 20,121 per km² overall (ratio 0.66). ESP_033165 is the exception.
-- **Ridges hold more rocks than troughs inside brain coral** in 8 of 10 scenes, more strongly than outside. Ridge ÷ trough is rock density on ground more than 0.9 m above the local 100 m plane divided by density more than 0.9 m below it, so terrain shape cancels out. ESP_028531 and ESP_062730 show no ridge preference, the same sites the frost heave study flagged.
+- **Fewer rocks in brain coral** in 12 of 13 scenes: 12,524 against 17,360 per km² overall (ratio 0.72). ESP_033165 is the exception.
+- **It is the brain coral, not the slope it sits on.** Matching outside density to brain coral's own mix of 100 m slope and local slope, brain coral holds 0.74× the rocks ≥ 1 m that the ground around it would (95% interval 0.63–0.87 across 11 independent sites; stereo pairs count once). 10 of 11 sites are below 1 (sign test p = 0.012; t-test on log ratios p = 0.002). Fake brain coral strips on 4 control scenes with no brain coral average 0.86–1.13 over 11 fake sites; a mean as low as 0.74 came up in fewer than 1 in 1,000 draws. Per-site intervals resample 1 km tiles. See `benchmarks/control_regions.py` and `benchmarks/results/control_regions.json`.
+- **Ridges hold more rocks than troughs inside brain coral** in 8 of the 10 Mensae scenes, more strongly than outside, but not at two of the three new sites (Amazonis and Arcadia, ridge ÷ trough 0.63 and 0.57), so the ridge preference is not general. Ridge ÷ trough is rock density on ground more than 0.9 m above the local 100 m plane divided by density more than 0.9 m below it, so terrain shape cancels out. ESP_028531 and ESP_062730 show no ridge preference, the same sites the frost heave study flagged.
 - **Repeat images agree.** ESP_035862/ESP_035928 and ESP_046707/ESP_055146 are the same sites under different sun angles; their densities differ by 3 to 5%.
 - **Cross-check with the old outputs.** The share of brain coral rocks above the local plane matches the frost heave study's old-detector numbers within 4 points in 8 of 10 scenes (6 and 9 points in the other two) (`benchmarks/data/old_rock_sorting_per_image.csv`).
 - Size sorting is not tested: it acts on pebbles far below the 0.75 m limit. Golombek-style models describe smaller rocks on the plains and are not fitted here.
@@ -155,6 +174,9 @@ Every step has a check that anyone can rerun. Unit tests run with `pytest tests/
 | DTM placement | Georeferenced sampling and plane removal on synthetic DEMs | Plane removed to 1e-6 m; slope of a known plane within 0.01° | `tests/test_analysis.py` |
 | Terrain enrichment | Rocks that follow the terrain give a flat density profile | Profile flat within 10% | `tests/test_analysis.py` |
 | Cross-check with earlier outputs | Share of brain coral rocks above the local plane vs the old pipeline's outputs | Within 4 points in 8 of 10 scenes | `benchmarks/data/old_rock_sorting_per_image.csv` |
+| Mask transfer | Classifier masks moved from the RDR grid to the ORTHO grid, registered on the RDR browse image, against hand-made ORTHO masks | IoU 0.64–0.87 on 5 scenes; RDR pointing offsets up to 1.4 km found and removed | `benchmarks/transfer_masks.py`, `tests/test_labels.py` |
+| Terrain matching | Outside density per slope bin applied to brain coral ground, on synthetic regions with equal density per bin; tile bootstrap on a planted 0.7 | Matched ratio 1 where the raw ratio is under 0.5; the bootstrap interval covers 0.7 | `rockdetector/controls.py`, `tests/test_controls.py` |
+| Null from control scenes | Fake brain coral strips (48% of a scene) on 4 scenes with no brain coral | Average of 11 fake sites within 0.86–1.13 (95%) | `benchmarks/control_regions.py` |
 | Browser export | JSON model evaluated by the reference evaluator | Identical probabilities on the held-out patches | `tests/test_export.py` |
 | Browser detector | `web/detector.js` under Node on two real HiRISE crops with a no-data corner, against the Python pipeline | Identical rocks (201 of 201, 24 of 24), same sizes and probabilities | `tests/test_web_detector.py` |
 | Does more data help | Held-out average precision against training-set size, each set held out | Levels off after about 2,000 windows | `benchmarks/learning_curve.py`, `benchmarks/results/learning_curve.json` |
@@ -168,7 +190,7 @@ Not yet validated: there is no full-scene ground truth, so completeness by size 
 - The shadow geometry is right: height = shadow length × scale / tan(incidence), with incidence from the zenith; shadows point away from the sub-solar azimuth.
 - The patch classifier is not the weak link: held-out average precision levels off after about 2,000 labelled windows, so more windows of the same kind will not help much.
 - Completeness at small sizes is: below 1 m fewer than half the rocks found in one image are found in a second image of the same ground. Counts below 1 m are lower limits, and their scene totals are stable only because misses and false shadows balance.
-- The main result does not rest on the small rocks: the inside ÷ outside density ratio is below 1 in 9 of 10 scenes at ≥ 0.75 m, ≥ 1 m and ≥ 2 m.
+- The main result does not rest on the small rocks: the inside ÷ outside density ratio is below 1 in 12 of 13 scenes at ≥ 0.75 m, ≥ 1 m and ≥ 2 m.
 - Sizes above 2.5 m are rough (shadows merge or split between images), and every labelled window comes from two images (49° and 43° sun); whole tiles from all ten scenes address both. Rock heights depend on the sun angle (height ÷ diameter is 0.5 at 62° incidence and 1.2 at 42°), so heights are compared only within a scene.
 
 ## Observables for the sorted-stone-circle draft
