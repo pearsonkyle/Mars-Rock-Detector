@@ -25,9 +25,7 @@ from rockdetector.classifier import RockClassifier  # noqa: E402
 FRACTIONS = (0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1.0)
 
 
-def curve(
-    sets: dict[str, tuple[np.ndarray, np.ndarray]], held: str, seeds: int
-) -> list[dict[str, float]]:
+def curve(sets: dict[str, tuple[np.ndarray, np.ndarray]], held: str, seeds: int) -> list[dict[str, float]]:
     """Mean held-out scores for each training fraction."""
     xt, yt = sets[held]
     xs = np.vstack([x for k, (x, _) in sets.items() if k != held])

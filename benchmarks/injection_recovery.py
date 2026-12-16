@@ -32,7 +32,7 @@ from rockdetector.injection import (  # noqa: E402
     shadow_factor_from_rocks,
 )
 from rockdetector.labels import ImageGeometry  # noqa: E402
-from rockdetector.pipeline import find_rocks_pyramid as find_rocks  # noqa: E402
+from rockdetector.pipeline import find_rocks  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 CROP = 512

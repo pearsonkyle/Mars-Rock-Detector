@@ -6,6 +6,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pandas as pd
+from scipy.spatial import cKDTree
 
 from .classifier import RockClassifier
 from .inference import iter_tiles, probability_tile
@@ -171,14 +172,17 @@ def merge_levels(
         big = kept[k]
         if big.empty:
             continue
-        br, bc = big["row"].to_numpy(float), big["col"].to_numpy(float)
+        centres = big[["row", "col"]].to_numpy(float)
         rad = big["diameter_m"].to_numpy(float) / scale_m / 2 + 2
         for fine in levels[:i]:
             f = kept[fine]
             if f.empty:
                 continue
-            d = np.hypot(f["row"].to_numpy(float)[:, None] - br, f["col"].to_numpy(float)[:, None] - bc)
-            kept[fine] = f[~(d <= rad).any(axis=1)]
+            tree = cKDTree(f[["row", "col"]].to_numpy(float))
+            hit = np.zeros(len(f), dtype=bool)
+            for idx in tree.query_ball_point(centres, rad):
+                hit[idx] = True
+            kept[fine] = f[~hit]
     frames_out = [kept[k] for k in levels if not kept[k].empty]
     if not frames_out:
         return pd.DataFrame(columns=[*COLUMNS, "level"])
@@ -205,6 +209,11 @@ def find_rocks_pyramid(
     of a shadow wider than about 7 px (1.75 m at 0.25 m/px) and those rocks
     are missed or measured small. Downsampled copies bring them back into
     the window. ``shadow_mask`` is filled from the full-resolution pass.
+
+    Experimental: the classifier was trained on full-resolution windows
+    only. On brain coral the coarse passes take the shading of troughs for
+    boulders and, through the footprint rule, delete real small rocks under
+    them, so this is not used for the survey until coarse-scale labels exist.
     """
     import tempfile
     from dataclasses import replace
