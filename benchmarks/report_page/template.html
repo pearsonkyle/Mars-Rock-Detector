@@ -31,7 +31,10 @@ a{color:inherit}
 .map{position:relative;border:1px solid var(--rule);background:#000;overflow:auto;aspect-ratio:1/1;max-height:82vh}
 .stage{position:relative;width:100%;aspect-ratio:1/1}
 .stage img,.stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.cbar{position:sticky;left:10px;bottom:10px;margin:-64px 0 0 10px;width:min(300px,70%);background:rgba(16,19,26,.82);color:#fff;padding:8px 10px 6px;border-radius:4px;font-size:13px;z-index:2;display:block}
+.cbar{position:sticky;left:10px;bottom:10px;margin:-52px 0 0 10px;width:max-content;background:rgba(5,7,12,.8);color:#fff;padding:6px 10px 6px;border-radius:4px;font:12.5px var(--sans);z-index:2;display:block;pointer-events:none}
+.cbar .sb{height:6px;background:#fff;border:1px solid #000;margin-bottom:4px}
+#map{cursor:grab;touch-action:none}#map.panning{cursor:grabbing}#map.panning svg{pointer-events:none}
+:root{--rk-in:#ff5ce1;--rk-out:#4ff0ff}
 .cbar .g{height:10px;border-radius:2px;margin:5px 0 3px}
 .cbar .lb{display:flex;justify-content:space-between}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
@@ -154,12 +157,10 @@ code{font-family:var(--mono);font-size:.92em}
 <div class="plate">
 <div>
 <div class="ctl">
-<div class="seg" role="group" aria-label="Base layer"><button id="b-photo" aria-pressed="true">Photo</button><button id="b-rel" aria-pressed="false">Relative elevation</button><button id="b-slope" aria-pressed="false">Slope</button></div>
-<div class="seg" role="group" aria-label="Zoom"><button id="z1" aria-pressed="true">1x</button><button id="z2" aria-pressed="false">2x</button><button id="z4" aria-pressed="false">4x</button></div>
+<span class="note">Drag the photo to pan.</span><div class="seg" role="group" aria-label="Zoom"><button id="z1" aria-pressed="false">1x</button><button id="z2" aria-pressed="true">2x</button><button id="z4" aria-pressed="false">4x</button></div>
 </div>
 <div class="map" id="map"><div class="stage" id="stage">
-<img id="m-photo" alt="HiRISE image at the brain coral edge, original brightness">
-<img id="m-dem" alt="" hidden>
+<img id="m-photo" draggable="false" alt="HiRISE image at the brain coral edge, original brightness">
 <svg id="m-svg" viewBox="0 0 1024 1024" preserveAspectRatio="none"></svg>
 </div><div class="cbar" id="cbar"></div></div>
 <div class="ctl">
@@ -168,15 +169,15 @@ code{font-family:var(--mono);font-size:.92em}
 <label class="tog"><input type="checkbox" id="t-seam"> Old blind strips</label>
 <label class="tog"><input type="checkbox" id="t-bc" checked> Brain coral edge</label>
 </div>
-<div class="key"><span><i style="background:var(--bc)"></i>Rock inside brain coral</span><span><i style="background:var(--out)"></i>Rock outside</span><span><i style="background:var(--old)"></i>Old detector blob</span><span><i style="background:var(--hi)"></i>Old blind strip</span></div>
+<div class="key"><span><i style="background:transparent;border:2px solid var(--rk-in)"></i>Rock inside brain coral</span><span><i style="background:transparent;border:2px solid var(--rk-out)"></i>Rock outside</span><span><i style="background:var(--old)"></i>Old detector blob</span><span><i style="background:#f5c400"></i>Old blind strip</span><span><i class="ln dash" style="background:repeating-linear-gradient(90deg,var(--bc) 0 6px,transparent 6px 10px)"></i>Brain coral edge</span></div>
 </div>
 <aside class="side">
 <h2 id="hero-h">256 m inside the brain coral</h2>
 <p id="hero-text"></p>
 <h3>Reading the plate</h3>
 <ul>
-<li>Photo shows the ORTHO image as stored, with no contrast stretch.</li>
-<li><span class="bc">Amber</span> circles are rocks inside the brain coral mask, <span class="out">cyan</span> outside. Circle size is the measured diameter.</li>
+<li>The photo is the ORTHO image as stored, with no contrast stretch. Drag it to pan; zoom with 1x, 2x and 4x.</li>
+<li><span style="color:var(--rk-in)">Pink</span> circles are rocks inside the brain coral mask, <span style="color:var(--rk-out)">cyan</span> outside. Circle size is the measured diameter.</li>
 <li>Grey crosses are blobs from the old random-forest pipeline at its 0.6 threshold.</li>
 <li>Yellow strips are the 5 px margins at each 512 px tile edge where the old pipeline never looked.</li>
 <li>Hover or tap a rock for its size, height and position relative to the local 100 m plane.</li>
@@ -423,7 +424,7 @@ async function select(i){
  S=cache[obs];drawScene();}
 function drawScene(){const H=S.hero,R=H.rocks,O=H.old;
  $('scene-meta').textContent=`${fmt(S.lat,2)}°N ${fmt(S.lon,2)}°E · ${fmt(S.scale_m,3)} m/px · sun ${fmt(S.incidence,1)}° from vertical · ${fmt(S.n_rocks)} rocks`;
- $('m-photo').src=H.photo;setBase(base);
+ $('m-photo').src=H.photo;setBase(base);requestAnimationFrame(()=>{const m=$('map'),st=$('stage');m.scrollLeft=(st.clientWidth-m.clientWidth)/2;m.scrollTop=(st.clientHeight-m.clientHeight)/2;drawScale()});
  $('hero-h').textContent=`256 m inside the brain coral of ${S.obs}`;
  $('hero-text').textContent=`This crop starts at row ${fmt(H.row)}, column ${fmt(H.col)}. The new detector keeps ${fmt(R.length)} rocks here; the old pipeline flags ${fmt(O.length)} blobs, ${fmt(O.length/Math.max(R.length,1),1)} times as many. Pixel values in this crop run from ${H.dn[0]} to ${H.dn[2]} (median ${H.dn[1]}).`;
  drawMap();drawOv();setOv(ovKey);drawCharts();setEnr(enrKey);if(ALL)drawCompare();}
@@ -434,18 +435,27 @@ function drawMap(){if(!S)return;const H=S.hero,bc=css('--bc'),out=css('--out'),o
  if($('t-seam').checked)s+=`<g fill="#f5c400" opacity=".7">${hatch(H)}</g>`;
  if($('t-bc').checked)s+=H.brain.map(p=>`<path d="${p}" fill="none" stroke="${bc}" stroke-width="3" stroke-dasharray="10 6"/>`).join('');
  if($('t-old').checked)s+=`<g stroke="${old}" stroke-width="1.4">`+H.old.map(o=>`<path d="M${o[0]-3},${o[1]-3}l6,6m0,-6l-6,6"/>`).join('')+'</g>';
- if($('t-new').checked)s+=H.rocks.map((r,i)=>`<circle data-i="${i}" cx="${r[0]}" cy="${r[1]}" r="${Math.max(2,r[2]/H.m_per_px/2+0.5)}" fill="none" stroke="${r[4]?bc:out}" stroke-width="1.4"/>`).join('');
- const L=50,px=L/H.m_per_px,x0=H.size-px-28,y0=28;
- s+=`<g><rect x="${x0-12}" y="${y0-10}" width="${px+24}" height="46" rx="4" fill="rgba(16,19,26,.78)"/><rect x="${x0}" y="${y0}" width="${px}" height="7" fill="#fff"/><rect x="${x0+px/2}" y="${y0}" width="${px/2}" height="7" fill="#10131a" stroke="#fff" stroke-width="1"/><text x="${x0+px/2}" y="${y0+28}" text-anchor="middle" fill="#fff" font-size="18">${L} m</text></g>`;
- svg.innerHTML=s;}
-function setBase(b){base=b;for(const k of ['photo','rel','slope'])$('b-'+k).setAttribute('aria-pressed',k===b);
- const dem=$('m-dem');dem.hidden=b==='photo';if(S&&b!=='photo')dem.src=b==='rel'?S.hero.rel:S.hero.slope;dem.style.opacity=b==='rel'?'.8':'.92';
- const cb=$('cbar');
- if(b==='rel')cb.innerHTML=`Elevation relative to the local 100 m plane<div class="g" style="background:${REL_G}"></div><div class="lb"><span>−2 m</span><span>0</span><span>+2 m</span></div>`;
- else if(b==='slope')cb.innerHTML=`Local slope at the DTM posting<div class="g" style="background:${SLOPE_G}"></div><div class="lb"><span>0°</span><span>${fmt(S?S.hero.slope_max/2:0,1)}°</span><span>${fmt(S?S.hero.slope_max:0)}°+</span></div>`;
- else cb.innerHTML=`Photo, original pixel values<div class="g" style="background:linear-gradient(90deg,#000,#fff)"></div><div class="lb"><span>0</span><span>${S?'crop '+S.hero.dn[0]+'–'+S.hero.dn[2]:''}</span><span>255</span></div>`;}
-for(const k of ['photo','rel','slope'])$('b-'+k).addEventListener('click',()=>setBase(k));
-for(const z of [1,2,4])$('z'+z).addEventListener('click',()=>{for(const q of [1,2,4])$('z'+q).setAttribute('aria-pressed',q===z);$('stage').style.width=(100*z)+'%'});
+ if($('t-new').checked){const rad=r=>Math.max(3,r[2]/H.m_per_px/2+2),ci=css('--rk-in'),co=css('--rk-out');
+  s+=`<g fill="none" stroke="#000" stroke-opacity=".75" stroke-width="3.6" vector-effect="non-scaling-stroke">`+H.rocks.map(r=>`<circle cx="${r[0]}" cy="${r[1]}" r="${rad(r)}" vector-effect="non-scaling-stroke"/>`).join('')+'</g>';
+  s+=H.rocks.map((r,i)=>`<circle data-i="${i}" cx="${r[0]}" cy="${r[1]}" r="${rad(r)}" fill="none" stroke="${r[4]?ci:co}" stroke-width="1.8" vector-effect="non-scaling-stroke" pointer-events="stroke"/>`).join('')}
+ svg.innerHTML=s;drawScale();}
+// Distance scale: a sticky overlay sized to the current zoom, so it stays in view while panning.
+function drawScale(){if(!S)return;const H=S.hero,k=$('stage').clientWidth/H.size,mPerScreenPx=H.m_per_px/k;
+ let L=[5,10,20,50,100].find(v=>v/mPerScreenPx>=70)||100;$('cbar').innerHTML=`<div class="sb" style="width:${Math.round(L/mPerScreenPx)}px"></div>${L} m`}
+function setBase(){base='photo'}
+function setZoom(z){const m=$('map'),st=$('stage'),cx=(m.scrollLeft+m.clientWidth/2)/st.clientWidth,cy=(m.scrollTop+m.clientHeight/2)/st.clientHeight;
+ for(const q of [1,2,4])$('z'+q).setAttribute('aria-pressed',q===z);st.style.width=(100*z)+'%';
+ m.scrollLeft=cx*st.clientWidth-m.clientWidth/2;m.scrollTop=cy*st.clientHeight-m.clientHeight/2;drawScale()}
+for(const z of [1,2,4])$('z'+z).addEventListener('click',()=>setZoom(z));
+$('stage').style.width='200%';
+// drag to pan
+{const m=$('map');let p=null;
+ m.addEventListener('dragstart',e=>e.preventDefault());
+ m.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();p={x:e.clientX,y:e.clientY,l:m.scrollLeft,t:m.scrollTop,moved:false};m.setPointerCapture(e.pointerId)});
+ m.addEventListener('pointermove',e=>{if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(!p.moved&&Math.hypot(dx,dy)>3){p.moved=true;m.classList.add('panning');tip.style.opacity=0}
+  if(p.moved){m.scrollLeft=p.l-dx;m.scrollTop=p.t-dy}});
+ const end=()=>{p=null;m.classList.remove('panning')};m.addEventListener('pointerup',end);m.addEventListener('pointercancel',end);
+ window.addEventListener('resize',drawScale)}
 for(const t of ['t-new','t-old','t-seam','t-bc'])$(t).addEventListener('change',drawMap);
 const tip=$('tip');
 svg.addEventListener('pointermove',e=>{const c=e.target.closest('circle');if(!c||!S){tip.style.opacity=0;return}const r=S.hero.rocks[+c.dataset.i];
