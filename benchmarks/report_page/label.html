@@ -1,0 +1,41 @@
+<main class="tabpanel" id="p-label" data-tab="label" hidden>
+<section class="band"><div class="wrap">
+<h1>Label rocks on whole tiles</h1>
+<p class="lead">Each tile is 48 m across, cut at random from the ten scenes, half inside brain coral and half outside. The detector's rocks are already drawn. Check every one, and mark any rock it missed. A finished tile tells us both how many detections are wrong and how many real rocks were missed at each size. Labels on single patches cannot measure the second.</p>
+<div class="kv" id="l-prog"></div>
+<div class="plate" style="margin-top:12px">
+<div>
+<div class="ctl">
+<button class="nav" id="l-prev" aria-label="Previous tile">‹</button>
+<span class="note mono" id="l-title"></span>
+<button class="nav" id="l-next" aria-label="Next tile">›</button>
+<button class="btn primary" id="l-done" type="button">Done, next tile ⏎</button>
+</div>
+<div style="position:relative;max-width:768px"><canvas id="l-canvas" width="768" height="768" style="width:100%;display:block;border:1px solid var(--rule2);cursor:crosshair;touch-action:none;image-rendering:pixelated" aria-label="Tile to label"></canvas></div>
+<div class="ctl">
+<label class="tog"><input type="checkbox" id="l-stretch" checked> Stretch contrast (S)</label>
+<label class="tog"><input type="checkbox" id="l-show" checked> Show marks (H)</label>
+<button class="btn" id="l-undo" type="button">Undo (Z)</button>
+</div>
+<div class="key"><span><i style="background:transparent;border:2px solid var(--out)"></i>Detected, not checked yet (counts as a rock)</span><span><i style="background:transparent;border:2px solid var(--ok)"></i>Rock</span><span><i style="background:var(--bad)"></i>Not a rock</span><span><i style="background:transparent;border:2px dashed var(--bc)"></i>Unsure</span><span><i style="background:transparent;border:2px solid var(--post)"></i>Missed rock you added</span></div>
+</div>
+<aside class="side">
+<h3 style="margin-top:0">How to label</h3>
+<ul>
+<li><b>Click a circle</b> to cycle it: rock, not a rock, unsure. Untouched circles count as rocks when you press Done.</li>
+<li><b>Drag across a missed rock's shadow</b>, perpendicular to the sun arrow, to add it with its width. A plain click adds it without a size; sized marks are more useful.</li>
+<li><b>Click a purple mark</b> to remove it.</li>
+<li>A rock is a dark shadow with a brighter sunlit side towards the sun arrow. Skip dark streaks in troughs and pits with no bright side.</li>
+<li><b>Done</b> (Enter) saves the tile and moves on. ‹ › (arrow keys) move without finishing. Z undoes your last change.</li>
+</ul>
+<p class="note">Aim for two tiles per scene first, about 20 tiles. The first 20 cover every scene, inside and outside. Each tile takes 2 to 4 minutes.</p>
+<h3>Saved where</h3>
+<p class="note" id="l-store">Labels are kept in this browser.</p>
+<div class="ctl"><button class="btn" id="l-export" type="button">Download labels (JSON)</button></div>
+<p class="note">Score them and add them to training with <code>benchmarks/score_tiles.py</code> (Methods, Reproduce).</p>
+<h3>Detector on this tile</h3>
+<div class="kv" id="l-tilekv"></div>
+</aside>
+</div>
+</div></section>
+</main>

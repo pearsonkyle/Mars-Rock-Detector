@@ -401,6 +401,67 @@ def build_scene(obs: str, run: Path, ens, out: Path) -> dict:
     return row, sfd, enr
 
 
+REPO = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
+PARTS = {
+    "<!--ANALYZE-->": "analyze.html",
+    "<!--LABEL-->": "label.html",
+    "<!--METHODS-->": "methods.html",
+    "<!--METHODS2-->": "methods2.html",
+}
+SCRIPTS = ("analyze.js", "analyze-worker.js", "label.js", "methods.js")
+RESULTS = ("train_all", "learning_curve", "repeat_pairs", "draft_observables")
+EXAMPLES = ("PSP_001410_2210", "ESP_046707_2220")
+EXAMPLE_SIZE = 1024
+
+
+def assemble_site(out: Path, runs: Path, label_dir: Path) -> None:
+    """Write index.html from the template and its tab parts, and copy the scripts, model and results."""
+    html = (HERE / "template.html").read_text()
+    for marker, part in PARTS.items():
+        html = html.replace(marker, (HERE / part).read_text())
+    (out / "index.html").write_text(html)
+    for name in SCRIPTS:
+        shutil.copy(HERE / name, out / name)
+    shutil.copy(REPO / "web" / "detector.js", out / "detector.js")
+    shutil.copy(REPO / "web" / "model.json", out / "model.json")
+    (out / "data" / "results").mkdir(parents=True, exist_ok=True)
+    for name in RESULTS:
+        src = REPO / "benchmarks" / "results" / f"{name}.json"
+        if src.exists():
+            shutil.copy(src, out / "data" / "results" / f"{name}.json")
+    if label_dir.exists():
+        shutil.copytree(label_dir, out / "label", dirs_exist_ok=True)
+        write_examples(out, runs, json.loads((label_dir / "tiles.json").read_text()))
+
+
+def write_examples(out: Path, runs: Path, tiles: dict) -> None:
+    """A 1024 px crop inside brain coral for each example scene, centred on one of its labelling tiles."""
+    (out / "examples").mkdir(exist_ok=True)
+    for obs in EXAMPLES:
+        tile = next((t for t in tiles["tiles"] if t["scene"] == obs and t["inside"]), None)
+        paths_file = runs / obs / "paths.json"
+        if tile is None or not paths_file.exists():
+            continue
+        paths = json.loads(paths_file.read_text())
+        npy = Path(paths["npy"])
+        img = np.load(npy if npy.is_absolute() else runs.parent / npy, mmap_mode="r")
+        half = EXAMPLE_SIZE // 2
+        r = int(np.clip(tile["row"] + tiles["size"] // 2 - half, 0, img.shape[0] - EXAMPLE_SIZE))
+        c = int(np.clip(tile["col"] + tiles["size"] // 2 - half, 0, img.shape[1] - EXAMPLE_SIZE))
+        cv2.imwrite(
+            str(out / "examples" / f"{obs}.png"), np.asarray(img[r : r + EXAMPLE_SIZE, c : c + EXAMPLE_SIZE])
+        )
+        meta = {
+            "name": f"{obs} ({EXAMPLE_SIZE} px crop at row {r}, col {c})",
+            "image": f"examples/{obs}.png",
+            "scale_m": tile["scale_m"],
+            "incidence_deg": tile["incidence_deg"],
+            "sub_solar_azimuth_deg": tile["sub_solar_azimuth_deg"],
+        }
+        (out / "examples" / f"{obs}.json").write_text(json.dumps(meta))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", required=True)
@@ -410,10 +471,16 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--old-sorting", help="per-image rock-position table from the old detector outputs")
+    ap.add_argument(
+        "--label-dir", default=str(REPO / "site" / "label"), help="tiles from benchmarks/label_tiles.py"
+    )
+    ap.add_argument("--site-only", action="store_true", help="rebuild the page, scripts and examples only")
     args = ap.parse_args()
     out = Path(args.out)
     (out / "data").mkdir(parents=True, exist_ok=True)
-    shutil.copy(Path(__file__).with_name("template.html"), out / "index.html")
+    assemble_site(out, Path(args.runs), Path(args.label_dir))
+    if args.site_only:
+        return
     ens = None
     cache = out / "data" / "_rows.json"
     rows = json.loads(cache.read_text()) if cache.exists() else {}

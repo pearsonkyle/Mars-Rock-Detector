@@ -29,7 +29,7 @@ from rockdetector.training import labelled_patches, parse_label_csv  # noqa: E40
 
 
 def load_sets(
-    training: Path, labels: str | None, candidates: str | None
+    training: Path, labels: str | None, candidates: str | None, tile_patches: str | None = None
 ) -> dict[str, tuple[np.ndarray, np.ndarray]]:
     sets = {
         "PSP_001410 train CSV": load_csv(training / "training_data_121.csv"),
@@ -41,6 +41,10 @@ def load_sets(
             x, y = labelled_patches(c["ids"], c["patches"], parse_label_csv(labels))
         if len(y):
             sets["Hand labels, ten scenes"] = (x.astype(np.float32), y)
+    if tile_patches:
+        with np.load(tile_patches) as t:
+            if len(t["y"]):
+                sets["Whole-tile labels, ten scenes"] = (t["x"].astype(np.float32), t["y"])
     return sets
 
 
@@ -51,11 +55,12 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--labels")
     ap.add_argument("--candidates")
+    ap.add_argument("--tile-patches", help="patches from benchmarks/score_tiles.py")
     ap.add_argument("--report")
     ap.add_argument("--seeds", type=int, default=3)
     args = ap.parse_args()
 
-    sets = load_sets(Path(args.training), args.labels, args.candidates)
+    sets = load_sets(Path(args.training), args.labels, args.candidates, args.tile_patches)
     current = RockClassifier.load(args.current)
     report: dict = {"sets": {k: {"n": int(len(y)), "rocks": int(y.sum())} for k, (_, y) in sets.items()}}
     rows = []

@@ -3,17 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brain coral rock survey</title>
-<meta name="claude:search" content="An interactive report on automated boulder detection across ten HiRISE images of Mars brain coral terrain. Readers pick a scene, switch the map between the original photo, detrended elevation and slope, overlay rocks from the old and new detectors, and compare rock density, size-frequency, heights and elevation inside and outside the brain coral. Styled like a scientific plate with carmine and prussian blue inks.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<title>Mars Rock Detector</title>
+<meta name="claude:search" content="An interactive report on automated boulder detection across ten HiRISE images of Mars brain coral terrain. Readers pick a scene, switch the map between the original photo, detrended elevation and slope, overlay rocks from the old and new detectors, and compare rock density, size-frequency, heights and elevation inside and outside the brain coral. Tabs: Explore the survey, Analyze your own image in the browser, Label rocks, and Methods with training, validation and references.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8e9ec);--mute:light-dark(#5b606b,#9aa0aa);--rule:light-dark(#d9dbe0,#2a2f38);--panel:light-dark(#f4f5f7,#161a21);--bc:light-dark(#c1121f,#ff5a63);--out:light-dark(#0b4f8a,#5aa6ee);--old:light-dark(#8a8f99,#a3a8b2);--hi:#f5c400}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#05070c;--ink:#dfe6f3;--mute:#8491ad;--faint:#55607a;--rule:#1e2638;--rule2:#2b3550;--panel:#0b0f18;--panel2:#111726;--bc:#ffc56b;--out:#5fd4ff;--old:#8a93a8;--hi:#ff6b7a;--ok:#6fe3a5;--bad:#ff6b7a;--post:#b48cff;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Literata,Georgia,serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);overflow-x:clip}
 .band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:700;margin:0 0 14px;letter-spacing:-.01em}
@@ -55,7 +52,7 @@ button:focus-visible,select:focus-visible,.tog:focus-within{outline:2px solid va
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:clamp(20px,3vw,40px)}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(18px,2.5vw,32px)}
 .chart{width:100%;height:300px;display:block}
-.chart text{font:12.5px Literata,Georgia,serif;fill:var(--mute)}
+.chart text{font:12px var(--sans);fill:var(--mute)}
 .chart .ax{stroke:var(--rule)}
 .bars{display:grid;gap:14px;margin-top:8px}
 .bar{display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
@@ -85,12 +82,54 @@ pre{background:var(--panel);padding:14px;border-radius:4px;font-size:13.5px;over
 .lg{max-width:420px}.lg .g{height:10px;border-radius:2px;margin:6px 0 2px}
 .lg .lb{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
 .loading{color:var(--mute);font-size:15px}
+
+/* ---- site shell, after Exoplanet Science Lab ---- */
+#sitebar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;min-height:48px;padding:0 max(2vw,14px);background:color-mix(in srgb,var(--panel) 92%,transparent);border-bottom:1px solid var(--rule);backdrop-filter:blur(10px)}
+#sitebar .brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
+#sitebar .brand b{font-size:14px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+#sitebar .mark{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe0b0 0,#e0703a 55%,#6b2a10 100%);box-shadow:0 0 10px #e0703a88}
+#tabs{display:flex;gap:2px;overflow-x:auto}
+#tabs a{color:var(--mute);text-decoration:none;letter-spacing:.08em;text-transform:uppercase;font-size:12px;padding:15px 12px 12px;border-bottom:2px solid transparent;white-space:nowrap}
+#tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--out)}
+#tabs a:hover{color:var(--ink)}
+#sitebar .gh{margin-left:auto;color:var(--mute);font-size:12.5px;white-space:nowrap}
+.tabpanel[hidden]{display:none!important}
+h1{font-size:clamp(26px,3.4vw,38px);font-weight:600;letter-spacing:-.005em}
+h2{font-size:clamp(20px,2.2vw,26px);font-weight:600}
+h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:18px 0 8px}
+.fig b{font-family:var(--mono);font-weight:500}
+td.n,th.n,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.seg{border-color:var(--rule2)}.seg button{font-size:13px;min-height:36px;color:var(--mute)}.seg button[aria-pressed=true]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--out)}
+select,button.nav{border-color:var(--rule2);background:var(--panel2);min-height:36px;font-size:14px}
+.tog{border-color:var(--rule2);min-height:36px;font-size:14px}.tog input{accent-color:var(--out)}
+.btn{font:inherit;font-size:13.5px;background:var(--panel2);color:var(--ink);border:1px solid var(--rule2);border-radius:6px;padding:7px 13px;cursor:pointer;min-height:36px}
+.btn:hover{border-color:var(--out)}.btn.primary{background:var(--out);color:#05070c;border-color:var(--out);font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:10px 0}
+.kv div{background:var(--panel2);border:1px solid var(--rule);border-radius:6px;padding:7px 10px}
+.kv span{display:block;color:var(--mute);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+.kv b{font:500 15px var(--mono)}
+.badge{display:inline-block;font:11px var(--mono);padding:1px 7px;border-radius:10px;border:1px solid}
+.badge.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}.badge.warn{color:var(--bc);border-color:color-mix(in srgb,var(--bc) 35%,transparent)}.badge.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+input[type=number],input[type=text],textarea{font:inherit;font-size:14px;background:var(--panel2);color:var(--ink);border:1px solid var(--rule2);border-radius:5px;padding:6px 8px}
+input[type=number]{font-family:var(--mono);width:110px}
+.drop{border:1px dashed var(--rule2);border-radius:8px;padding:22px;text-align:center;color:var(--mute);background:var(--panel)}
+.drop.over{border-color:var(--out);color:var(--ink)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;margin:8px 0 0}.toc a{color:var(--out);text-decoration:none}
+.callout{border-left:3px solid var(--bc);background:var(--panel2);padding:10px 14px;border-radius:0 6px 6px 0;margin:12px 0;max-width:80ch}
+.callout.ok{border-color:var(--ok)}.callout.info{border-color:var(--out)}
+.eq{font-family:var(--mono);background:var(--panel2);padding:2px 6px;border-radius:4px}
+code{font-family:var(--mono);font-size:.92em}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.dot,.axis{grid-template-columns:96px minmax(0,1fr) 64px;gap:8px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<header id="sitebar"><a class="brand" href="#explore" style="color:inherit;text-decoration:none"><span class="mark" aria-hidden="true"></span><b>Mars Rock Detector</b></a>
+<nav id="tabs" aria-label="Sections"><a href="#explore" data-tab="explore">Explore</a><a href="#analyze" data-tab="analyze">Analyze</a><a href="#label" data-tab="label">Label</a><a href="#methods" data-tab="methods">Methods</a></nav>
+<a class="gh" href="https://github.com/pearsonkyle/Mars-Rock-Detector">Code on GitHub</a></header>
+<main class="tabpanel" id="p-explore" data-tab="explore">
 <header class="band"><div class="wrap">
 <h1 id="title">Brain coral rock survey</h1>
 <p class="lead" id="lead">Every rock shadow in ten HiRISE images of brain coral terrain at about 0.25 m per pixel, measured from the sun angle and placed on each image's stereo DEM.</p>
@@ -137,7 +176,7 @@ pre{background:var(--panel);padding:14px;border-radius:4px;font-size:13.5px;over
 <h3>Reading the plate</h3>
 <ul>
 <li>Photo shows the ORTHO image as stored, with no contrast stretch.</li>
-<li><span class="bc">Carmine</span> circles are rocks inside the brain coral mask, <span class="out">prussian</span> outside. Circle size is the measured diameter.</li>
+<li><span class="bc">Amber</span> circles are rocks inside the brain coral mask, <span class="out">cyan</span> outside. Circle size is the measured diameter.</li>
 <li>Grey crosses are blobs from the old random-forest pipeline at its 0.6 threshold.</li>
 <li>Yellow strips are the 5 px margins at each 512 px tile edge where the old pipeline never looked.</li>
 <li>Hover or tap a rock for its size, height and position relative to the local 100 m plane.</li>
@@ -205,7 +244,12 @@ pre{background:var(--panel);padding:14px;border-radius:4px;font-size:13.5px;over
 <p class="note">Median diameter and median height ÷ diameter of rocks at or above the 3 px limit; the KS column is the largest gap between the two cumulative diameter distributions (0 = identical, 1 = no overlap). Rock slope is the median local slope under the rocks. Heights come from shadow length and the sun angle, and height ÷ diameter swings with the sun's incidence from scene to scene (0.5 at 62° to 1.2 at 42°), so compare it inside against outside within a scene, not between scenes.</p>
 </div></section>
 
-<section class="band alt"><div class="wrap">
+</main>
+<!--ANALYZE-->
+<!--LABEL-->
+<main class="tabpanel" id="p-methods" data-tab="methods" hidden>
+<!--METHODS-->
+<section class="band alt" id="m-oldnew"><div class="wrap">
 <h2>Old versus new detector</h2>
 <p id="val-text"></p>
 <div class="grid2">
@@ -217,22 +261,43 @@ pre{background:var(--panel);padding:14px;border-radius:4px;font-size:13.5px;over
 <p class="note">Hand-labelled 11 by 11 pixel patches, averaged over three training seeds. ESP_016287 is a separate image whose labels were never used in training. The 8-bit row rescales it the way ORTHO products are stored.</p>
 </div></section>
 
-<section class="band"><div class="wrap grid2">
+<section class="band" id="m-limits"><div class="wrap grid2">
 <div>
 <h2>What this does and does not show</h2>
 <ul id="caveats"></ul>
 </div>
-<div>
+<div id="m-repro">
 <h2>Reproduce</h2>
 <pre><code>pip install -e ".[dev]"
-python -m rockdetector train --train training/training_data_121.csv
-python benchmarks/run_scenes.py --catalog catalog.json \
+pytest tests/ -v
+# data: HiRISE ORTHO images, RDR labels and DTMs
+bash benchmarks/download_scenes.sh
+# train on every labelled set, scored with each held out
+python benchmarks/train_all.py --training training/ \
+  --out models/rock_hgb.joblib --report results/train_all.json
+python benchmarks/learning_curve.py --training training/ \
+  --out results/learning_curve.json
+# detect and analyse all ten scenes
+python benchmarks/run_scenes.py --catalog benchmarks/catalog.json \
   --data scenes/ --out runs/
+python benchmarks/repeat_pairs.py --tables rock-survey/ \
+  --out results/repeat_pairs.json
+python benchmarks/draft_observables.py --runs runs/ \
+  --out results/draft_observables.json
+# whole-tile labels: cut tiles, then score what you labelled
+python benchmarks/label_tiles.py --runs runs/ --out site/label
+python benchmarks/score_tiles.py --manifest site/label/tiles.json \
+  --labels tile_labels.json --runs runs/ \
+  --report results/tile_scores.json --patches tile_patches.npz
+# browser model and this site
+python -m rockdetector export -o web/model.json
 python benchmarks/report_page/build.py --runs runs/ \
   --training training/ --out site/</code></pre>
 <p class="note">Code: <a href="https://github.com/pearsonkyle/Mars-Rock-Detector">Mars-Rock-Detector</a>, branch claude/project-thread-3quarc. Brain coral masks: <a href="https://github.com/pearsonkyle/Mars-Brain-Coral-Network">Mars-Brain-Coral-Network</a>. Images and DEMs: HiRISE PDS.</p>
 </div>
 </div></section>
+<!--METHODS2-->
+</main>
 <div class="tip" id="tip"></div>
 
 <script>
@@ -394,13 +459,13 @@ function drawOv(){const V=S.ov,bc=css('--bc');ovs.setAttribute('viewBox',`0 0 ${
  const L=Math.round(1000/V.m_per_px),H=S.hero;
  ovs.innerHTML=V.brain.map(p=>`<path d="${p}" fill="none" stroke="${bc}" stroke-width="2.2" vector-effect="non-scaling-stroke"/>`).join('')+
  `<rect x="${H.col/V.step}" y="${H.row/V.step}" width="${1024/V.step}" height="${1024/V.step}" fill="none" stroke="#f5c400" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`+
- `<rect x="12" y="${V.h-22}" width="${L}" height="${V.h/150}" fill="#fff" stroke="#000" stroke-width=".5" vector-effect="non-scaling-stroke"/><text x="12" y="${V.h-28}" fill="#fff" stroke="#000" stroke-width=".4" font-size="${V.h/40}" font-family="Literata,serif">1 km</text>`;
+ `<rect x="12" y="${V.h-22}" width="${L}" height="${V.h/150}" fill="#fff" stroke="#000" stroke-width=".5" vector-effect="non-scaling-stroke"/><text x="12" y="${V.h-28}" fill="#fff" stroke="#000" stroke-width=".4" font-size="${V.h/40}" font-family="system-ui,sans-serif">1 km</text>`;
  $('ov-h').textContent=`The whole of ${S.obs}`;}
 function setOv(k){ovKey=k;for(const q of ['heat','relief','photo'])$('o-'+q).setAttribute('aria-pressed',q===k);if(!S)return;const V=S.ov;
  $('ov-base').src=k==='photo'?V.photo:V.relief;$('ov-heat').src=V.heat;$('ov-heat').hidden=k!=='heat';
- $('ov-cap').textContent={heat:'Showing rock density: rocks of 3 px or more per km², averaged over about 100 m, over the shaded relief. The carmine line is the brain coral mask; the yellow square is the map above.',
-  relief:'Showing shaded relief from the stereo DEM, lit from the northwest and tinted from low (dark brown) to high (sand). The carmine line is the brain coral mask.',
-  photo:'Showing the HiRISE image itself, downsampled. The carmine line is the brain coral mask.'}[k];
+ $('ov-cap').textContent={heat:'Showing rock density: rocks of 3 px or more per km², averaged over about 100 m, over the shaded relief. The amber line is the brain coral mask; the yellow square is the map above.',
+  relief:'Showing shaded relief from the stereo DEM, lit from the northwest and tinted from low (dark brown) to high (sand). The amber line is the brain coral mask.',
+  photo:'Showing the HiRISE image itself, downsampled. The amber line is the brain coral mask.'}[k];
  $('ov-lg').innerHTML=k==='heat'?`<div class="g" style="background:${HEAT_G}"></div><div class="lb"><span>${fmt(V.heat_range[0])} rocks/km²</span><span>${fmt(V.heat_range[1])}</span></div>`:
   k==='relief'?`<div class="g" style="background:${RELIEF_G}"></div><div class="lb"><span>${fmt(V.elev[0])} m</span><span>${fmt(V.elev[1])} m elevation</span></div>`:'';}
 for(const q of ['heat','relief','photo'])$('o-'+q).addEventListener('click',()=>setOv(q));
@@ -447,19 +512,47 @@ function drawValidation(){const V=ALL.validation||[];if(!V.length)return;const a
  const P=ALL.patch||[];if(P.length)$('tbl-patch').innerHTML='<thead><tr><th>Test set</th><th>Model</th><th class="n">AUC</th><th class="n">Avg. precision</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">F1</th></tr></thead><tbody>'+
   P.map(r=>`<tr><td>${esc(r.set)}</td><td>${esc(r.model)}</td><td class="n">${fmt(r.AUC,3)}</td><td class="n">${fmt(r.AP,3)}</td><td class="n">${fmt(r.precision,3)}</td><td class="n">${fmt(r.recall,3)}</td><td class="n">${fmt(r.F1,3)}</td></tr>`).join('')+'</tbody>';}
 $('caveats').innerHTML=[
- 'There is no full-scene ground truth yet. The reliability figures compare detectors with each other and with themselves; hand-labelled tiles would turn them into precision and recall.',
- 'Rocks narrower than 3 px (about 0.75 m) are not counted. Shadows wider than about 15 px (3.75 m) are not measured, so the largest boulders are missing from the size curves.',
- 'Diameter comes from shadow width, which includes the soft edge of the shadow and likely overstates the size of 1 to 2 m rocks. The method is the same inside and outside the brain coral, so the comparison holds better than the absolute sizes.',
+ 'There is no full-scene ground truth yet, so the true share of rocks missed is unknown. The Label tab collects whole labelled tiles to measure it.',
+ 'Small rocks are found unreliably. Where a site was imaged twice, only 36 to 49% of rocks 0.75 to 1 m across in one image are found again in the other, 59 to 65% at 1 to 1.5 m and 72 to 75% at 1.5 to 2.5 m (Repeatability). Counts below about 1 m are lower limits.',
+ 'The main result does not depend on the smallest rocks: brain coral has fewer rocks than the ground around it in 9 of 10 scenes whether you count rocks of 0.75 m and up, 1 m and up, or 2 m and up.',
+ 'Sizes of 1 to 2.5 m repeat to within about 15% (middle half) between images. Above 2.5 m, a re-imaged rock measures about 0.8 times as large in either direction, so the largest shadows are often merged or split and their sizes are rough. Shadows wider than about 15 px (3.75 m) are not measured at all.',
+ 'Diameter comes from shadow width, which includes the soft edge of the shadow. The method is the same inside and outside the brain coral, so the comparison holds better than the absolute sizes.',
+ 'Heights depend on the sun angle (height ÷ diameter is 0.5 at 62° incidence and 1.2 at 42°), so compare heights within a scene, not between scenes.',
  'Golombek-style cumulative fractional area models were built for rock populations on the plains, which include much smaller rocks. They are not fitted here; these are boulders, which take far more energy to move or sort.',
  'The DEMs are posted at 1 to 2 m and resolve features of a few metres and larger, so the smallest brain coral ridges are smoothed out.',
 ].map(t=>`<li>${esc(t)}</li>`).join('');
 
 const ro=new ResizeObserver(()=>{if(ALL)drawAllCharts();if(S){drawCharts();setEnr(enrKey)}});ro.observe($('c-cum'));
+// Tabs: #explore, #analyze, #label, #methods; a scene id (#ESP_...) opens Explore on that scene.
+const TABS=['explore','analyze','label','methods'];
+function showTab(t){
+ for(const p of document.querySelectorAll('.tabpanel'))p.hidden=p.dataset.tab!==t;
+ for(const a of document.querySelectorAll('#tabs a')){if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ window.dispatchEvent(new CustomEvent('tabshown',{detail:t}));
+}
+function route(){const h=location.hash.slice(1);
+ if(TABS.includes(h)){showTab(h);window.scrollTo(0,0);return}
+ showTab('explore');
+ const i=ALL?ALL.scenes.findIndex(r=>r.obs===h):-1;if(i>=0&&ALL.scenes[i].obs!==S?.obs)select(i);
+}
+window.addEventListener('hashchange',route);route();
 (async()=>{try{ALL=await getJSON('data/scenes.json');drawSummary();
  const want=location.hash.slice(1);const i=Math.max(0,ALL.scenes.findIndex(r=>r.obs===want));await select(i<0?0:i);
  }catch(e){$('figs').innerHTML='<p class="loading">Could not load the data files.</p>'}})();
-window.addEventListener('hashchange',()=>{const i=ALL?.scenes.findIndex(r=>r.obs===location.hash.slice(1));if(i>=0&&ALL.scenes[i].obs!==S?.obs)select(i)});
 }
+</script>
+<script type="module">
+import { initAnalyze } from './analyze.js';
+import { initLabel } from './label.js';
+import { initMethods } from './methods.js';
+let analyzed = false;
+const start = (t) => {
+  if (t === 'analyze' && !analyzed) { analyzed = true; initAnalyze(); }
+  if (t === 'label') initLabel();
+  if (t === 'methods') fetch('model.json').then((r) => r.json()).then((m) => initMethods(m.model_version)).catch(() => initMethods());
+};
+window.addEventListener('tabshown', (e) => start(e.detail));
+start(document.querySelector('.tabpanel:not([hidden])')?.dataset.tab);
 </script>
 </body>
 </html>
