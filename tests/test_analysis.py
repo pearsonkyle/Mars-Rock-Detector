@@ -134,3 +134,42 @@ def test_slope_enrichment_can_use_local_slope():
         rocks, maps, np.zeros((20, 20), np.int8), np.array([0.0, 4, 6]), local=True
     )
     assert out[(out.region == "outside") & (out.bin_lo_deg == 4)].n_rocks.iloc[0] == 1
+
+
+def test_local_relief_of_a_ridge_train():
+    xx = np.arange(400, dtype=float)
+    z = np.tile(0.75 * np.sin(2 * np.pi * xx / 20), (60, 1))
+    relief = analysis.local_relief(z, res=1.0, window_m=21)
+    assert np.nanmedian(relief) == pytest.approx(1.5, abs=0.02)
+
+
+def test_local_relief_is_nan_next_to_gaps():
+    z = np.zeros((50, 50))
+    z[25, 25] = np.nan
+    relief = analysis.local_relief(z, res=1.0, window_m=5)
+    assert np.isnan(relief[25, 27]) and relief[10, 10] == 0
+
+
+def test_share_of_area_at_most():
+    slope = np.array([[1.0, 2.0], [4.0, np.nan]])
+    grid = np.array([[1, 1], [1, 0]], dtype=np.int8)
+    assert analysis.share_at_most(slope, grid, 1, 3.0) == pytest.approx(2 / 3)
+
+
+def test_terrain_region_grid_codes_and_chunking_agree():
+    dem = np.zeros((40, 30), dtype=np.float32)
+    dem[0, 0] = np.nan
+    maps = analysis.terrain_maps(dem, Affine(2.0, 0, 0, 0, -2.0, 0), box_m=6)
+    # image at 0.5 m covers the DEM's left two thirds; brain coral is its top half
+    image_tf, image_shape = Affine(0.5, 0, 0, 0, -0.5, 0), (160, 80)
+    brain = np.zeros((4, 2), dtype=np.uint8)
+    brain[:2] = 1
+    valid = np.ones((16, 8), dtype=np.uint8)
+    valid[-1] = 0
+    whole = analysis.terrain_region_grid(maps, image_tf, image_shape, brain, valid, chunk=1000)
+    parts = analysis.terrain_region_grid(maps, image_tf, image_shape, brain, valid, chunk=7)
+    np.testing.assert_array_equal(whole, parts)
+    assert whole[5, 5] == 1 and whole[30, 5] == 0
+    assert whole[5, 25] == -1  # outside the image
+    assert whole[39, 5] == -1  # image no-data
+    assert whole[0, 0] == -1  # DEM gap

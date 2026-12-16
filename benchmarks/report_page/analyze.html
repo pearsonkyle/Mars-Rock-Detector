@@ -1,0 +1,39 @@
+<main class="tabpanel" id="p-analyze" data-tab="analyze" hidden>
+<section class="band"><div class="wrap">
+<h1>Analyze your own image</h1>
+<p class="lead">Find and measure every rock shadow in a HiRISE image. The detector runs in this page: your image never leaves your computer. It is the same model and code as the Python package, and gives identical rocks on our test crops.</p>
+<div class="plate" style="margin-top:18px">
+<div>
+<div class="drop" id="a-drop" tabindex="0" role="button" aria-label="Choose an image">
+<p style="margin:0 auto 8px"><b style="color:var(--ink)">Drop a PNG or JPEG here</b>, or <button class="btn" id="a-pick" type="button">choose a file</button></p>
+<p class="note" style="margin:0 auto">Greyscale map-projected HiRISE (RED or ORTHO) at its native scale works best. Up to 4096 × 4096 pixels; crop larger images first, e.g. <code>gdal_translate -srcwin 0 0 4096 4096 -of PNG in.JP2 crop.png</code>.</p>
+<input type="file" id="a-file" accept="image/png,image/jpeg,image/webp" hidden>
+</div>
+<div class="ctl"><span class="note">Or try</span><button class="btn" id="a-ex1" type="button">PSP_001410 brain coral</button><button class="btn" id="a-ex2" type="button">ESP_046707 brain coral</button></div>
+<div class="ctl" id="a-viewctl" hidden>
+<div class="seg" role="group" aria-label="Overlay"><button id="a-v-rocks" aria-pressed="true">Rocks</button><button id="a-v-shadow" aria-pressed="false">Shadow pixels</button><button id="a-v-dens" aria-pressed="false">Density</button><button id="a-v-none" aria-pressed="false">Image only</button></div>
+<div class="seg" role="group" aria-label="Zoom"><button id="a-z1" aria-pressed="true">Fit</button><button id="a-z2" aria-pressed="false">2x</button><button id="a-z4" aria-pressed="false">4x</button></div>
+</div>
+<div class="map" id="a-map" style="aspect-ratio:auto;min-height:200px" hidden><canvas id="a-canvas" style="display:block;width:100%;image-rendering:pixelated"></canvas></div>
+<div class="key" id="a-key" hidden><span><i style="background:transparent;border:2px solid var(--out)"></i>Rock, circle = measured diameter</span><span><i style="background:transparent;border:2px solid var(--faint)"></i>Below the 3 px counting limit</span></div>
+</div>
+<aside class="side">
+<h3 style="margin-top:0">Image geometry</h3>
+<p class="note">From the image's PDS label: <code>MAP_SCALE</code> from the ORTHO or RDR label, sun angles from the RDR label (<code>*_RED.LBL</code>). Paste a label to fill these in.</p>
+<div class="ctl"><label class="note" for="a-scale" style="width:150px">Pixel scale (m)</label><input type="number" id="a-scale" step="0.001" min="0.05" max="5" placeholder="0.25"></div>
+<div class="ctl"><label class="note" for="a-inc" style="width:150px">Incidence angle (°)</label><input type="number" id="a-inc" step="0.1" min="1" max="89" placeholder="optional"></div>
+<div class="ctl"><label class="note" for="a-az" style="width:150px">Sub-solar azimuth (°)</label><input type="number" id="a-az" step="0.1" min="0" max="360" placeholder="optional"></div>
+<details><summary class="note" style="cursor:pointer">Paste a PDS label</summary><textarea id="a-lbl" rows="5" style="width:100%;margin-top:6px" placeholder="MAP_SCALE = 0.25 &lt;METERS/PIXEL&gt; ..."></textarea><button class="btn" id="a-parse" type="button">Read label</button> <span class="note" id="a-parse-msg"></span></details>
+<div class="ctl"><button class="btn primary" id="a-run" type="button" disabled>Find rocks</button><span class="note" id="a-status" role="status" aria-live="polite">Choose an image to start.</span></div>
+<div id="a-results" hidden>
+<h3>Results</h3>
+<div class="kv" id="a-kv"></div>
+<h3>Rocks per km², D or larger</h3>
+<svg class="chart" id="a-sfd" role="img" aria-label="Cumulative size-frequency of the rocks found, log-log" style="height:240px"></svg>
+<p class="note">Counting errors are √N. Below about 1 m, re-imaging shows that about half of real rocks are missed (Methods, Repeatability), so treat the smallest bins as lower limits.</p>
+<div class="ctl"><button class="btn" id="a-csv" type="button">Download rocks (CSV)</button></div>
+</div>
+</aside>
+</div>
+</div></section>
+</main>

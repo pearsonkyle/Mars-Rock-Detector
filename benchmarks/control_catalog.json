@@ -1,0 +1,34 @@
+{
+ "ESP_042618_2210": {
+  "dem": "https://www.uahirise.org/PDS/DTM/ESP/ORB_042600_042699/ESP_042618_2210_ESP_042539_2210/DTEEC_042618_2210_042539_2210_U01.IMG",
+  "dtm_dir": "https://www.uahirise.org/PDS/DTM/ESP/ORB_042600_042699/ESP_042618_2210_ESP_042539_2210/",
+  "ortho": "https://www.uahirise.org/PDS/DTM/ESP/ORB_042600_042699/ESP_042618_2210_ESP_042539_2210/ESP_042618_2210_RED_A_01_ORTHO.JP2",
+  "ortho_lbl": "https://www.uahirise.org/PDS/DTM/ESP/ORB_042600_042699/ESP_042618_2210_ESP_042539_2210/ESP_042618_2210_RED_A_01_ORTHO.LBL",
+  "rdr_lbl": "https://hirise-pds.lpl.arizona.edu/PDS/RDR/ESP/ORB_042600_042699/ESP_042618_2210/ESP_042618_2210_RED.LBL",
+  "title": "Crevasse-like features Utopia region"
+ },
+ "ESP_033963_2230": {
+  "dem": "https://www.uahirise.org/PDS/DTM/ESP/ORB_033900_033999/ESP_033963_2230_ESP_033818_2230/DTEEC_033963_2230_033818_2230_A01.IMG",
+  "dtm_dir": "https://www.uahirise.org/PDS/DTM/ESP/ORB_033900_033999/ESP_033963_2230_ESP_033818_2230/",
+  "ortho": "https://www.uahirise.org/PDS/DTM/ESP/ORB_033900_033999/ESP_033963_2230_ESP_033818_2230/ESP_033963_2230_RED_A_01_ORTHO.JP2",
+  "ortho_lbl": "https://www.uahirise.org/PDS/DTM/ESP/ORB_033900_033999/ESP_033963_2230_ESP_033818_2230/ESP_033963_2230_RED_A_01_ORTHO.LBL",
+  "rdr_lbl": "https://hirise-pds.lpl.arizona.edu/PDS/RDR/ESP/ORB_033900_033999/ESP_033963_2230/ESP_033963_2230_RED.LBL",
+  "title": "Possible terraced crater in Arcadia Planitia"
+ },
+ "ESP_080745_2240": {
+  "dem": "https://www.uahirise.org/PDS/DTM/ESP/ORB_080700_080799/ESP_080745_2240_ESP_016142_2240/DTEEC_080745_2240_016142_2240_A01.IMG",
+  "dtm_dir": "https://www.uahirise.org/PDS/DTM/ESP/ORB_080700_080799/ESP_080745_2240_ESP_016142_2240/",
+  "ortho": "https://www.uahirise.org/PDS/DTM/ESP/ORB_080700_080799/ESP_080745_2240_ESP_016142_2240/ESP_080745_2240_RED_A_01_ORTHO.JP2",
+  "ortho_lbl": "https://www.uahirise.org/PDS/DTM/ESP/ORB_080700_080799/ESP_080745_2240_ESP_016142_2240/ESP_080745_2240_RED_A_01_ORTHO.LBL",
+  "rdr_lbl": "https://hirise-pds.lpl.arizona.edu/PDS/RDR/ESP/ORB_080700_080799/ESP_080745_2240/ESP_080745_2240_RED.LBL",
+  "title": "Sinuous ridge at contact between lineated valley fill and plains material"
+ },
+ "ESP_072039_2190": {
+  "dem": "https://www.uahirise.org/PDS/DTM/ESP/ORB_072000_072099/ESP_072039_2190_ESP_072250_2190/DTEEC_072039_2190_072250_2190_A01.IMG",
+  "dtm_dir": "https://www.uahirise.org/PDS/DTM/ESP/ORB_072000_072099/ESP_072039_2190_ESP_072250_2190/",
+  "ortho": "https://www.uahirise.org/PDS/DTM/ESP/ORB_072000_072099/ESP_072039_2190_ESP_072250_2190/ESP_072039_2190_RED_A_01_ORTHO.JP2",
+  "ortho_lbl": "https://www.uahirise.org/PDS/DTM/ESP/ORB_072000_072099/ESP_072039_2190_ESP_072250_2190/ESP_072039_2190_RED_A_01_ORTHO.LBL",
+  "rdr_lbl": "https://hirise-pds.lpl.arizona.edu/PDS/RDR/ESP/ORB_072000_072099/ESP_072039_2190/ESP_072039_2190_RED.LBL",
+  "title": "Terraced crater in Utopia Planitia"
+ }
+}

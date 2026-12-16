@@ -1,0 +1,67 @@
+<section class="band"><div class="wrap">
+<h1>Methods</h1>
+<p class="lead">How the detector finds and measures rocks, what it was trained on, how well it works, and how to rerun every number on this site. The same code runs in Python and on the Analyze tab.</p>
+<nav class="toc" aria-label="Methods contents"><a href="#m-how">How it works</a><a href="#m-train">Training</a><a href="#m-curve">More data?</a><a href="#m-valid">Validation</a><a href="#m-repeat">Repeatability</a><a href="#m-oldnew">Old vs new</a><a href="#m-limits">Limits</a><a href="#m-repro">Reproduce</a><a href="#m-draft">Draft observables</a><a href="#m-refs">References</a></nav>
+</div></section>
+
+<section class="band alt" id="m-how"><div class="wrap grid2">
+<div>
+<h2>How it works</h2>
+<p>A rock on a HiRISE image is a small dark shadow beside a brighter sunlit side. The detector finds shadows in four steps.</p>
+<ol>
+<li><b>Dark pixels.</b> Each pixel's brightness is measured in local standard deviations from the mean of a 15 × 15 px box: <span class="eq">z = (I − μ₁₅) / σ₁₅</span>. Groups of pixels with <span class="eq">z &lt; −1</span> whose darkest pixel has <span class="eq">z &lt; −2</span> are possible shadows.</li>
+<li><b>A fast linear gate.</b> A logistic regression on the 11 × 11 px window around each pixel, set to keep 99% of labelled rocks, discards most of the image cheaply.</li>
+<li><b>Boosted trees.</b> The remaining windows are z-scored (so the model ignores image gain and offset) and passed, with eight shadow features, to 120 gradient-boosted trees. Shadows within 2 px of a pixel the trees call a rock (probability ≥ 0.5) are kept if they are 3 to 400 px in area and no more than 2.5 times as long as wide.</li>
+<li><b>Measurement.</b> The shadow's extent across the sun direction is the rock's diameter, and its extent along it gives the height (Golombek et al. 2008): <span class="eq">D = W · s</span>, <span class="eq">h = L · s / tan(i)</span>, with pixel scale <i>s</i> from <code>MAP_SCALE</code> and incidence <i>i</i> and sun azimuth from the RDR label.</li>
+</ol>
+<p>Rocks are counted from 3 px across (about 0.75 m at 0.25 m per pixel). Every scene is processed in overlapping tiles; a rock belongs to the tile that holds its centre, so nothing is lost or counted twice at the seams.</p>
+</div>
+<div>
+<h2>Placing rocks on the terrain</h2>
+<p>Each scene has a HiRISE stereo DTM (Kirk et al. 2008), posted at 1 to 2 m. Relative elevation is the DTM minus a least-squares plane fitted in a moving 100 m box, so it measures ridges and troughs, not regional slope. Local slope is measured at the DTM's own posting, smoothed over 3 cells.</p>
+<p>Density at a given relative elevation or slope is the number of rocks there divided by the area of ground there, so the shape of the terrain cancels out. Brain coral is the mask from the brain coral classifier (Pearson et al. 2024), about 500 px per cell; the mask is coarse, but each region covers 269 km² in all, so its edges change the counts very little.</p>
+</div>
+</div></section>
+
+<section class="band" id="m-train"><div class="wrap">
+<h2>Training data</h2>
+<p>The trees learn from hand-labelled 11 × 11 px windows centred on rocks and on rock-free ground. Version <span id="m-ver" class="mono"></span> is trained on every labelled set we have.</p>
+<div class="scroll"><table class="stack" id="m-sets"></table></div>
+<p class="note">All labelled windows come from two of the ten images, at 49° and 43° sun incidence. Scenes lit at other angles (up to 62°) are covered only by the model's tolerance to brightness changes, which is why whole tiles from all ten scenes are the next labels to collect.</p>
+</div></section>
+
+<section class="band alt" id="m-curve"><div class="wrap grid2">
+<div>
+<h2>Would more labelled windows help?</h2>
+<p id="m-curve-text">Each labelled set is held out in turn, and the model is trained on a growing random share of the others (three seeds each).</p>
+<div class="key lgd" id="m-curve-key"></div>
+<svg class="chart" id="m-curve-chart" role="img" aria-label="Held-out average precision against number of training windows"></svg>
+</div>
+<div>
+<h2>What to label next</h2>
+<p>Accuracy on labelled windows levels off after about 2,000 windows. What we cannot yet measure is <b>completeness</b>: the share of real rocks that are found at all, which is what a size-frequency curve depends on. That needs whole tiles where every rock is marked, from all ten scenes.</p>
+<div class="callout info"><b>Label tab.</b> 120 tiles, 48 m across, half inside brain coral. Twenty tiles (two per scene) are enough for a first completeness curve; each takes 2 to 4 minutes.</div>
+<p class="note">Finished tiles are scored with <code>benchmarks/score_tiles.py</code> into precision and completeness by size, and the same script cuts their windows for <code>benchmarks/train_all.py --tile-patches</code>.</p>
+</div>
+</div></section>
+
+<section class="band" id="m-valid"><div class="wrap">
+<h2>Validation of each part</h2>
+<p>Every step has a check anyone can rerun. Unit tests run with <code>pytest tests/ -v</code>; the benchmark scripts write the numbers below.</p>
+<div class="scroll"><table class="stack" id="m-valtable"></table></div>
+</div></section>
+
+<section class="band alt" id="m-repeat"><div class="wrap grid2">
+<div>
+<h2>Repeatability: two images of the same ground</h2>
+<p>Two sites were imaged twice and orthorectified on the same DTM, so their pixels line up. A rock found in one image is looked for within 1 m in the other. The share found again is a lower limit on the detector's completeness at that size, and the ratio of the two diameters shows how repeatable a size is.</p>
+<div class="key lgd"><span><i class="ln" style="background:var(--out)"></i>Found again</span><span><i class="ln" style="background:var(--bc)"></i>Diameter ratio, second ÷ first</span></div>
+<svg class="chart" id="m-rep-chart" role="img" aria-label="Share of rocks found again and diameter ratio by size"></svg>
+</div>
+<div>
+<h3 style="margin-top:0">By size, both pairs both ways</h3>
+<div class="scroll"><table class="stack" id="m-reptable"></table></div>
+<p class="note">ESP_035862 / ESP_035928 (sun 43° and 45°) and ESP_046707 / ESP_055146 (62° and 59°), central 2 × 2 km of each. Total counts in each pair agree within 3%, yet below 1 m fewer than half of the rocks are the same rocks: the count is stable because missed rocks and false shadows are similar in number, not because each rock is found.</p>
+<div class="callout ok">The brain coral deficit survives a stricter cut: the inside ÷ outside density ratio is below 1 in 9 of 10 scenes for rocks of 0.75 m and up, 1 m and up, and 2 m and up.</div>
+</div>
+</div></section>

@@ -129,9 +129,18 @@ Caveats: rocks wider than about 3 m are not measured (15 px background box); sha
 
 `benchmarks/compare_models.py` compares the old ensemble with the new classifier on the labelled patches. Run the tests with `pytest tests/ -v` and lint with `ruff check rockdetector tests`.
 
+## Website: Explore, Analyze, Label, Methods
+
+`python benchmarks/report_page/build.py --runs runs/ --training training/ --out site/` builds a static site in the style of Exoplanet Science Lab:
+
+- **Explore**: the ten-scene survey, scene by scene, with maps, size-frequency and terrain charts.
+- **Analyze**: run the detector on your own PNG or JPEG in the browser. Nothing is uploaded; `web/detector.js` is a port of `find_rocks` tested against it.
+- **Label**: whole-tile labelling with the detector's rocks drawn, for precision and completeness by size.
+- **Methods**: how the detector works, training data, learning curve, validation, repeatability, limits, the draft's observables, references and the commands to reproduce everything.
+
 ## Validation of each component (v1.1)
 
-Every step has a check that anyone can rerun. Unit tests run with `pytest tests/ -v` (46 tests); the benchmark scripts write the numbers below.
+Every step has a check that anyone can rerun. Unit tests run with `pytest tests/ -v`; the benchmark scripts write the numbers below.
 
 | Component | Check | Result | Where |
 | --- | --- | --- | --- |
@@ -147,8 +156,34 @@ Every step has a check that anyone can rerun. Unit tests run with `pytest tests/
 | Terrain enrichment | Rocks that follow the terrain give a flat density profile | Profile flat within 10% | `tests/test_analysis.py` |
 | Cross-check with earlier outputs | Share of brain coral rocks above the local plane vs the old pipeline's outputs | Within 4 points in 8 of 10 scenes | `benchmarks/data/old_rock_sorting_per_image.csv` |
 | Browser export | JSON model evaluated by the reference evaluator | Identical probabilities on the held-out patches | `tests/test_export.py` |
+| Browser detector | `web/detector.js` under Node on two real HiRISE crops with a no-data corner, against the Python pipeline | Identical rocks (201 of 201, 24 of 24), same sizes and probabilities | `tests/test_web_detector.py` |
+| Does more data help | Held-out average precision against training-set size, each set held out | Levels off after about 2,000 windows | `benchmarks/learning_curve.py`, `benchmarks/results/learning_curve.json` |
+| Repeat imaging, rock by rock | Rocks matched within 1 m between two images of the same ground (two pairs, both ways) | Found again: 36–49% at 0.75–1 m, 59–65% at 1–1.5 m, 72–75% at 1.5–2.5 m; diameters at 1–2.5 m repeat within ~15% (middle half), above 2.5 m a re-imaged rock measures ~0.8× | `benchmarks/repeat_pairs.py`, `benchmarks/results/repeat_pairs.json` |
+| Whole-tile scoring | Precision and completeness by size from exhaustively labelled tiles | Unit tests on synthetic labels; real tiles are being labelled on the site's Label tab | `rockdetector/tiles.py`, `tests/test_tiles.py`, `benchmarks/score_tiles.py` |
 
-Not yet validated: there is no full-scene ground truth, so precision and recall on whole images are unknown. Hand labels from the labelling page (`benchmarks/label_page/`) across all ten scenes will fill that gap. Rock heights depend on the sun angle (height ÷ diameter is 0.5 at 62° incidence and 1.2 at 42°), so heights are compared only within a scene.
+Not yet validated: there is no full-scene ground truth, so completeness by size is known only as the lower limit from repeat imaging. The site's Label tab collects whole labelled tiles (120 tiles of 48 m, cut by `benchmarks/label_tiles.py` from all ten scenes, half inside brain coral) to measure it; `benchmarks/score_tiles.py` scores them and cuts training windows from them.
+
+### Audit findings (v1.1)
+
+- The shadow geometry is right: height = shadow length × scale / tan(incidence), with incidence from the zenith; shadows point away from the sub-solar azimuth.
+- The patch classifier is not the weak link: held-out average precision levels off after about 2,000 labelled windows, so more windows of the same kind will not help much.
+- Completeness at small sizes is: below 1 m fewer than half the rocks found in one image are found in a second image of the same ground. Counts below 1 m are lower limits, and their scene totals are stable only because misses and false shadows balance.
+- The main result does not rest on the small rocks: the inside ÷ outside density ratio is below 1 in 9 of 10 scenes at ≥ 0.75 m, ≥ 1 m and ≥ 2 m.
+- Sizes above 2.5 m are rough (shadows merge or split between images), and every labelled window comes from two images (49° and 43° sun); whole tiles from all ten scenes address both. Rock heights depend on the sun angle (height ÷ diameter is 0.5 at 62° incidence and 1.2 at 42°), so heights are compared only within a scene.
+
+## Observables for the sorted-stone-circle draft
+
+`benchmarks/draft_observables.py` measures four predictions from the draft's Table 2 on the ten scenes
+(eight independent DTMs: ESP_035862/035928 and ESP_046707/055146 share a DTM). Results are in
+`benchmarks/results/draft_observables.json`; checks are in `tests/test_analysis.py`
+(`local_relief` on a synthetic ridge train, gaps give NaN, `share_at_most`).
+
+| Observable | Result | Check / caveat |
+| --- | --- | --- |
+| Rock size on ridges vs troughs (ridge/trough = more than 0.9 m above/below the 100 m plane) | Inside brain coral, troughs hold 0.59× the ridge density for 0.75–1.25 m rocks, 0.62× for 1.25–1.5 m and 0.63× for 1.5–3 m (pooled counts over pooled areas). Outside, 1.02–1.06×. Per scene, large rocks are depleted more in 3 of 10 scenes and small rocks more in 4; the rest are flat. | No consistent size-selective signal: the trough deficit is size-independent. Rocks below 0.75 m (3 px) cannot be tested, and shadows in troughs may be detected less often. |
+| Share of brain coral with slope ≤ 3° | Area-weighted over 8 DTMs: 88% at a 100 m baseline (outside 51%), 65% at 30 m (43%), 20% at 10 m (28%), 12% at the DTM posting (18%). 7 of 8 DTMs are ≥ 50% at 30 and 100 m; ESP_046707 sits on a regional slope (9%). | The ≤ 3° claim holds at ≥ 30 m baselines; below that the ridges' own flanks dominate. Slope is a least-squares plane per box. |
+| Ridge height, base to crest | Max−min of the DTM within 21 m after removing a 30 m plane: brain coral median 1.8–3.4 m per scene (p10–p90 1.1–4.6 m); outside 1.1–2.3 m. Excess over outside: 0.6–2.3 m. | The outside value is a floor from DTM noise and ordinary roughness. 1 m DTMs smooth narrow ridges, so open-cell ridges (~5 m wide) are underestimated. Consistent with 0.2–2 m (Pearson et al. 2024) at the low end and 2–6 m closed-cell ridges (Meyer et al. 2022) at the high end. Meyer et al. fit sine profiles on the same ESP_033165 DTM and found 0.6–1 m for most ridge types and 3–6 m for the largest; a max−min window reads higher than a fitted amplitude. |
+| Rock density on closed- vs open-cell brain coral | **Not measured.** Our masks do not separate cell types. | Next step: classify cells from the DTM by ridge height and spacing (closed: 2–6 m tall, 10–20 m wide; open: 0.5–1 m, ~5 m) and validate on hand-labelled areas before comparing densities. |
 
 ## References
 
@@ -157,6 +192,7 @@ Not yet validated: there is no full-scene ground truth, so precision and recall 
 - Levy, J. S., Head, J. W., & Marchant, D. R. (2009). Concentric crater fill in Utopia Planitia: History and interaction between glacial "brain terrain" and periglacial mantle processes. *Icarus* 202, 462–476. [doi:10.1016/j.icarus.2009.02.018](https://doi.org/10.1016/j.icarus.2009.02.018).
 - McEwen, A. S., et al. (2007). Mars Reconnaissance Orbiter's High Resolution Imaging Science Experiment (HiRISE). *J. Geophys. Res.* 112, E05S02. [doi:10.1029/2005JE002605](https://doi.org/10.1029/2005JE002605).
 - Morgan, A. M., et al. (2025). Crater retention timescales of brain coral terrain record past climatic change on Mars. *Planet. Sci. J.* [doi:10.3847/PSJ/adf1aa](https://doi.org/10.3847/psj/adf1aa).
+- Meyer, G. S., Zheng, W., & Pritchard, M. E. (2022). Geomorphological and topographic characteristics of brain terrain in the Ismenius Lacus quadrangle, Mars. *53rd LPSC*, abstract 1737. [PDF](https://www.hou.usra.edu/meetings/lpsc2022/pdf/1737.pdf). Closed-cell ridges 2–6 m, open-cell 0.5–1 m.
 - Noe Dobrea, E. Z., et al. (2007). Patterned ground as an alternative explanation for the formation of brain coral textures in the mid latitudes of Mars. *7th Int. Conf. on Mars*, abstract 3358. [PDF](https://www.lpi.usra.edu/meetings/7thmars2007/pdf/3358.pdf). Notes that the texture fades where slopes steepen.
 - Pearson, K. A., et al. (2024). Mapping "brain terrain" regions on Mars using deep learning. *Planet. Sci. J.* 5, 167. [doi:10.3847/PSJ/ad5673](https://doi.org/10.3847/PSJ/ad5673). Source of the brain coral masks.
 - Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. *J. Mach. Learn. Res.* 12, 2825–2830. Gradient-boosted trees and logistic regression used here.

@@ -80,7 +80,7 @@ def terrain_maps(
     sums stay well conditioned at Martian elevations (-4 km and below).
     Boxes with fewer than 90% valid cells are left out (NaN).
     """
-    z = np.asarray(dem, dtype=np.float64).copy()
+    z = np.array(dem, dtype=np.float64)
     if nodata is not None:
         z[z == nodata] = np.nan
     z[z < -1e6] = np.nan
@@ -159,6 +159,30 @@ def local_slope(z: np.ndarray, res: float, smooth_px: int = 3) -> np.ndarray:
     return out
 
 
+def local_relief(z: np.ndarray, res: float, window_m: float) -> np.ndarray:
+    """Highest minus lowest elevation in a square window around each DEM cell.
+
+    With the window about one brain coral wavelength across, this is the
+    base-to-crest height of the ridges. Cells whose window touches a gap
+    are NaN.
+    """
+    size = max(3, int(round(window_m / res)) | 1)
+    z = np.asarray(z, dtype=np.float32)
+    valid = np.isfinite(z)
+    hi = ndimage.maximum_filter(np.where(valid, z, -np.inf), size, mode="nearest")
+    lo = ndimage.minimum_filter(np.where(valid, z, np.inf), size, mode="nearest")
+    out = (hi - lo).astype(np.float32)
+    out[~ndimage.minimum_filter(valid, size, mode="nearest")] = np.nan
+    return out
+
+
+def share_at_most(values: np.ndarray, region_grid: np.ndarray, code: int, limit: float) -> float:
+    """Fraction of a region's valid cells whose value is at most ``limit``."""
+    v = np.asarray(values)[(region_grid == code)]
+    v = v[np.isfinite(v)]
+    return float((v <= limit).mean()) if len(v) else float("nan")
+
+
 def sample_grid(
     grid: np.ndarray, grid_transform: Affine, image_transform: Affine, rows: np.ndarray, cols: np.ndarray
 ) -> np.ndarray:
@@ -190,21 +214,30 @@ def terrain_region_grid(
     image_shape: tuple[int, int],
     brain_mask: np.ndarray,
     image_valid: np.ndarray | None = None,
+    chunk: int = 1024,
 ) -> np.ndarray:
-    """Region code for every DEM cell: 1 brain coral, 0 outside, -1 not imaged."""
+    """Region code for every DEM cell: 1 brain coral, 0 outside, -1 not imaged.
+
+    Worked in blocks of ``chunk`` rows so the pixel coordinates of a 10^8-cell
+    DTM never sit in memory all at once.
+    """
     h, w = maps.relative_elevation.shape
-    rr, cc = np.mgrid[0:h, 0:w]
-    xs, ys = maps.transform @ (cc + 0.5, rr + 0.5)
-    ic, ir = ~image_transform @ (xs, ys)
-    inside = (ir >= 0) & (ir < image_shape[0]) & (ic >= 0) & (ic < image_shape[1])
     code = np.full((h, w), -1, dtype=np.int8)
-    bc = mask_at(brain_mask, image_shape, ir[inside], ic[inside]) > 0
-    code[inside] = bc.astype(np.int8)
-    if image_valid is not None:
-        ok = mask_at(image_valid, image_shape, ir[inside], ic[inside]) > 0
-        sub = code[inside]
-        sub[~ok] = -1
-        code[inside] = sub
+    cc = np.arange(w) + 0.5
+    for r0 in range(0, h, chunk):
+        rows = np.arange(r0, min(r0 + chunk, h)) + 0.5
+        c2, r2 = np.meshgrid(cc, rows)
+        xs, ys = maps.transform @ (c2, r2)
+        ic, ir = ~image_transform @ (xs, ys)
+        del c2, r2, xs, ys
+        inside = (ir >= 0) & (ir < image_shape[0]) & (ic >= 0) & (ic < image_shape[1])
+        ir, ic = ir[inside], ic[inside]
+        block = np.full(inside.shape, -1, dtype=np.int8)
+        sub = (mask_at(brain_mask, image_shape, ir, ic) > 0).astype(np.int8)
+        if image_valid is not None:
+            sub[mask_at(image_valid, image_shape, ir, ic) == 0] = -1
+        block[inside] = sub
+        code[r0 : r0 + block.shape[0]] = block
     code[~np.isfinite(maps.relative_elevation)] = -1
     return code
 
