@@ -328,7 +328,7 @@ export async function initLabel() {
   $('l-show').onchange = draw;
   $('l-export').onclick = exportJson;
   document.addEventListener('keydown', (e) => {
-    if ($('p-label').hidden || e.target.closest('input,textarea,select')) return;
+    if ($('p-label').hidden || $('l-tiles').hidden || e.target.closest('input,textarea,select')) return;
     const k = e.key.toLowerCase();
     if (k === 'enter') {
       e.preventDefault();

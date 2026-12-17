@@ -1,5 +1,49 @@
 <main class="tabpanel" id="p-label" data-tab="label" hidden>
-<section class="band"><div class="wrap">
+<section class="band" style="padding-bottom:0"><div class="wrap">
+<div class="seg" role="group" aria-label="Labelling mode"><button id="lm-big" aria-pressed="true">Big rocks (quick)</button><button id="lm-tiles" aria-pressed="false">Whole tiles</button></div>
+</div></section>
+<section class="band" id="l-big"><div class="wrap">
+<h1>Is this a big rock?</h1>
+<p class="lead">The detector misses most rocks wider than about 1.75 m, because its 11-pixel window sees only part of their shadow. Running it on half- and quarter-size copies of the image finds them, but it also calls the dark shading in brain coral troughs boulders. Your answers here train a classifier that can tell the two apart. There are 208 candidates from all 13 scenes. Each takes a few seconds.</p>
+<div style="height:4px;background:var(--rule);margin:8px 0 12px"><div id="b-bar" style="height:4px;background:var(--ok);width:0"></div></div>
+<div class="kv" id="b-prog"></div>
+<div class="plate" style="margin-top:12px">
+<div>
+<div class="ctl">
+<button class="nav" id="b-prev" aria-label="Previous candidate">‹</button>
+<span class="note mono" id="b-title"></span>
+<button class="nav" id="b-next" aria-label="Next candidate">›</button>
+</div>
+<div class="ctl">
+<button class="btn primary" id="b-rock" type="button">Rock (R)</button>
+<button class="btn" id="b-not" type="button">Not a rock (N)</button>
+<button class="btn" id="b-unsure" type="button">Unsure (U)</button>
+</div>
+<div style="max-width:520px"><canvas id="b-canvas" width="640" height="640" style="width:100%;display:block;border:1px solid var(--rule2);image-rendering:pixelated" aria-label="Candidate to label"></canvas></div>
+<div class="ctl">
+<label class="tog"><input type="checkbox" id="b-stretch" checked> Stretch contrast (S)</label>
+<label class="tog"><input type="checkbox" id="b-show" checked> Show circle (H)</label>
+<label class="tog">Zoom <select id="b-zoom"><option value="2">2×</option><option value="4" selected>4×</option></select></label>
+</div>
+</div>
+<aside class="side">
+<h3 style="margin-top:0">How to label</h3>
+<ul>
+<li>The circle marks what the detector thinks is one rock, at the size it measured. Judge the thing in the circle.</li>
+<li><b>Rock</b> (R or 1): a compact boulder with a bright side facing the sun arrow (the yellow dot) and a dark shadow on the far side. A cluster of touching boulders counts as a rock.</li>
+<li><b>Not a rock</b> (N or 2): trough or ridge shading, a pit, a dark patch with no bright side, or empty ground.</li>
+<li><b>Unsure</b> (U or 3): you can't tell. Unsure answers are left out of training.</li>
+<li>Answering moves to the next unlabelled candidate. ‹ › (arrow keys) step without answering.</li>
+</ul>
+<h3>Saved where</h3>
+<p class="note" id="b-store">Labels are kept in this browser.</p>
+<div class="ctl"><button class="btn" id="b-export" type="button">Download labels (JSON)</button></div>
+<h3>This candidate</h3>
+<div class="kv" id="b-kv"></div>
+</aside>
+</div>
+</div></section>
+<section class="band" id="l-tiles" hidden><div class="wrap">
 <h1>Label rocks on whole tiles</h1>
 <p class="lead">Each tile is 48 m across, cut at random from the first ten scenes, half inside brain coral and half outside. The detector's rocks are already drawn. Check every one, and mark any rock it missed. A finished tile tells us both how many detections are wrong and how many real rocks were missed at each size. Labels on single patches cannot measure the second.</p>
 <div class="kv" id="l-prog"></div>
@@ -38,4 +82,19 @@
 </aside>
 </div>
 </div></section>
+<script type="module">
+import { initBigRock } from './bigrock.js';
+const setMode = (m) => {
+  document.getElementById('l-big').hidden = m !== 'big';
+  document.getElementById('l-tiles').hidden = m !== 'tiles';
+  document.getElementById('lm-big').setAttribute('aria-pressed', m === 'big');
+  document.getElementById('lm-tiles').setAttribute('aria-pressed', m === 'tiles');
+  if (m === 'big') initBigRock();
+  if (m === 'tiles') window.dispatchEvent(new CustomEvent('tabshown', { detail: 'label' }));
+};
+document.getElementById('lm-big').onclick = () => setMode('big');
+document.getElementById('lm-tiles').onclick = () => setMode('tiles');
+window.addEventListener('tabshown', (e) => { if (e.detail === 'label' && !document.getElementById('l-big').hidden) initBigRock(); });
+if (!document.getElementById('p-label').hidden) initBigRock();
+</script>
 </main>
