@@ -58,7 +58,13 @@ def cmd_detect(args: argparse.Namespace) -> None:
 
     from .classifier import RockClassifier
     from .labels import ImageGeometry
-    from .pipeline import PYRAMID_LEVELS, find_rocks, find_rocks_pyramid
+    from .pipeline import (
+        MULTISCALE_LEVELS,
+        PYRAMID_LEVELS,
+        find_rocks,
+        find_rocks_multiscale,
+        find_rocks_pyramid,
+    )
     from .shadows import ShadowParams
 
     model = RockClassifier.load(args.model)
@@ -74,7 +80,10 @@ def cmd_detect(args: argparse.Namespace) -> None:
     out.mkdir(parents=True, exist_ok=True)
     mask = np.zeros(image.shape, dtype=np.uint8)
     t0 = time.time()
-    detect = find_rocks_pyramid if args.pyramid else find_rocks
+    detect = {"single": find_rocks, "multi": find_rocks_multiscale, "pyramid": find_rocks_pyramid}[
+        args.scales
+    ]
+    levels = {"single": [1], "multi": list(MULTISCALE_LEVELS), "pyramid": list(PYRAMID_LEVELS)}[args.scales]
     rocks = detect(
         image, model, geometry, params, tile=args.tile, shadow_mask=mask, progress=True, workers=args.workers
     )
@@ -88,7 +97,8 @@ def cmd_detect(args: argparse.Namespace) -> None:
         "incidence_deg": geometry.incidence_deg,
         "sub_solar_azimuth_deg": geometry.sub_solar_azimuth_deg,
         "params": params.__dict__,
-        "pyramid_levels": list(PYRAMID_LEVELS) if args.pyramid else [1],
+        "scales": args.scales,
+        "pyramid_levels": levels,
         "n_rocks": len(rocks),
         "seconds_read": round(t_read, 1),
         "seconds_detect": round(t_detect, 1),
@@ -194,10 +204,12 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("-th", "--threads", type=int, default=4)
     d.add_argument("-w", "--workers", type=int, default=os.cpu_count() or 1, help="parallel tile processes")
     d.add_argument(
-        "--pyramid",
-        action="store_true",
-        help="experimental: also detect at half and quarter resolution; the classifier was not trained "
-        "there and takes trough shading for boulders, so counts above 1.75 m are not reliable",
+        "--scales",
+        choices=("multi", "single", "pyramid"),
+        default="multi",
+        help="multi (default): full and half resolution, big rocks confirmed at full resolution, up to 3 m; "
+        "single: full resolution only (v1.2 behaviour); pyramid: experimental, unconfirmed quarter "
+        "resolution too, which takes trough shading for boulders",
     )
     d.set_defaults(func=cmd_detect)
 

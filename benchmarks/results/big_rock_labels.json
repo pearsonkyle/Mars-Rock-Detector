@@ -1,0 +1,47 @@
+{
+ "summary": [
+  {
+   "level": 1,
+   "label": "not",
+   "kept": 20,
+   "count": 35
+  },
+  {
+   "level": 1,
+   "label": "rock",
+   "kept": 7,
+   "count": 9
+  },
+  {
+   "level": 2,
+   "label": "not",
+   "kept": 8,
+   "count": 57
+  },
+  {
+   "level": 2,
+   "label": "rock",
+   "kept": 7,
+   "count": 8
+  },
+  {
+   "level": 4,
+   "label": "not",
+   "kept": 6,
+   "count": 74
+  },
+  {
+   "level": 4,
+   "label": "rock",
+   "kept": 1,
+   "count": 1
+  }
+ ],
+ "params": {
+  "min_diameter_m": 1.5,
+  "max_diameter_m": 3.0,
+  "min_prob": 0.99,
+  "min_detected_fraction": 0.85,
+  "max_edge_width_px": 2.6
+ }
+}
