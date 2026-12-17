@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mars Rock Detector: try it in your browser</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; connect-src 'self'">
+<style>
+:root{color-scheme:dark;--bg:#05070c;--panel:#0b0f18;--panel2:#111726;--ink:#dfe6f3;--mute:#8491ad;--faint:#55607a;--rule:#1e2638;--rule2:#2b3550;
+ --det:#5fd4ff;--rock:#6fe3a5;--not:#ff6b7a;--unsure:#b9c2d6;--added:#ffc56b;
+ --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f6f7fa;--panel:#fff;--panel2:#eef1f6;--ink:#18202e;--mute:#56607a;--faint:#8a93a8;--rule:#dfe3ec;--rule2:#c9cfdc;
+ --det:#0f7fb8;--rock:#0a8a4a;--not:#cc2f40;--unsure:#56607a;--added:#a86a00}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
+header{padding:28px 24px 8px;max-width:1280px;margin:auto}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:15px;margin:0 0 8px}
+p{margin:0 0 10px;color:var(--mute);max-width:78ch}
+a{color:var(--det)}
+main{max-width:1280px;margin:auto;padding:8px 24px 40px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+label.f{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px}
+input[type=number],select{background:var(--panel2);color:var(--ink);border:1px solid var(--rule2);border-radius:6px;padding:6px 8px;font:inherit;font-size:14px}
+input[type=number]{width:92px}
+button,.btn{background:var(--panel2);color:var(--ink);border:1px solid var(--rule2);border-radius:6px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+button.primary{background:var(--det);color:#04121c;border-color:transparent;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{outline:2px solid var(--det);outline-offset:1px}
+.btn input{display:none}
+#stage{position:relative;height:min(72vh,760px);background:#000;border-radius:8px;overflow:hidden;touch-action:none;cursor:grab}
+#stage.adding{cursor:crosshair}
+#view{width:100%;height:100%;display:block}
+#status{font-size:13px;color:var(--mute);min-height:20px}
+progress{width:100%;height:6px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat{background:var(--panel2);border-radius:8px;padding:8px 10px}
+.stat b{display:block;font-size:20px;font-family:var(--mono);font-weight:500}
+.stat span{font-size:12px;color:var(--mute)}
+.key{list-style:none;padding:0;margin:0 0 12px;font-size:13px;color:var(--mute)}
+.key li{display:flex;align-items:center;gap:8px;margin:3px 0}
+.key svg{flex:none}
+kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--rule2);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--ink)}
+.help{font-size:13px;color:var(--mute);margin:0 0 6px}
+input[type=range]{width:100%}
+#hist{width:100%;height:120px}
+#hist text{fill:var(--mute);font:11px var(--sans)}
+.note{font-size:12px;color:var(--faint)}
+section+section{margin-top:14px}
+</style>
+</head>
+<body>
+<header>
+<h1>Find rocks on Mars in your browser</h1>
+<p>This page runs the <a href="https://github.com/pearsonkyle/Mars-Rock-Detector">Mars Rock Detector</a> classifier on HiRISE images entirely on your computer: nothing is uploaded. It finds rock shadows, measures each rock's width from its shadow, and lets you mark which detections are rocks, so the labels can be used to test and retrain the model.</p>
+<p class="note">This is the single-resolution detector (rocks up to about 2 m). The survey pipeline adds a half-resolution pass for rocks of 2–3 m; see the README.</p>
+</header>
+<main>
+<div>
+ <div class="panel">
+  <div class="row">
+   <label class="f">Example<select id="example"></select></label>
+   <label class="btn" title="PNG or JPEG, up to 4096 px a side">Open image…<input type="file" id="file" accept="image/png,image/jpeg"></label>
+   <label class="btn" title="Optional PDS3 label (.LBL) to fill in the scale and sun angles">Label (.LBL)…<input type="file" id="lbl" accept=".lbl,.LBL,.txt"></label>
+   <label class="f">Pixel scale (m)<input type="number" id="scale" step="0.01" min="0.05" max="5"></label>
+   <label class="f">Incidence (°)<input type="number" id="inc" step="0.1" min="0" max="90"></label>
+   <label class="f">Sun azimuth (°)<input type="number" id="az" step="0.1" min="0" max="360"></label>
+   <button class="primary" id="run" disabled>Find rocks</button>
+  </div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <progress id="prog" value="0" max="1" hidden></progress>
+  <div id="stage"><canvas id="view" aria-label="Image with detected rocks; scroll to zoom, drag to pan"></canvas></div>
+  <p class="help">Scroll to zoom, drag to pan. <kbd>F</kbd> fits the image. In <b>Label</b> mode, click a ring to cycle rock → not a rock → unsure → clear, or hover it and press <kbd>R</kbd>, <kbd>N</kbd>, <kbd>U</kbd>, <kbd>0</kbd>. Shift-click marks a rock the detector missed; shift-click it again to remove it.</p>
+ </div>
+</div>
+<aside>
+ <section class="panel">
+  <h2>Detections</h2>
+  <div class="stats">
+   <div class="stat"><b id="n-rocks">–</b><span>rocks above threshold</span></div>
+   <div class="stat"><b id="t-run">–</b><span>seconds to run</span></div>
+  </div>
+  <label class="f">Probability threshold: <span id="thr-v"></span><input type="range" id="thr" min="0.5" max="0.99" step="0.01" value="0.5"></label>
+  <svg id="hist" role="img" aria-label="Number of rocks by diameter"></svg>
+ </section>
+ <section class="panel">
+  <h2>Label</h2>
+  <div class="row">
+   <button id="mode" aria-pressed="false">Label mode</button>
+   <button id="next" disabled title="Jump to the unlabelled detection the model is least sure about">Least sure next</button>
+  </div>
+  <ul class="key">
+   <li><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="none" stroke="var(--det)" stroke-width="2"/></svg>Detected, not yet labelled</li>
+   <li><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="none" stroke="var(--rock)" stroke-width="3"/></svg>Rock</li>
+   <li><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="none" stroke="var(--not)" stroke-width="2"/><path d="M5 5l8 8M13 5l-8 8" stroke="var(--not)" stroke-width="2"/></svg>Not a rock</li>
+   <li><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="none" stroke="var(--unsure)" stroke-width="2" stroke-dasharray="3 3"/></svg>Unsure (not used for training)</li>
+   <li><svg width="18" height="18"><rect x="3" y="3" width="12" height="12" fill="none" stroke="var(--added)" stroke-width="2"/></svg>Rock the detector missed</li>
+  </ul>
+  <div class="stats">
+   <div class="stat"><b id="l-prec">–</b><span>precision of labelled detections</span></div>
+   <div class="stat"><b id="l-n">0</b><span>labels on this image</span></div>
+   <div class="stat"><b id="l-missed">0</b><span>missed rocks marked</span></div>
+   <div class="stat"><b id="l-all">0</b><span>labels on all images</span></div>
+  </div>
+  <div class="row">
+   <button id="export">Download labels</button>
+   <label class="btn">Load labels…<input type="file" id="import" accept=".json,application/json"></label>
+   <button id="csv" disabled>Download rocks (CSV)</button>
+  </div>
+  <p class="note">Labels are kept in this browser until you download them. Each label carries its 11 × 11 pixel window, so <code>python benchmarks/train_all.py --demo-labels labels.json</code> can use it without the image.</p>
+ </section>
+</aside>
+</main>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

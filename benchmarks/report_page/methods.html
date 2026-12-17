@@ -45,6 +45,19 @@
 </div>
 </div></section>
 
+<section class="band" id="m-prep"><div class="wrap">
+<h2>Which preprocessing, which model?</h2>
+<p>Every combination is trained with one labelled set left out and scored on that set, for each of the four sets in turn. Speed is the classifier step alone, on one CPU core. <span id="m-prep-text"></span></p>
+<div class="grid2">
+<div><div class="key lgd" id="m-roc-key"></div>
+<svg class="chart" id="m-roc-chart" role="img" aria-label="ROC curves of the production classifier, each labelled set held out"></svg></div>
+<div><div class="key lgd" id="m-pr-key"></div>
+<svg class="chart" id="m-pr-chart" role="img" aria-label="Precision-recall curves of the production classifier, each labelled set held out"></svg></div>
+</div>
+<div class="scroll"><table class="stack" id="m-preptable"></table></div>
+<p class="note">Run with <code>benchmarks/preprocess_compare.py</code>; static figure from <code>benchmarks/plot_classifier_curves.py</code>. AUC: area under the ROC curve. AP: average precision. ECE: mean gap between predicted probability and observed share of rocks.</p>
+</div></section>
+
 <section class="band" id="m-valid"><div class="wrap">
 <h2>Validation of each part</h2>
 <p>Every step has a check anyone can rerun. Unit tests run with <code>pytest tests/ -v</code>; the benchmark scripts write the numbers below.</p>

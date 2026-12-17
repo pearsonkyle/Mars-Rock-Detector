@@ -150,6 +150,40 @@ Caveats: rocks wider than about 3 m are not measured (15 px background box); sha
 
 `benchmarks/compare_models.py` compares the old ensemble with the new classifier on the labelled patches. Run the tests with `pytest tests/ -v` and lint with `ruff check rockdetector tests`.
 
+### Try it in the browser
+
+`web/index.html` is a standalone page (no build step, no server code) that runs the detector on two example HiRISE crops or on your own PNG or JPEG, entirely in the browser. Serve the repository with any static server (`python -m http.server`, then open `http://localhost:8000/web/`), or turn on GitHub Pages for the repository; the root `index.html` forwards to it.
+
+- Drag to pan, scroll to zoom, raise the probability threshold, and download the rocks as CSV.
+- **Label mode**: click a detection to mark it rock, not a rock or unsure (or hover and press <kbd>R</kbd>, <kbd>N</kbd>, <kbd>U</kbd>); shift-click to mark a rock the detector missed. **Least sure next** jumps to the unlabelled detection the model is least certain about.
+- Labels stay in the browser until you download them. Each label carries its 11 × 11 pixel window, so `python benchmarks/train_all.py --training training/ --out model.joblib --demo-labels rock_labels.json` adds them as a held-out set and to the final model without needing the image. The file format is checked by `rockdetector.training.demo_label_patches` and `tests/test_demo_labels.py`.
+
+### Which preprocessing and which classifier?
+
+`benchmarks/preprocess_compare.py` trains every combination with one labelled set held out and scores it on that set, for each of the four sets in turn (PSP_001410 training and test CSVs, ESP_016287 RDR patches, 184 big-rock candidates from 13 scenes). Speed is the classifier step alone on one CPU core. `benchmarks/plot_classifier_curves.py` draws the ROC, precision-recall and calibration curves of the model in use.
+
+![ROC, precision-recall and calibration curves](benchmarks/results/classifier_curves.png)
+
+| Preprocessing | Model | AUC, mean of sets | AP, mean of sets | AUC, pooled | Windows per s |
+| --- | --- | --- | --- | --- | --- |
+| Z-scored + 8 shadow features (in use) | Gradient-boosted trees (in use) | 0.946 | 0.841 | 0.951 | 28k |
+| Z-scored + 8 shadow features | Smaller boosted trees (60 × 15 leaves) | 0.947 | 0.839 | 0.947 | 73k |
+| Z-scored + 8 shadow features | LightGBM | 0.944 | 0.828 | 0.949 | 132k |
+| Shadow features + 5 gradient features | Gradient-boosted trees | 0.944 | 0.839 | 0.952 | 27k |
+| Z-scored + 8 shadow features | Random forest | 0.936 | 0.809 | 0.948 | 39k |
+| Z-scored + 8 shadow features | Logistic regression | 0.919 | 0.807 | 0.949 | 223k |
+| Min-max scaled window | Gradient-boosted trees | 0.929 | 0.814 | 0.939 | 27k |
+| Z-scored window | Gradient-boosted trees | 0.924 | 0.803 | 0.939 | 28k |
+| Rank-scaled window | Gradient-boosted trees | 0.892 | 0.745 | 0.928 | 27k |
+| Raw pixels | Gradient-boosted trees | 0.849 | 0.663 | 0.885 | 21k |
+
+All 17 rows are in `benchmarks/results/preprocess_compare.json` and on the site's Methods tab. What this shows:
+
+- Scaling each window matters most (raw pixels 0.849, z-scored 0.924); the 8 shadow features add the rest (0.946). Blurring, rank scaling and extra gradient features do not help.
+- The tree models are within 0.01 AUC of each other. A smaller boosted model matches the one in use at 2.6× the speed, and LightGBM at 4.7×, so a switch is a speed choice, not an accuracy one. The model in use stays until a full-scene comparison shows the same rocks.
+- The weakest set is the big-rock candidates (AUC 0.855, AP 0.49 against a 10% base rate): these are hard cases chosen near the decision boundary, which is why big rocks also go through the full-resolution confirmation.
+- Calibration is fair (ECE 0.05) but low probabilities are under-confident: windows scored 0.1 to 0.3 are rocks 30 to 50% of the time.
+
 ## Website: Explore, Analyze, Label, Methods
 
 `python benchmarks/report_page/build.py --runs runs/ --training training/ --out site/` builds a static site in the style of Exoplanet Science Lab:
@@ -182,6 +216,8 @@ Every step has a check that anyone can rerun. Unit tests run with `pytest tests/
 | Big-rock confirmation | 208 hand-labelled candidates of 1.5 m and up from 13 brain coral scenes (18 rock, 166 not, 24 unsure); planted rocks of 1–3 m on 8 scenes | Half-resolution candidates: 7 of 8 rocks and 8 of 57 non-rocks pass (thresholds set on these labels, so in-sample). Full-resolution detections of 1.5 m and up: 7 of 9 rocks and 20 of 35 non-rocks pass. Planted 2–3 m rocks found 1.5–2.5× as often as v1.2 (still 10–32%) and measured 1.8–2.3 m instead of ~1.3 m; 97–98% of rocks under 1.5 m kept | `rockdetector/confirm.py`, `tests/test_confirm.py`, `benchmarks/big_rock_labels.py`, `benchmarks/results/big_rock_labels.json` |
 | Null from control scenes | Fake brain coral strips (48% of a scene) on 4 scenes with no brain coral | Average of 11 fake sites within 0.87–1.12 (95%) | `benchmarks/control_regions.py` |
 | Browser export | JSON model evaluated by the reference evaluator | Identical probabilities on the held-out patches | `tests/test_export.py` |
+| Preprocessing and model choice | 8 preprocessing options and 7 classifiers, each labelled set held out in turn | In use: mean held-out AUC 0.946, pooled 0.951; raw pixels 0.849; smaller trees equal at 2.6× the speed | `benchmarks/preprocess_compare.py`, `benchmarks/results/preprocess_compare.json` |
+| Browser labelling | Patches cut in the browser load in Python; wrong formats rejected; full run in a headless browser | Tests pass; labels from the page train directly | `web/labels.js`, `tests/test_demo_labels.py` |
 | Browser detector | `web/detector.js` under Node on two real HiRISE crops with a no-data corner, against the Python pipeline | Identical rocks (201 of 201, 24 of 24), same sizes and probabilities | `tests/test_web_detector.py` |
 | Does more data help | Held-out average precision against training-set size, each set held out | Levels off after about 2,000 windows | `benchmarks/learning_curve.py`, `benchmarks/results/learning_curve.json` |
 | Repeat imaging, rock by rock | Rocks matched within 1 m between two images of the same ground (two pairs, both ways) | Found again: 36–49% at 0.75–1 m, 59–65% at 1–1.5 m, 72–75% at 1.5–2.5 m; diameters at 1–2.5 m repeat within ~15% (middle half), above 2.5 m a re-imaged rock measures ~0.8× | `benchmarks/repeat_pairs.py`, `benchmarks/results/repeat_pairs.json` |

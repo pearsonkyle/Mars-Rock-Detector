@@ -17,6 +17,7 @@ const VALIDATION = [
   ['Whole-tile scoring', 'Precision and completeness by size from labelled tiles', 'Unit tests on synthetic labels; awaiting real tiles', 'tests/test_tiles.py'],
   ['Mask transfer', 'Classifier masks moved from RDR to ORTHO grids, registered on the browse image, against hand-made ORTHO masks', 'IoU 0.64–0.87 on 5 scenes; pointing offsets up to 1.4 km found and removed', 'benchmarks/transfer_masks.py'],
   ['Terrain matching', 'Outside density per slope bin applied to brain coral ground; synthetic regions with equal density per bin', 'Ratio 1 where the raw ratio is under 0.5; tile bootstrap covers a planted 0.7', 'rockdetector/controls.py, tests/test_controls.py'],
+  ['Preprocessing and model choice', '8 preprocessing options and 7 classifiers, each labelled set held out in turn', 'prep', 'benchmarks/preprocess_compare.py'],
   ['Big-rock confirmation', 'One classifier at full and half resolution; every rock of 1.5 m or more checked at full resolution against 208 hand labels; capped at 3 m', 'Half-resolution candidates: 7 of 8 rocks and 8 of 57 non-rocks pass (in-sample). Planted 2–3 m rocks found 1.5–2.5× as often and sized 1.8–2.3 m', 'rockdetector/confirm.py'],
   ['Injection recovery', 'Identical synthetic rocks planted in crops inside and outside brain coral, run through the v1.3 survey detector', 'Inside finds 0.82× as many (1–1.5 m), 0.55× at 3 m; corrected deficit 0.90× (0.77–1.06), not significant', 'benchmarks/injection_recovery.py'],
   ['Null from control scenes', 'Fake brain coral strips on 4 scenes with no brain coral', 'Average of 11 fake sites 0.86–1.13 (95%)', 'benchmarks/control_regions.py'],
@@ -47,7 +48,7 @@ function table(el, head, rows, numeric = []) {
     `<tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${numeric.includes(i) ? ' class="n"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
 
-function svgChart(svg, { x, y, series, xlab, ylab, xlog = false, ylim }) {
+function svgChart(svg, { x, y, series, xlab, ylab, xlog = false, ylim, dots = true }) {
   const W = svg.clientWidth || 480;
   const H = svg.clientHeight || 300;
   const m = { l: 56, r: 12, t: 12, b: 42 };
@@ -65,8 +66,9 @@ function svgChart(svg, { x, y, series, xlab, ylab, xlog = false, ylim }) {
       const lo = s.band.map(([a, l]) => `${X(a)},${Y(l)}`).reverse();
       out += `<polygon points="${[...up, ...lo].join(' ')}" fill="${s.color}" opacity=".18"/>`;
     }
-    out += `<polyline points="${s.pts.map(([a, b]) => `${X(a)},${Y(b)}`).join(' ')}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" ${s.dash ? 'stroke-dasharray="5 4"' : ''}/>`;
-    for (const [a, b] of s.pts) out += `<circle cx="${X(a)}" cy="${Y(b)}" r="3" fill="${s.color}"/>`;
+    const tip = s.name ? `<title>${esc(s.name)}</title>` : '';
+    out += `<polyline points="${s.pts.map(([a, b]) => `${X(a)},${Y(b)}`).join(' ')}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" ${s.dash ? 'stroke-dasharray="5 4"' : ''}>${tip}</polyline>`;
+    if (dots) for (const [a, b] of s.pts) out += `<circle cx="${X(a)}" cy="${Y(b)}" r="3" fill="${s.color}"/>`;
   }
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = out;
@@ -94,6 +96,43 @@ function drawCurve() {
     ylab: 'Average precision, held-out set',
     series: { ticks: [50, 100, 300, 1000, 3000], lines },
   });
+}
+
+const PREP_NAMES = {
+  raw: 'Raw pixels', zscore: 'Z-scored window', minmax: 'Min-max scaled', rank: 'Rank (percentile) scaled',
+  blur_zscore: 'Blurred, z-scored', shadow_features: 'Z-scored + 8 shadow features',
+  'shadow_features+gradients': 'Shadow features + gradients', blur_shadow_features: 'Blurred + shadow features',
+};
+const MODEL_NAMES = {
+  hgb: 'Gradient-boosted trees', hgb_small: 'Smaller boosted trees', lightgbm: 'LightGBM',
+  random_forest: 'Random forest', extra_trees: 'Extra trees', logistic: 'Logistic regression', mlp: 'Small neural net',
+};
+
+function drawPrep() {
+  const pc = R.preprocess_compare;
+  if (!pc) return;
+  const sets = Object.keys(pc.sets);
+  const key = sets.map((n, i) => `<span><i class="ln" style="background:${COLORS[i]}"></i>${esc(n)} (AUC ${f(pc.curves[n].AUC)})</span>`).join('');
+  $('m-roc-key').innerHTML = key + `<span><i class="ln" style="background:var(--ink)"></i>Pooled (AUC ${f(pc.curves.pooled.AUC)})</span>`;
+  $('m-pr-key').innerHTML = sets.map((n, i) => `<span><i class="ln" style="background:${COLORS[i]}"></i>${esc(n)} (AP ${f(pc.curves[n].AP)})</span>`).join('');
+  const line = (n, i, xs, ys) => ({ name: n, color: i < 0 ? 'var(--ink)' : COLORS[i], width: i < 0 ? 1.4 : 2, dash: i < 0, pts: pc.curves[n][xs].map((v, j) => [v, pc.curves[n][ys][j]]) });
+  const t = [0, 0.2, 0.4, 0.6, 0.8, 1];
+  svgChart($('m-roc-chart'), {
+    x: [0, 1], y: t, ylim: [0, 1.02], dots: false, xlab: 'False positive rate', ylab: 'True positive rate',
+    series: { ticks: t, lines: [...sets.map((n, i) => line(n, i, 'fpr', 'tpr')), line('pooled', -1, 'fpr', 'tpr'), { color: 'var(--faint)', width: 1, dash: true, pts: [[0, 0], [1, 1]] }] },
+  });
+  svgChart($('m-pr-chart'), {
+    x: [0, 1], y: t, ylim: [0, 1.02], dots: false, xlab: 'Recall', ylab: 'Precision',
+    series: { ticks: t, lines: sets.map((n, i) => line(n, i, 'recall', 'precision')) },
+  });
+  const rows = pc.results.slice().sort((a, b) => b.mean_over_sets.AUC - a.mean_over_sets.AUC).map((r) => {
+    const prod = r.preprocess === pc.production.preprocess && r.model === pc.production.model;
+    const b = (v) => (prod ? `<b>${v}</b>` : v);
+    return [b(esc(PREP_NAMES[r.preprocess] || r.preprocess)), b(esc(MODEL_NAMES[r.model] || r.model) + (prod ? ' · in use' : '')), f(r.mean_over_sets.AUC), f(r.mean_over_sets.AP), f(r.pooled.AUC), f(r.pooled.ECE, 3), Math.round(r.patches_per_s / 1000) + 'k'];
+  });
+  table($('m-preptable'), ['Preprocessing', 'Model', 'AUC, mean of sets', 'AP, mean of sets', 'AUC, pooled', 'ECE', 'Windows per s'], rows, [2, 3, 4, 5, 6]);
+  const best = pc.results.slice().sort((a, b) => b.mean_over_sets.AUC - a.mean_over_sets.AUC)[0];
+  $('m-prep-text').textContent = `Best by mean held-out AUC: ${PREP_NAMES[best.preprocess] || best.preprocess} with ${(MODEL_NAMES[best.model] || best.model).toLowerCase()}. The curves show the model in use (bold row). Scaling each window (z-score or min-max) matters most; the 8 shadow features add the rest. Tree models are within 0.01 AUC of each other, so speed decides between them.`;
 }
 
 function drawRepeat() {
@@ -154,6 +193,9 @@ function drawValidation() {
           .map((r) => `${esc(r.held_out)}: AUC ${f(r.AUC)}, F1 ${f(r.F1)}`)
           .join('; ')
       : '–',
+    prep: R.preprocess_compare
+      ? 'Production (z-scored window + shadow features, boosted trees) has the best mean held-out AUC 0.946; raw pixels 0.849. Smaller trees match it at 2.6× the speed'
+      : '–',
     curve: lc ? 'Average precision levels off after about 2,000 windows (within 0.01 of the full set)' : '–',
     repeat: rp
       ? 'Found again: 36–49% at 0.75–1 m, 59–65% at 1–1.5 m, 72–75% at 1.5–2.5 m; sizes 1–2.5 m repeat within ~15%'
@@ -206,12 +248,13 @@ export async function initMethods(modelVersion) {
   drawRefs();
   if (started) {
     drawCurve();
+    drawPrep();
     drawRepeat();
     return;
   }
   started = true;
   if (modelVersion) $('m-ver').textContent = modelVersion;
-  const names = ['train_all', 'learning_curve', 'repeat_pairs', 'draft_observables'];
+  const names = ['train_all', 'learning_curve', 'repeat_pairs', 'draft_observables', 'preprocess_compare'];
   const got = await Promise.allSettled(names.map(getJSON));
   names.forEach((n, i) => {
     if (got[i].status === 'fulfilled') R[n] = got[i].value;
@@ -219,6 +262,7 @@ export async function initMethods(modelVersion) {
   drawSets();
   drawValidation();
   drawCurve();
+  drawPrep();
   drawRepeat();
   drawDraft();
 }

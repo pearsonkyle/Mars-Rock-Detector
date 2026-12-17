@@ -25,11 +25,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from compare_models import load_csv, load_pickles, scores  # noqa: E402
 
 from rockdetector.classifier import RockClassifier  # noqa: E402
-from rockdetector.training import labelled_patches, parse_label_csv  # noqa: E402
+from rockdetector.training import demo_label_patches, labelled_patches, parse_label_csv  # noqa: E402
 
 
 def load_sets(
-    training: Path, labels: str | None, candidates: str | None, tile_patches: str | None = None
+    training: Path,
+    labels: str | None,
+    candidates: str | None,
+    tile_patches: str | None = None,
+    demo_labels: list[str] | None = None,
 ) -> dict[str, tuple[np.ndarray, np.ndarray]]:
     sets = {
         "PSP_001410 train CSV": load_csv(training / "training_data_121.csv"),
@@ -45,6 +49,11 @@ def load_sets(
         with np.load(tile_patches) as t:
             if len(t["y"]):
                 sets["Whole-tile labels, ten scenes"] = (t["x"].astype(np.float32), t["y"])
+    for path in demo_labels or []:
+        with open(path) as fh:
+            x, y = demo_label_patches(json.load(fh))
+        if len(y):
+            sets[f"Browser demo labels ({Path(path).name})"] = (x, y)
     return sets
 
 
@@ -56,11 +65,12 @@ def main() -> None:
     ap.add_argument("--labels")
     ap.add_argument("--candidates")
     ap.add_argument("--tile-patches", help="patches from benchmarks/score_tiles.py")
+    ap.add_argument("--demo-labels", nargs="*", help="label files downloaded from web/index.html")
     ap.add_argument("--report")
     ap.add_argument("--seeds", type=int, default=3)
     args = ap.parse_args()
 
-    sets = load_sets(Path(args.training), args.labels, args.candidates, args.tile_patches)
+    sets = load_sets(Path(args.training), args.labels, args.candidates, args.tile_patches, args.demo_labels)
     current = RockClassifier.load(args.current)
     report: dict = {"sets": {k: {"n": int(len(y)), "rocks": int(y.sum())} for k, (_, y) in sets.items()}}
     rows = []

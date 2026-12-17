@@ -1,3 +1,3 @@
 """Rock shadow detection and analysis for HiRISE imagery."""
 
-__version__ = "1.3.0"
+__version__ = "1.4.0"
