@@ -3,7 +3,7 @@
 Is the brain coral rock deficit a detection effect? Brain coral is rougher,
 and a rough background can hide shadows. This plants identical synthetic
 rocks (rockdetector.injection) in 512 px crops that lie wholly inside or
-wholly outside the brain coral mask, runs the unchanged detector, and
+wholly outside the brain coral mask, runs the survey detector (v1.3 multiscale), and
 counts how many come back at each size.
 
     python benchmarks/injection_recovery.py --runs runs/ --out benchmarks/results/injection_recovery.json
@@ -32,11 +32,11 @@ from rockdetector.injection import (  # noqa: E402
     shadow_factor_from_rocks,
 )
 from rockdetector.labels import ImageGeometry  # noqa: E402
-from rockdetector.pipeline import find_rocks  # noqa: E402
+from rockdetector.pipeline import find_rocks_multiscale as find_rocks  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 CROP = 512
-SIZES_M = (0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5)
+SIZES_M = (0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0)
 CROPS_PER_REGION = 10
 SEP_PX = 34
 H_OVER_D = 0.5

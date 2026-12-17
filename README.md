@@ -53,7 +53,8 @@ How it works:
 3. **Seam-free tiling.** Tiles overlap by a halo wide enough for every filter and the largest shadow. Each shadow is kept by the tile that holds its centroid, so tiled and untiled runs give identical results (see `tests/test_tiling.py` and `tests/test_shadows.py`).
 4. **Shadows.** A shadow is a connected group of pixels more than 1 local standard deviation (15 px box) darker than its surroundings, within 2 px of a detection, with its darkest pixel more than 2 deviations below the mean (`--peak-sigma`). Groups longer than 2.5 times their width (trough shading, not rocks) are dropped.
 5. **Size.** Width across the sun direction is the diameter. Length along it, divided by tan(incidence), is the height. Pixel scale comes from each image's own `MAP_SCALE` rather than a fixed 0.3 m, and `analyze` counts rocks down to 3 px (`--min-px`, about 0.75 m at 0.25 m per pixel).
-6. **Terrain.** Rock positions are mapped to the DEM through both rasters' georeferencing. Relative elevation is the elevation minus a least-squares plane fitted in a 100 m box, computed for the whole DEM with box filters. Rock density is then reported per km² of terrain in each relative-elevation bin, inside and outside the brain coral mask, so the shape of the terrain itself cancels out.
+6. **One model for every size, up to 3 m (v1.3).** The 11 px window sees all of a shadow up to about 7 px across (1.75 m at 0.25 m per pixel). Bigger shadows are found by running the same classifier on a half-resolution copy of the image, where a big rock looks like a small one at full resolution. Brain coral trough shading also looks like a shadow at half resolution, so every detection of 1.5 m or more, from either pass, must be confirmed at full resolution: either the classifier fires strongly on it (peak probability ≥ 0.99) and most of its dark pixels touch a detection (≥ 85%), or its edge is sharp (it darkens within 2.6 px, where shading fades over several). Only confirmed big rocks replace the full-resolution fragments of their shadow, and rocks over 3 m are dropped. `detect --scales single` gives the v1.2 detector; the browser detector is single-scale.
+7. **Terrain.** Rock positions are mapped to the DEM through both rasters' georeferencing. Relative elevation is the elevation minus a least-squares plane fitted in a 100 m box, computed for the whole DEM with box filters. Rock density is then reported per km² of terrain in each relative-elevation bin, inside and outside the brain coral mask, so the shape of the terrain itself cancels out.
 
 Outputs of `detect`: `rocks.csv` (one row per rock: position, shadow size, contrast, diameter, height), `shadow_mask.png`, and `detect_meta.json` (geometry, parameters, timing). Outputs of `analyze`: `region_summary.csv` (density, median size, rocks per km² at 1 m and 2 m for each region), `size_frequency.csv` (cumulative and per-bin rocks per km²), `elevation_enrichment.csv`, `size_frequency.png` and `elevation_enrichment.png`.
 
@@ -97,27 +98,27 @@ python -m rockdetector train --labels rock_labels.csv --candidates labelling/can
 
 ### Results on the 13 brain coral scenes
 
-Rocks at least 3 px (about 0.75 m) across, per km², with each image's own scale and sun angle. 10.7 million rocks over 316 km² of brain coral and 378 km² of surrounding terrain; 3 hours for all 13 images on 4 cores.
+Rocks at least 3 px (about 0.75 m) across, per km², with each image's own scale and sun angle; detector v1.3 (multiscale, rocks up to 3 m). 8.6 million rocks over 316 km² of brain coral and 378 km² of surrounding terrain; 5 hours of detection for all 13 images on 4 cores (v1.2 took 3).
 
 | Scene | Brain coral rocks/km² | Outside rocks/km² | Ratio | Ridge ÷ trough, brain coral | Ridge ÷ trough, outside |
 | --- | --- | --- | --- | --- | --- |
-| ESP_016287_2205 | 23,670 | 31,937 | 0.74 | 1.73 | 1.03 |
-| ESP_028531_2205 | 7,689 | 19,054 | 0.40 | 0.77 | 0.84 |
-| ESP_033165_2195 | 11,238 | 10,141 | 1.11 | 1.37 | 0.95 |
-| ESP_033653_2225 | 15,634 | 28,215 | 0.55 | 1.61 | 1.09 |
-| ESP_035862_2195 | 6,350 | 13,339 | 0.48 | 1.12 | 0.83 |
-| ESP_035928_2195 | 6,659 | 13,016 | 0.51 | 1.00 | 0.79 |
-| ESP_046707_2220 | 6,954 | 13,989 | 0.50 | 1.86 | 0.71 |
-| ESP_055146_2220 | 6,597 | 14,402 | 0.46 | 1.60 | 0.70 |
-| ESP_062730_2210 | 11,734 | 22,863 | 0.51 | 0.79 | 0.98 |
-| PSP_001410_2210 | 16,999 | 27,312 | 0.62 | 1.75 | 1.04 |
-| ESP_035651_2210 (Amazonis) | 7,462 | 9,384 | 0.80 | 0.63 | 1.02 |
-| ESP_036884_2175 (Mamers Valles) | 5,073 | 10,550 | 0.48 | 1.33 | 1.05 |
-| ESP_061075_2195 (Arcadia) | 8,132 | 10,168 | 0.80 | 0.57 | 0.58 |
+| ESP_016287_2205 | 20,207 | 27,325 | 0.74 | 1.69 | 1.04 |
+| ESP_028531_2205 | 5,826 | 14,411 | 0.40 | 0.70 | 0.87 |
+| ESP_033165_2195 | 9,735 | 8,740 | 1.11 | 1.23 | 0.97 |
+| ESP_033653_2225 | 14,272 | 26,013 | 0.55 | 1.62 | 1.09 |
+| ESP_035862_2195 | 4,666 | 10,787 | 0.43 | 1.01 | 0.84 |
+| ESP_035928_2195 | 4,553 | 9,839 | 0.46 | 0.95 | 0.81 |
+| ESP_046707_2220 | 5,557 | 11,079 | 0.50 | 2.03 | 0.74 |
+| ESP_055146_2220 | 4,959 | 10,288 | 0.48 | 1.90 | 0.74 |
+| ESP_062730_2210 | 9,715 | 19,731 | 0.49 | 0.91 | 1.05 |
+| PSP_001410_2210 | 14,084 | 23,484 | 0.60 | 1.75 | 1.06 |
+| ESP_035651_2210 (Amazonis) | 5,500 | 7,374 | 0.75 | 0.59 | 0.99 |
+| ESP_036884_2175 (Mamers Valles) | 3,266 | 7,109 | 0.46 | 1.61 | 1.08 |
+| ESP_061075_2195 (Arcadia) | 6,237 | 7,922 | 0.79 | 0.52 | 0.55 |
 
-- **Fewer rocks in brain coral** in 12 of 13 scenes: 12,524 against 17,360 per km² overall (ratio 0.72). ESP_033165 is the exception.
-- **It is the brain coral, not the slope it sits on.** Matching outside density to brain coral's own mix of 100 m slope and local slope, brain coral holds 0.74× the rocks ≥ 1 m that the ground around it would (95% interval 0.63–0.87 across 11 independent sites; stereo pairs count once). 10 of 11 sites are below 1 (sign test p = 0.012; t-test on log ratios p = 0.002). Fake brain coral strips on 4 control scenes with no brain coral average 0.86–1.13 over 11 fake sites; a mean as low as 0.74 came up in fewer than 1 in 1,000 draws. Per-site intervals resample 1 km tiles. See `benchmarks/control_regions.py` and `benchmarks/results/control_regions.json`.
-- **Part of the deficit is detection.** Identical synthetic rocks planted in 10 crops inside and 10 outside brain coral per scene (`rockdetector/injection.py`, `benchmarks/injection_recovery.py`) come back 0.89× as often inside (1–1.5 m, 95% 0.73–1.09 across sites; from 0.53 to 1.42 by site). Dividing it out, brain coral holds **0.83× the rocks ≥ 1 m** of slope-matched ground (95% 0.70–0.97, t-test p = 0.027), and 7 of 11 sites are below 1. Without the unvetted Amazonis scene, 0.81× (0.68–0.96). Rocks of 2 m and more are rarely recovered (10–30%) and are measured small: the 15 px background window is too narrow for their shadows, so ratios at ≥ 2 m are unreliable until that is fixed.
+- **Fewer rocks in brain coral** in 12 of 13 scenes: 10,417 against 14,196 per km² overall (ratio 0.73). ESP_033165 is the exception.
+- **It is the brain coral, not the slope it sits on.** Matching outside density to brain coral's own mix of 100 m slope and local slope, brain coral holds 0.74× the rocks ≥ 1 m that the ground around it would (95% interval 0.64–0.87 across 11 independent sites; stereo pairs count once). 10 of 11 sites are below 1 (sign test p = 0.012; t-test on log ratios p = 0.002). Fake brain coral strips on 4 control scenes with no brain coral average 0.87–1.12 over 11 fake sites; a mean as low as 0.74 came up in fewer than 1 in 1,000 draws. Per-site intervals resample 1 km tiles. See `benchmarks/control_regions.py` and `benchmarks/results/control_regions.json`.
+- **Much of the deficit may be detection.** Identical synthetic rocks planted in 10 crops inside and 10 outside brain coral per scene (`rockdetector/injection.py`, `benchmarks/injection_recovery.py`, run with the v1.3 survey detector) come back 0.82× as often inside (1–1.5 m, 95% 0.67–1.02 across sites; from 0.53 to 1.55 by site), and less often the bigger they are (0.87× at 1 m, 0.81× at 1.5 m, 0.63× at 2 m, 0.55× at 3 m): brain coral's rough surface hides shadows. Dividing it out, brain coral holds **0.90× the rocks ≥ 1 m** of slope-matched ground (95% 0.77–1.06, t-test p = 0.18, 6 of 11 sites below 1), so a deficit beyond detection is not established. Without the unvetted Amazonis scene, 0.90× (0.76–1.08). With the v1.2 detector the same test gave 0.83× (0.70–0.97); v1.3 checks big rocks more strictly, and that check is harder to pass on rough ground. At ≥ 2 m the uncorrected matched ratio is 0.62× (0.49–0.78), close to the 0.55–0.63× recovery ratio there, so the big-rock deficit is mostly detection too.
 - **Ridges hold more rocks than troughs inside brain coral** in 8 of the 10 Mensae scenes, more strongly than outside, but not at two of the three new sites (Amazonis and Arcadia, ridge ÷ trough 0.63 and 0.57), so the ridge preference is not general. Ridge ÷ trough is rock density on ground more than 0.9 m above the local 100 m plane divided by density more than 0.9 m below it, so terrain shape cancels out. ESP_028531 and ESP_062730 show no ridge preference, the same sites the frost heave study flagged.
 - **Repeat images agree.** ESP_035862/ESP_035928 and ESP_046707/ESP_055146 are the same sites under different sun angles; their densities differ by 3 to 5%.
 - **Cross-check with the old outputs.** The share of brain coral rocks above the local plane matches the frost heave study's old-detector numbers within 4 points in 8 of 10 scenes (6 and 9 points in the other two) (`benchmarks/data/old_rock_sorting_per_image.csv`).
@@ -177,8 +178,9 @@ Every step has a check that anyone can rerun. Unit tests run with `pytest tests/
 | Cross-check with earlier outputs | Share of brain coral rocks above the local plane vs the old pipeline's outputs | Within 4 points in 8 of 10 scenes | `benchmarks/data/old_rock_sorting_per_image.csv` |
 | Mask transfer | Classifier masks moved from the RDR grid to the ORTHO grid, registered on the RDR browse image, against hand-made ORTHO masks | IoU 0.64–0.87 on 5 scenes; RDR pointing offsets up to 1.4 km found and removed | `benchmarks/transfer_masks.py`, `tests/test_labels.py` |
 | Terrain matching | Outside density per slope bin applied to brain coral ground, on synthetic regions with equal density per bin; tile bootstrap on a planted 0.7 | Matched ratio 1 where the raw ratio is under 0.5; the bootstrap interval covers 0.7 | `rockdetector/controls.py`, `tests/test_controls.py` |
-| Injection recovery | Synthetic rocks (lit half, shaded half and cast shadow, blurred like the camera, darkness from each scene's real rocks) planted inside and outside brain coral | Recovered and sized right on a real crop (unit test); inside ÷ outside recovery 0.89 across sites; large-rock ceiling found | `rockdetector/injection.py`, `tests/test_injection.py`, `benchmarks/results/injection_recovery.json` |
-| Null from control scenes | Fake brain coral strips (48% of a scene) on 4 scenes with no brain coral | Average of 11 fake sites within 0.86–1.13 (95%) | `benchmarks/control_regions.py` |
+| Injection recovery | Synthetic rocks (lit half, shaded half and cast shadow, blurred like the camera, darkness from each scene's real rocks) planted inside and outside brain coral | Recovered and sized right on a real crop (unit test); inside ÷ outside recovery 0.82 across sites with the v1.3 detector (0.89 with v1.2), falling to 0.55 at 3 m | `rockdetector/injection.py`, `tests/test_injection.py`, `benchmarks/results/injection_recovery.json` |
+| Big-rock confirmation | 208 hand-labelled candidates of 1.5 m and up from 13 brain coral scenes (18 rock, 166 not, 24 unsure); planted rocks of 1–3 m on 8 scenes | Half-resolution candidates: 7 of 8 rocks and 8 of 57 non-rocks pass (thresholds set on these labels, so in-sample). Full-resolution detections of 1.5 m and up: 7 of 9 rocks and 20 of 35 non-rocks pass. Planted 2–3 m rocks found 1.5–2.5× as often as v1.2 (still 10–32%) and measured 1.8–2.3 m instead of ~1.3 m; 97–98% of rocks under 1.5 m kept | `rockdetector/confirm.py`, `tests/test_confirm.py`, `benchmarks/big_rock_labels.py`, `benchmarks/results/big_rock_labels.json` |
+| Null from control scenes | Fake brain coral strips (48% of a scene) on 4 scenes with no brain coral | Average of 11 fake sites within 0.87–1.12 (95%) | `benchmarks/control_regions.py` |
 | Browser export | JSON model evaluated by the reference evaluator | Identical probabilities on the held-out patches | `tests/test_export.py` |
 | Browser detector | `web/detector.js` under Node on two real HiRISE crops with a no-data corner, against the Python pipeline | Identical rocks (201 of 201, 24 of 24), same sizes and probabilities | `tests/test_web_detector.py` |
 | Does more data help | Held-out average precision against training-set size, each set held out | Levels off after about 2,000 windows | `benchmarks/learning_curve.py`, `benchmarks/results/learning_curve.json` |

@@ -17,7 +17,8 @@ const VALIDATION = [
   ['Whole-tile scoring', 'Precision and completeness by size from labelled tiles', 'Unit tests on synthetic labels; awaiting real tiles', 'tests/test_tiles.py'],
   ['Mask transfer', 'Classifier masks moved from RDR to ORTHO grids, registered on the browse image, against hand-made ORTHO masks', 'IoU 0.64–0.87 on 5 scenes; pointing offsets up to 1.4 km found and removed', 'benchmarks/transfer_masks.py'],
   ['Terrain matching', 'Outside density per slope bin applied to brain coral ground; synthetic regions with equal density per bin', 'Ratio 1 where the raw ratio is under 0.5; tile bootstrap covers a planted 0.7', 'rockdetector/controls.py, tests/test_controls.py'],
-  ['Injection recovery', 'Identical synthetic rocks planted in crops inside and outside brain coral, detector unchanged', 'Inside finds 0.89× as many (1–1.5 m); corrected deficit 0.83× (0.70–0.97); rocks ≥ 2 m mostly missed', 'benchmarks/injection_recovery.py'],
+  ['Big-rock confirmation', 'One classifier at full and half resolution; every rock of 1.5 m or more checked at full resolution against 208 hand labels; capped at 3 m', 'Half-resolution candidates: 7 of 8 rocks and 8 of 57 non-rocks pass (in-sample). Planted 2–3 m rocks found 1.5–2.5× as often and sized 1.8–2.3 m', 'rockdetector/confirm.py'],
+  ['Injection recovery', 'Identical synthetic rocks planted in crops inside and outside brain coral, run through the v1.3 survey detector', 'Inside finds 0.82× as many (1–1.5 m), 0.55× at 3 m; corrected deficit 0.90× (0.77–1.06), not significant', 'benchmarks/injection_recovery.py'],
   ['Null from control scenes', 'Fake brain coral strips on 4 scenes with no brain coral', 'Average of 11 fake sites 0.86–1.13 (95%)', 'benchmarks/control_regions.py'],
   ['Cross-check with earlier outputs', 'Share of brain coral rocks above the local plane vs the old pipeline', 'Within 4 points in 8 of 10 scenes', 'benchmarks/data/old_rock_sorting_per_image.csv'],
 ];
