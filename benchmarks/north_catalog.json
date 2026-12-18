@@ -1,0 +1,47 @@
+{
+ "ESP_079228_2240": {
+  "dem": "https://www.uahirise.org/PDS/DTM/ESP/ORB_079200_079299/ESP_079228_2240_ESP_079716_2240/DTEEC_079228_2240_079716_2240_A01.IMG",
+  "dtm_dir": "https://www.uahirise.org/PDS/DTM/ESP/ORB_079200_079299/ESP_079228_2240_ESP_079716_2240/",
+  "ortho": "https://www.uahirise.org/PDS/DTM/ESP/ORB_079200_079299/ESP_079228_2240_ESP_079716_2240/ESP_079228_2240_RED_A_01_ORTHO.JP2",
+  "ortho_lbl": "https://www.uahirise.org/PDS/DTM/ESP/ORB_079200_079299/ESP_079228_2240_ESP_079716_2240/ESP_079228_2240_RED_A_01_ORTHO.LBL",
+  "rdr_lbl": "https://hirise-pds.lpl.arizona.edu/PDS/RDR/ESP/ORB_079200_079299/ESP_079228_2240/ESP_079228_2240_RED.LBL",
+  "browse": "https://hirise-pds.lpl.arizona.edu/PDS/EXTRAS/RDR/ESP/ORB_079200_079299/ESP_079228_2240/ESP_079228_2240_RED.browse.jpg",
+  "title": "brain coral candidate 43-50N (classifier-flagged, not vetted)"
+ },
+ "ESP_026787_2240": {
+  "dem": "https://www.uahirise.org/PDS/DTM/ESP/ORB_026700_026799/ESP_026787_2240_ESP_026853_2240/DTEEC_026787_2240_026853_2240_A01.IMG",
+  "dtm_dir": "https://www.uahirise.org/PDS/DTM/ESP/ORB_026700_026799/ESP_026787_2240_ESP_026853_2240/",
+  "ortho": "https://www.uahirise.org/PDS/DTM/ESP/ORB_026700_026799/ESP_026787_2240_ESP_026853_2240/ESP_026787_2240_RED_A_01_ORTHO.JP2",
+  "ortho_lbl": "https://www.uahirise.org/PDS/DTM/ESP/ORB_026700_026799/ESP_026787_2240_ESP_026853_2240/ESP_026787_2240_RED_A_01_ORTHO.LBL",
+  "rdr_lbl": "https://hirise-pds.lpl.arizona.edu/PDS/RDR/ESP/ORB_026700_026799/ESP_026787_2240/ESP_026787_2240_RED.LBL",
+  "browse": "https://hirise-pds.lpl.arizona.edu/PDS/EXTRAS/RDR/ESP/ORB_026700_026799/ESP_026787_2240/ESP_026787_2240_RED.browse.jpg",
+  "title": "brain coral candidate 43-50N (classifier-flagged, not vetted)"
+ },
+ "ESP_078954_2240": {
+  "dem": "https://www.uahirise.org/PDS/DTM/ESP/ORB_079000_079099/ESP_079099_2240_ESP_078954_2240/DTEEC_079099_2240_078954_2240_A01.IMG",
+  "dtm_dir": "https://www.uahirise.org/PDS/DTM/ESP/ORB_079000_079099/ESP_079099_2240_ESP_078954_2240/",
+  "ortho": "https://www.uahirise.org/PDS/DTM/ESP/ORB_079000_079099/ESP_079099_2240_ESP_078954_2240/ESP_078954_2240_RED_A_01_ORTHO.JP2",
+  "ortho_lbl": "https://www.uahirise.org/PDS/DTM/ESP/ORB_079000_079099/ESP_079099_2240_ESP_078954_2240/ESP_078954_2240_RED_A_01_ORTHO.LBL",
+  "rdr_lbl": "https://hirise-pds.lpl.arizona.edu/PDS/RDR/ESP/ORB_078900_078999/ESP_078954_2240/ESP_078954_2240_RED.LBL",
+  "browse": "https://hirise-pds.lpl.arizona.edu/PDS/EXTRAS/RDR/ESP/ORB_078900_078999/ESP_078954_2240/ESP_078954_2240_RED.browse.jpg",
+  "title": "brain coral candidate 43-50N (classifier-flagged, not vetted)"
+ },
+ "ESP_054060_2265": {
+  "dem": "https://www.uahirise.org/PDS/DTM/ESP/ORB_054000_054099/ESP_054060_2265_ESP_054126_2265/DTEEC_054060_2265_054126_2265_A01.IMG",
+  "dtm_dir": "https://www.uahirise.org/PDS/DTM/ESP/ORB_054000_054099/ESP_054060_2265_ESP_054126_2265/",
+  "ortho": "https://www.uahirise.org/PDS/DTM/ESP/ORB_054000_054099/ESP_054060_2265_ESP_054126_2265/ESP_054060_2265_RED_A_01_ORTHO.JP2",
+  "ortho_lbl": "https://www.uahirise.org/PDS/DTM/ESP/ORB_054000_054099/ESP_054060_2265_ESP_054126_2265/ESP_054060_2265_RED_A_01_ORTHO.LBL",
+  "rdr_lbl": "https://hirise-pds.lpl.arizona.edu/PDS/RDR/ESP/ORB_054000_054099/ESP_054060_2265/ESP_054060_2265_RED.LBL",
+  "browse": "https://hirise-pds.lpl.arizona.edu/PDS/EXTRAS/RDR/ESP/ORB_054000_054099/ESP_054060_2265/ESP_054060_2265_RED.browse.jpg",
+  "title": "brain coral candidate 43-50N (classifier-flagged, not vetted)"
+ },
+ "ESP_026743_2305": {
+  "dem": "https://www.uahirise.org/PDS/DTM/ESP/ORB_026700_026799/ESP_026743_2305_ESP_026664_2305/DTEEC_026743_2305_026664_2305_A01.IMG",
+  "dtm_dir": "https://www.uahirise.org/PDS/DTM/ESP/ORB_026700_026799/ESP_026743_2305_ESP_026664_2305/",
+  "ortho": "https://www.uahirise.org/PDS/DTM/ESP/ORB_026700_026799/ESP_026743_2305_ESP_026664_2305/ESP_026743_2305_RED_A_01_ORTHO.JP2",
+  "ortho_lbl": "https://www.uahirise.org/PDS/DTM/ESP/ORB_026700_026799/ESP_026743_2305_ESP_026664_2305/ESP_026743_2305_RED_A_01_ORTHO.LBL",
+  "rdr_lbl": "https://hirise-pds.lpl.arizona.edu/PDS/RDR/ESP/ORB_026700_026799/ESP_026743_2305/ESP_026743_2305_RED.LBL",
+  "browse": "https://hirise-pds.lpl.arizona.edu/PDS/EXTRAS/RDR/ESP/ORB_026700_026799/ESP_026743_2305/ESP_026743_2305_RED.browse.jpg",
+  "title": "brain coral candidate 43-50N (classifier-flagged, not vetted)"
+ }
+}
