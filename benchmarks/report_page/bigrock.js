@@ -4,6 +4,19 @@ const $ = (id) => document.getElementById(id);
 const LOCAL = 'rockdetector.bigRockLabels.v1';
 const VERDICTS = ['rock', 'not', 'unsure'];
 
+const BATCHES = {
+  review: {
+    dir: 'label/review',
+    h1: 'Is this a rock?',
+    lead: 'New candidates from all 17 scenes (13 with brain coral, 4 controls), none shown before. Each scene gives four kinds: detections the model barely accepted (probability 0.5 to 0.7), big rocks that nearly failed the full-resolution check, random accepted rocks (for an honest precision estimate), and shadows it just rejected (0.25 to 0.5, for what it misses). Each takes a few seconds.',
+  },
+  big: {
+    dir: 'label/big',
+    h1: 'Is this a big rock?',
+    lead: 'The first batch: 208 big-rock candidates (1.75 m and up) from the full-, half- and quarter-resolution passes, already labelled. These trained the full-resolution confirmation of big rocks.',
+  },
+};
+let batch = 'review';
 let M = null;
 let at = 0;
 let labels = {}; // id -> {v: 'rock'|'not'|'unsure', d: measured diameter override m|null}
@@ -34,7 +47,7 @@ async function saveShared(id) {
 
 function progress() {
   const n = M.candidates.length;
-  const vals = Object.values(labels);
+  const vals = M.candidates.map((q) => labels[q.id]).filter(Boolean);
   const c = (v) => vals.filter((x) => x.v === v).length;
   $('b-prog').innerHTML = [
     ['Labelled', `${vals.length} of ${n}`],
@@ -118,6 +131,7 @@ function draw() {
   const where = c.inside ? 'inside brain coral' : 'outside brain coral';
   $('b-title').textContent = `${at + 1} / ${M.candidates.length} · ${c.scene} · ${where}`;
   $('b-kv').innerHTML = [
+    ...(c.reason ? [['Why shown', c.reason], ['Detector probability', c.prob.toFixed(2)]] : []),
     ['Detector size', `${c.diameter_m.toFixed(2)} m`],
     ['Found at', c.level === 1 ? 'full resolution' : c.level === 2 ? 'half resolution' : 'quarter resolution'],
     ['Sun', `${c.incidence_deg.toFixed(0)}° from vertical`],
@@ -133,14 +147,14 @@ async function open(i) {
   at = Math.max(0, Math.min(M.candidates.length - 1, i));
   const c = cand();
   chip = new Image();
-  chip.src = `label/big/chips/${c.id}.png`;
+  chip.src = `${BATCHES[batch].dir}/chips/${c.id}.png`;
   await chip.decode().catch(() => {});
   draw();
 }
 
 async function verdict(v) {
   const c = cand();
-  labels[c.id] = { v, scene: c.scene, row: c.row, col: c.col, level: c.level, diameter_m: c.diameter_m };
+  labels[c.id] = { v, scene: c.scene, row: c.row, col: c.col, level: c.level, diameter_m: c.diameter_m, batch, reason: c.reason || null, prob: c.prob ?? null };
   saveLocal();
   draw();
   await saveShared(c.id);
@@ -150,8 +164,9 @@ async function verdict(v) {
 }
 
 async function exportJson() {
-  const body = JSON.stringify({ candidates: 'label/big/candidates.json', labels }, null, 1);
-  const name = `big_rock_labels_${new Date().toISOString().slice(0, 10)}.json`;
+  const mine = Object.fromEntries(M.candidates.filter((q) => labels[q.id]).map((q) => [q.id, labels[q.id]]));
+  const body = JSON.stringify({ candidates: `${BATCHES[batch].dir}/candidates.json`, labels: mine }, null, 1);
+  const name = `${batch === 'big' ? 'big_rock' : 'review_rock'}_labels_${new Date().toISOString().slice(0, 10)}.json`;
   if (dl) {
     try {
       await dl.save({ filename: name, mimeType: 'application/json', data: body });
@@ -167,22 +182,31 @@ async function exportJson() {
 }
 
 let started = false;
-export async function initBigRock() {
-  if (started) return;
-  started = true;
+let loaded = null;
+export async function initBigRock(which = 'review') {
+  if (!BATCHES[which]) which = 'review';
+  if (loaded === which) return;
+  batch = which;
+  loaded = which;
+  $('b-h1').textContent = BATCHES[which].h1;
+  $('b-lead').textContent = BATCHES[which].lead;
   try {
-    M = await (await fetch('label/big/candidates.json')).json();
+    M = await (await fetch(`${BATCHES[which].dir}/candidates.json`)).json();
   } catch (e) {
     $('b-title').textContent = 'Could not load the candidates.';
     return;
   }
-  try {
-    labels = JSON.parse(localStorage.getItem(LOCAL) || '{}');
-  } catch (e) {
-    labels = {};
+  if (!started) {
+    try {
+      labels = JSON.parse(localStorage.getItem(LOCAL) || '{}');
+    } catch (e) {
+      labels = {};
+    }
   }
   const first = M.candidates.findIndex((q) => !labels[q.id]);
   await open(first >= 0 ? first : 0);
+  if (started) return;
+  started = true;
   for (const v of VERDICTS) $(`b-${v}`).onclick = () => verdict(v);
   $('b-prev').onclick = () => open(at - 1);
   $('b-next').onclick = () => open(at + 1);

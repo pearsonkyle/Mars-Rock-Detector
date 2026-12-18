@@ -1,10 +1,10 @@
 <main class="tabpanel" id="p-label" data-tab="label" hidden>
 <section class="band" style="padding-bottom:0"><div class="wrap">
-<div class="seg" role="group" aria-label="Labelling mode"><button id="lm-big" aria-pressed="true">Big rocks (quick)</button><button id="lm-tiles" aria-pressed="false">Whole tiles</button></div>
+<div class="seg" role="group" aria-label="Labelling mode"><button id="lm-review" aria-pressed="true">New rocks to review</button><button id="lm-big" aria-pressed="false">Big rocks</button><button id="lm-tiles" aria-pressed="false">Whole tiles</button></div>
 </div></section>
 <section class="band" id="l-big"><div class="wrap">
-<h1>Is this a big rock?</h1>
-<p class="lead">The detector misses most rocks wider than about 1.75 m, because its 11-pixel window sees only part of their shadow. Running it on half- and quarter-size copies of the image finds them, but it also calls the dark shading in brain coral troughs boulders. Your answers here train a classifier that can tell the two apart. There are 208 candidates from all 13 scenes. Each takes a few seconds.</p>
+<h1 id="b-h1">Is this a rock?</h1>
+<p class="lead" id="b-lead"></p>
 <div style="height:4px;background:var(--rule);margin:8px 0 12px"><div id="b-bar" style="height:4px;background:var(--ok);width:0"></div></div>
 <div class="kv" id="b-prog"></div>
 <div class="plate" style="margin-top:12px">
@@ -84,17 +84,17 @@
 </div></section>
 <script type="module">
 import { initBigRock } from './bigrock.js';
+let mode = 'review';
 const setMode = (m) => {
-  document.getElementById('l-big').hidden = m !== 'big';
+  mode = m;
+  document.getElementById('l-big').hidden = m === 'tiles';
   document.getElementById('l-tiles').hidden = m !== 'tiles';
-  document.getElementById('lm-big').setAttribute('aria-pressed', m === 'big');
-  document.getElementById('lm-tiles').setAttribute('aria-pressed', m === 'tiles');
-  if (m === 'big') initBigRock();
-  if (m === 'tiles') window.dispatchEvent(new CustomEvent('tabshown', { detail: 'label' }));
+  for (const k of ['review', 'big', 'tiles']) document.getElementById(`lm-${k}`).setAttribute('aria-pressed', m === k);
+  if (m !== 'tiles') initBigRock(m);
+  else window.dispatchEvent(new CustomEvent('tabshown', { detail: 'label' }));
 };
-document.getElementById('lm-big').onclick = () => setMode('big');
-document.getElementById('lm-tiles').onclick = () => setMode('tiles');
-window.addEventListener('tabshown', (e) => { if (e.detail === 'label' && !document.getElementById('l-big').hidden) initBigRock(); });
-if (!document.getElementById('p-label').hidden) initBigRock();
+for (const k of ['review', 'big', 'tiles']) document.getElementById(`lm-${k}`).onclick = () => setMode(k);
+window.addEventListener('tabshown', (e) => { if (e.detail === 'label' && mode !== 'tiles') initBigRock(mode); });
+if (!document.getElementById('p-label').hidden) initBigRock(mode);
 </script>
 </main>
