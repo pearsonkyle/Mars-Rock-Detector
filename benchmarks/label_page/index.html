@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rock candidate labelling</title>
+<meta name="claude:search" content="A labelling page for HiRISE rock candidates from ten brain coral scenes. Each 33 by 33 pixel crop is shown enlarged with the candidate ringed and the sun direction marked; the labeller marks it rock, not a rock or unsure with buttons or the keys 1, 2 and 3. Labels are saved to the page's database and can be downloaded as CSV for retraining the classifier.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8e9ec);--mute:light-dark(#5b606b,#9aa0aa);--rule:light-dark(#d9dbe0,#2a2f38);--panel:light-dark(#f4f5f7,#161a21);--rock:light-dark(#c1121f,#ff5a63);--not:light-dark(#0b4f8a,#5aa6ee);--uns:light-dark(#8a6d00,#e0b93a)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.05;margin:0 0 12px}
+p{margin:0 0 12px;max-width:70ch}
+.note{color:var(--mute);font-size:14px}
+.bar{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--rule);padding:10px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select,button{font:inherit;font-size:15px;min-height:44px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);padding:0 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prog{flex:1 1 220px;font-size:14px;color:var(--mute)}
+.prog .track{height:8px;background:var(--panel);border-radius:4px;overflow:hidden;display:flex;margin-top:4px}
+.prog .track i{display:block;height:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:16px}
+.card{border:2px solid var(--rule);border-radius:6px;padding:8px;background:var(--panel);outline:none}
+.card:focus-visible,.card.cur{border-color:var(--ink)}
+.card canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;display:block;border-radius:3px;background:#000}
+.card .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:4px 0}
+.card .btns{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.card .btns button{min-height:40px;padding:0;font-size:13px}
+.card[data-l=rock]{border-color:var(--rock)}.card[data-l=not]{border-color:var(--not)}.card[data-l=unsure]{border-color:var(--uns)}
+.card button.rock[aria-pressed=true]{background:var(--rock);border-color:var(--rock);color:#fff}
+.card button.not[aria-pressed=true]{background:var(--not);border-color:var(--not);color:#fff}
+.card button.unsure[aria-pressed=true]{background:var(--uns);border-color:var(--uns);color:#fff}
+.status{font-size:14px;color:var(--mute);margin-top:10px}
+kbd{font-family:ui-monospace,monospace;font-size:13px;border:1px solid var(--rule);border-radius:3px;padding:0 5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Label rock candidates</h1>
+<p>Each tile is 33 by 33 pixels of a HiRISE image, about 8 m across. The ring marks the candidate the classifier is unsure about or thinks is a rock. A rock shows a bright sunlit face toward the arrow's tail and a dark shadow on the side the arrow points to. Mark each one <b>Rock</b>, <b>Not</b> a rock, or <b>Unsure</b>.</p>
+<p class="note">Keys: <kbd>1</kbd> rock, <kbd>2</kbd> not, <kbd>3</kbd> unsure, then the next tile gets focus; arrow keys move. The classifier's score is hidden so it does not sway the label. Labels save as you go and feed the next training run.</p>
+<div class="bar">
+<label class="note" for="scene">Scene</label><select id="scene"><option value="">All scenes</option></select>
+<button id="f-open" aria-pressed="true">Unlabelled</button><button id="f-all" aria-pressed="false">All</button>
+<button id="stretch" aria-pressed="true">Contrast stretch</button>
+<button id="csv">Download CSV</button>
+<div class="prog"><span id="ptext">Loading…</span><div class="track"><i id="p-rock" style="background:var(--rock)"></i><i id="p-not" style="background:var(--not)"></i><i id="p-uns" style="background:var(--uns)"></i></div></div>
+</div>
+<div class="status" id="status"></div>
+<div class="grid" id="grid"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const LABELS=['rock','not','unsure'],NAMES={rock:'Rock',not:'Not',unsure:'Unsure'};
+let M=null,sprites={},labels=new Map(),db=null,view=[],scene='',onlyOpen=true,stretch=true;
+const docId=it=>`${it.scene}_${it.row}_${it.col}`;
+const LS='rock-labels-v1';
+
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify([...labels]))}catch(e){}}
+function loadLocal(){try{for(const [k,v] of JSON.parse(localStorage.getItem(LS)||'[]'))if(LABELS.includes(v))labels.set(k,v)}catch(e){}}
+
+function progress(){
+ const n=M.items.length,c={rock:0,not:0,unsure:0};for(const it of M.items){const l=labels.get(docId(it));if(l)c[l]++}
+ const done=c.rock+c.not+c.unsure;
+ $('ptext').textContent=`${done} of ${n} labelled: ${c.rock} rock, ${c.not} not, ${c.unsure} unsure`;
+ $('p-rock').style.width=100*c.rock/n+'%';$('p-not').style.width=100*c.not/n+'%';$('p-uns').style.width=100*c.unsure/n+'%';
+}
+
+function draw(cv,it){
+ const img=sprites[it.scene];if(!img)return;const S=M.context,cols=M.cols;
+ const r=Math.floor(it.sprite/cols),c=it.sprite%cols;
+ const t=document.createElement('canvas');t.width=t.height=S;const tx=t.getContext('2d');
+ tx.drawImage(img,c*S,r*S,S,S,0,0,S,S);
+ if(stretch){const d=tx.getImageData(0,0,S,S),a=d.data;let lo=255,hi=0;
+  const v=[];for(let i=0;i<a.length;i+=4)v.push(a[i]);v.sort((x,y)=>x-y);lo=v[Math.floor(v.length*.01)];hi=v[Math.floor(v.length*.99)];
+  const k=255/Math.max(1,hi-lo);for(let i=0;i<a.length;i+=4){const g=Math.max(0,Math.min(255,(a[i]-lo)*k));a[i]=a[i+1]=a[i+2]=g}tx.putImageData(d,0,0)}
+ const Z=6;cv.width=cv.height=S*Z;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(t,0,0,S*Z,S*Z);
+ const m=S*Z/2;x.strokeStyle='#f5c400';x.lineWidth=2;x.beginPath();x.arc(m,m,6.5*Z,0,7);x.stroke();
+ const g=M.scenes[it.scene];if(g){const a=(g.azimuth+180)*Math.PI/180,L=16,ox=S*Z-26,oy=26,dx=Math.cos(a),dy=Math.sin(a);
+  x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.arc(ox,oy,21,0,7);x.fill();x.strokeStyle='#fff';x.fillStyle='#fff';x.lineWidth=2.5;
+  x.beginPath();x.moveTo(ox-dx*L,oy-dy*L);x.lineTo(ox+dx*L*.6,oy+dy*L*.6);x.stroke();
+  x.beginPath();x.moveTo(ox+dx*L,oy+dy*L);x.lineTo(ox+dx*L*.4-dy*7,oy+dy*L*.4+dx*7);x.lineTo(ox+dx*L*.4+dy*7,oy+dy*L*.4-dx*7);x.closePath();x.fill();}
+}
+
+function card(it,i){
+ const el=document.createElement('div');el.className='card';el.tabIndex=0;el.dataset.i=i;
+ const l=labels.get(docId(it));if(l)el.dataset.l=l;
+ const cv=document.createElement('canvas');cv.setAttribute('role','img');cv.setAttribute('aria-label',`Candidate in ${it.scene} at row ${it.row}, column ${it.col}`);
+ const meta=document.createElement('div');meta.className='meta';
+ const a=document.createElement('span');a.textContent=it.scene.slice(0,10);const b=document.createElement('span');b.textContent=it.inside==null?'':(it.inside?'brain coral':'outside');meta.append(a,b);
+ const btns=document.createElement('div');btns.className='btns';
+ for(const k of LABELS){const bt=document.createElement('button');bt.className=k;bt.textContent=NAMES[k];bt.setAttribute('aria-pressed',l===k);bt.onclick=e=>{e.stopPropagation();setLabel(it,k,el)};btns.append(bt)}
+ el.append(cv,meta,btns);draw(cv,it);return el;
+}
+
+async function setLabel(it,k,el,advance){
+ const id=docId(it);const prev=labels.get(id);const next=prev===k?null:k;
+ if(next)labels.set(id,next);else labels.delete(id);saveLocal();
+ if(next)el.dataset.l=next;else delete el.dataset.l;
+ for(const b of el.querySelectorAll('button'))b.setAttribute('aria-pressed',b.classList.contains(next));
+ progress();
+ if(advance){const n=el.nextElementSibling;if(n)n.focus()}
+ if(db){try{const ref=db.doc('labels/'+id);if(next)await ref.set({label:next,scene:it.scene,row:it.row,col:it.col,at:Date.now()});else await ref.delete();$('status').textContent=''}
+  catch(e){$('status').textContent='Saving to the shared store failed, so labels are kept in this browser only. Download the CSV to keep them.'}}
+}
+
+function render(){
+ view=M.items.map((it,i)=>[it,i]).filter(([it])=>(!scene||it.scene===scene)&&(!onlyOpen||!labels.has(docId(it))));
+ const g=$('grid');g.replaceChildren(...view.map(([it,i])=>card(it,i)));
+ if(!view.length){const p=document.createElement('p');p.className='note';p.textContent=onlyOpen?'Every candidate in this view is labelled. Pick All to review them.':'No candidates.';g.append(p)}
+}
+
+$('grid').addEventListener('keydown',e=>{
+ const el=e.target.closest('.card');if(!el)return;const it=M.items[+el.dataset.i];
+ const k={'1':'rock','2':'not','3':'unsure'}[e.key];
+ if(k){e.preventDefault();setLabel(it,k,el,true);return}
+ const cols=getComputedStyle($('grid')).gridTemplateColumns.split(' ').length;
+ const mv={ArrowRight:1,ArrowLeft:-1,ArrowDown:cols,ArrowUp:-cols}[e.key];
+ if(mv){e.preventDefault();const cs=[...$('grid').children];const j=cs.indexOf(el)+mv;if(cs[j])cs[j].focus()}
+});
+$('scene').onchange=e=>{scene=e.target.value;render()};
+$('f-open').onclick=()=>{onlyOpen=true;$('f-open').setAttribute('aria-pressed',true);$('f-all').setAttribute('aria-pressed',false);render()};
+$('f-all').onclick=()=>{onlyOpen=false;$('f-open').setAttribute('aria-pressed',false);$('f-all').setAttribute('aria-pressed',true);render()};
+$('stretch').onclick=()=>{stretch=!stretch;$('stretch').setAttribute('aria-pressed',stretch);render()};
+let dl=null;
+$('csv').onclick=async()=>{
+ const rows=['scene,row,col,label'];for(const it of M.items){const l=labels.get(docId(it));if(l)rows.push(`${it.scene},${it.row},${it.col},${l}`)}
+ const data=rows.join('\n')+'\n';
+ if(dl){try{await dl.save({filename:'rock_labels.csv',data})}catch(e){$('status').textContent='The download was not saved.'}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download='rock_labels.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+
+(async()=>{
+ try{M=await (await fetch('manifest.json')).json()}catch(e){$('ptext').textContent='Could not load the candidate list.';return}
+ // deterministic shuffle so the probability strata are mixed on screen
+ let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=M.items.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[M.items[i],M.items[j]]=[M.items[j],M.items[i]]}
+ const sc=[...new Set(M.items.map(it=>it.scene))].sort();
+ for(const n of sc){const o=document.createElement('option');o.value=n;o.textContent=n;$('scene').append(o)}
+ await Promise.all(sc.map(n=>new Promise(res=>{const im=new Image();im.onload=()=>{sprites[n]=im;res()};im.onerror=res;im.src=`sprites/${n}.webp`})));
+ loadLocal();progress();render();
+ if(window.claude?.use){
+  window.claude.use('downloads').then(d=>{dl=d;if(!d)$('csv').hidden=true}).catch(()=>{$('csv').hidden=true});
+  const timer=setTimeout(()=>{$('status').textContent='The shared store did not answer, so labels are kept in this browser for now.'},10000);
+  try{db=await window.claude.use('db');clearTimeout(timer);
+   if(!db){$('status').textContent='Sign in to save labels to the shared store; until then they stay in this browser.';return}
+   const snap=await db.collection('labels').get();
+   for(const d of snap.docs){const v=d.data();if(LABELS.includes(v.label))labels.set(d.id,v.label)}
+   saveLocal();progress();render();$('status').textContent='';
+  }catch(e){clearTimeout(timer);$('status').textContent='Could not read the shared store, so labels are kept in this browser.'}
+ }
+})();
+</script>
+</body>
+</html>

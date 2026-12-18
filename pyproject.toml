@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rockdetector"
+version = "1.5.0"
+description = "Rock shadow detection and brain coral terrain analysis for HiRISE imagery"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy",
+    "scipy",
+    "pandas",
+    "scikit-learn>=1.2",
+    "joblib",
+    "matplotlib",
+    "opencv-python-headless",
+    "glymur",
+    "rasterio",
+    "affine",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+rockdetector = "rockdetector.cli:main"
+
+[tool.setuptools]
+packages = ["rockdetector"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py39"
+extend-exclude = [
+    "eval_rock.py", "label_maker.py", "trainer.py", "make_csv.py", "combine_csv.py",
+    "mask2dem.py", "mask2density.py", "compare_elevations.py", "compare_gradients.py",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

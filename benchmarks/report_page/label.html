@@ -1,0 +1,100 @@
+<main class="tabpanel" id="p-label" data-tab="label" hidden>
+<section class="band" style="padding-bottom:0"><div class="wrap">
+<div class="seg" role="group" aria-label="Labelling mode"><button id="lm-small" aria-pressed="true">Small rocks</button><button id="lm-review" aria-pressed="false">New rocks to review</button><button id="lm-big" aria-pressed="false">Big rocks</button><button id="lm-tiles" aria-pressed="false">Whole tiles</button></div>
+</div></section>
+<section class="band" id="l-big"><div class="wrap">
+<h1 id="b-h1">Is this a rock?</h1>
+<p class="lead" id="b-lead"></p>
+<div style="height:4px;background:var(--rule);margin:8px 0 12px"><div id="b-bar" style="height:4px;background:var(--ok);width:0"></div></div>
+<div class="kv" id="b-prog"></div>
+<div class="plate" style="margin-top:12px">
+<div>
+<div class="ctl">
+<button class="nav" id="b-prev" aria-label="Previous candidate">‹</button>
+<span class="note mono" id="b-title"></span>
+<button class="nav" id="b-next" aria-label="Next candidate">›</button>
+</div>
+<div class="ctl">
+<button class="btn primary" id="b-rock" type="button">Rock (R)</button>
+<button class="btn" id="b-not" type="button">Not a rock (N)</button>
+<button class="btn" id="b-unsure" type="button">Unsure (U)</button>
+</div>
+<div style="max-width:520px"><canvas id="b-canvas" width="640" height="640" style="width:100%;display:block;border:1px solid var(--rule2);image-rendering:pixelated" aria-label="Candidate to label"></canvas></div>
+<div class="ctl">
+<label class="tog"><input type="checkbox" id="b-stretch" checked> Stretch contrast (S)</label>
+<label class="tog"><input type="checkbox" id="b-show" checked> Show circle (H)</label>
+<label class="tog">Zoom <select id="b-zoom"><option value="2">2×</option><option value="4" selected>4×</option></select></label>
+</div>
+</div>
+<aside class="side">
+<h3 style="margin-top:0">How to label</h3>
+<ul>
+<li>The circle marks what the detector thinks is one rock, at the size it measured. Judge the thing in the circle.</li>
+<li><b>Rock</b> (R or 1): a compact boulder with a bright side facing the sun arrow (the yellow dot) and a dark shadow on the far side. A cluster of touching boulders counts as a rock.</li>
+<li><b>Not a rock</b> (N or 2): trough or ridge shading, a pit, a dark patch with no bright side, or empty ground.</li>
+<li><b>Unsure</b> (U or 3): you can't tell. Unsure answers are left out of training.</li>
+<li>Answering moves to the next unlabelled candidate. ‹ › (arrow keys) step without answering.</li>
+</ul>
+<h3>Saved where</h3>
+<p class="note" id="b-store">Labels are kept in this browser.</p>
+<div class="ctl"><button class="btn" id="b-export" type="button">Download labels (JSON)</button></div>
+<h3>This candidate</h3>
+<div class="kv" id="b-kv"></div>
+</aside>
+</div>
+</div></section>
+<section class="band" id="l-tiles" hidden><div class="wrap">
+<h1>Label rocks on whole tiles</h1>
+<p class="lead">Each tile is 48 m across, cut at random from the first ten scenes, half inside brain coral and half outside. The detector's rocks are already drawn. Check every one, and mark any rock it missed. A finished tile tells us both how many detections are wrong and how many real rocks were missed at each size. Labels on single patches cannot measure the second.</p>
+<div class="kv" id="l-prog"></div>
+<div class="plate" style="margin-top:12px">
+<div>
+<div class="ctl">
+<button class="nav" id="l-prev" aria-label="Previous tile">‹</button>
+<span class="note mono" id="l-title"></span>
+<button class="nav" id="l-next" aria-label="Next tile">›</button>
+<button class="btn primary" id="l-done" type="button">Done, next tile ⏎</button>
+</div>
+<div style="position:relative;max-width:768px"><canvas id="l-canvas" width="768" height="768" style="width:100%;display:block;border:1px solid var(--rule2);cursor:crosshair;touch-action:none;image-rendering:pixelated" aria-label="Tile to label"></canvas></div>
+<div class="ctl">
+<label class="tog"><input type="checkbox" id="l-stretch" checked> Stretch contrast (S)</label>
+<label class="tog"><input type="checkbox" id="l-show" checked> Show marks (H)</label>
+<button class="btn" id="l-undo" type="button">Undo (Z)</button>
+</div>
+<div class="key"><span><i style="background:transparent;border:2px solid var(--out)"></i>Detected, not checked yet (counts as a rock)</span><span><i style="background:transparent;border:2px solid var(--ok)"></i>Rock</span><span><i style="background:var(--bad)"></i>Not a rock</span><span><i style="background:transparent;border:2px dashed var(--bc)"></i>Unsure</span><span><i style="background:transparent;border:2px solid var(--post)"></i>Missed rock you added</span></div>
+</div>
+<aside class="side">
+<h3 style="margin-top:0">How to label</h3>
+<ul>
+<li><b>Click a circle</b> to cycle it: rock, not a rock, unsure. Untouched circles count as rocks when you press Done.</li>
+<li><b>Drag across a missed rock's shadow</b>, perpendicular to the sun arrow, to add it with its width. A plain click adds it without a size; sized marks are more useful.</li>
+<li><b>Click a purple mark</b> to remove it.</li>
+<li>A rock is a dark shadow with a brighter sunlit side towards the sun arrow. Skip dark streaks in troughs and pits with no bright side.</li>
+<li><b>Done</b> (Enter) saves the tile and moves on. ‹ › (arrow keys) move without finishing. Z undoes your last change.</li>
+</ul>
+<p class="note">Aim for two tiles per scene first, about 20 tiles. The first 20 cover every scene, inside and outside. Each tile takes 2 to 4 minutes.</p>
+<h3>Saved where</h3>
+<p class="note" id="l-store">Labels are kept in this browser.</p>
+<div class="ctl"><button class="btn" id="l-export" type="button">Download labels (JSON)</button></div>
+<p class="note">Score them and add them to training with <code>benchmarks/score_tiles.py</code> (Methods, Reproduce).</p>
+<h3>Detector on this tile</h3>
+<div class="kv" id="l-tilekv"></div>
+</aside>
+</div>
+</div></section>
+<script type="module">
+import { initBigRock } from './bigrock.js';
+let mode = 'small';
+const setMode = (m) => {
+  mode = m;
+  document.getElementById('l-big').hidden = m === 'tiles';
+  document.getElementById('l-tiles').hidden = m !== 'tiles';
+  for (const k of ['small', 'review', 'big', 'tiles']) document.getElementById(`lm-${k}`).setAttribute('aria-pressed', m === k);
+  if (m !== 'tiles') initBigRock(m);
+  else window.dispatchEvent(new CustomEvent('tabshown', { detail: 'label' }));
+};
+for (const k of ['small', 'review', 'big', 'tiles']) document.getElementById(`lm-${k}`).onclick = () => setMode(k);
+window.addEventListener('tabshown', (e) => { if (e.detail === 'label' && mode !== 'tiles') initBigRock(mode); });
+if (!document.getElementById('p-label').hidden) initBigRock(mode);
+</script>
+</main>

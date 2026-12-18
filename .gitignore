@@ -1,2 +1,6 @@
 *.IMG
-*.JP2
+*.JP2__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/

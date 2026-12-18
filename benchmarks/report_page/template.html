@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mars Rock Detector</title>
+<meta name="claude:search" content="An interactive report on automated boulder detection across ten HiRISE images of Mars brain coral terrain. Readers pick a scene, switch the map between the original photo, detrended elevation and slope, overlay rocks from the old and new detectors, and compare rock density, size-frequency, heights and elevation inside and outside the brain coral. Tabs: Explore the survey, Analyze your own image in the browser, Label rocks, and Methods with training, validation and references.">
+<style>
+:root{color-scheme:dark;--bg:#05070c;--ink:#dfe6f3;--mute:#8491ad;--faint:#55607a;--rule:#1e2638;--rule2:#2b3550;--panel:#0b0f18;--panel2:#111726;--bc:#ffc56b;--out:#5fd4ff;--old:#8a93a8;--hi:#ff6b7a;--ok:#6fe3a5;--bad:#ff6b7a;--post:#b48cff;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:700;margin:0 0 14px;letter-spacing:-.01em}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.1;font-weight:600;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+.lead{font-size:18px;color:var(--mute);max-width:72ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:2px;margin-top:26px;border-top:2px solid var(--ink)}
+.fig{padding:14px 12px 4px 0}
+.fig b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1.05;font-weight:700}
+.fig b em{font-style:normal}
+.fig span{color:var(--mute);font-size:14px}
+.bc{color:var(--bc)}.out{color:var(--out)}
+.alt{background:var(--panel)}
+.plate{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:860px){.plate{grid-template-columns:minmax(0,1fr)}}
+.map{position:relative;border:1px solid var(--rule);background:#000;overflow:auto;aspect-ratio:1/1;max-height:82vh}
+.stage{position:relative;width:100%;aspect-ratio:1/1}
+.stage img,.stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cbar{position:sticky;left:10px;bottom:10px;margin:-52px 0 0 10px;width:max-content;background:rgba(5,7,12,.8);color:#fff;padding:6px 10px 6px;border-radius:4px;font:12.5px var(--sans);z-index:2;display:block;pointer-events:none}
+.cbar .sb{height:6px;background:#fff;border:1px solid #000;margin-bottom:4px}
+#map{cursor:grab;touch-action:none}#map.panning{cursor:grabbing}#map.panning svg{pointer-events:none}
+:root{--rk-in:#ff5ce1;--rk-out:#4ff0ff}
+.cbar .g{height:10px;border-radius:2px;margin:5px 0 3px}
+.cbar .lb{display:flex;justify-content:space-between}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;border:0;background:transparent;color:var(--ink);padding:0 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tog{display:inline-flex;align-items:center;gap:8px;font-size:15px;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:4px;cursor:pointer;user-select:none}
+.tog input{width:18px;height:18px;accent-color:var(--ink)}
+select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink)}
+button.nav{font:inherit;min-height:44px;min-width:44px;border:1px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible,.tog:focus-within{outline:2px solid var(--bc);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin:6px 0 0}
+.key i.ln{width:20px;height:3px;border-radius:0;vertical-align:4px}.key i.ln.dash{background:repeating-linear-gradient(90deg,var(--mute) 0 5px,transparent 5px 9px);height:2px}.key i.sq{border-radius:2px}.key i.eb{width:2px;height:12px;border-radius:0;background:var(--mute)}.lgd{margin:0 0 4px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:4px;opacity:0;z-index:9}
+.note{font-size:14px;color:var(--mute)}
+.side ul{padding-left:18px;margin:0 0 10px}.side li{margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:clamp(20px,3vw,40px)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(18px,2.5vw,32px)}
+.chart{width:100%;height:300px;display:block}
+.chart text{font:12px var(--sans);fill:var(--mute)}
+.chart .ax{stroke:var(--rule)}
+.bars{display:grid;gap:14px;margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.bar .t{display:grid;gap:4px}
+.bar .r{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mute)}
+.bar .r div{height:14px;border-radius:2px}
+.dots{display:grid;gap:2px;margin-top:10px}
+.dot{display:grid;grid-template-columns:minmax(130px,170px) minmax(0,1fr) 92px;gap:12px;align-items:center;min-height:40px;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:2px 6px;border-radius:4px;cursor:pointer}
+.dot[aria-current=true]{background:var(--panel);outline:1px solid var(--ink)}
+.dot .tr{position:relative;height:22px}
+.dot .tr i{position:absolute;top:5px;width:12px;height:12px;border-radius:50%;margin-left:-6px}
+.dot .tr s{position:absolute;top:10px;height:2px;background:var(--rule)}
+.dot small{font-size:13px;color:var(--mute);text-align:right}
+.axis{display:grid;grid-template-columns:minmax(130px,170px) minmax(0,1fr) 92px;gap:12px;font-size:12.5px;color:var(--mute);padding:0 6px}
+.axis div{display:flex;justify-content:space-between}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule)}
+th{font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:var(--panel);padding:14px;border-radius:4px;font-size:13.5px;overflow-x:auto}
+.ov{position:relative;border:1px solid var(--rule);max-width:900px;background:var(--panel)}
+.ov img{display:block;width:100%;height:auto}
+.ov img.layer{position:absolute;inset:0;height:100%}
+.ov svg{position:absolute;inset:0;width:100%;height:100%}
+.ovcap{font-size:15px;margin:10px 0 0;max-width:900px}
+.lg{max-width:420px}.lg .g{height:10px;border-radius:2px;margin:6px 0 2px}
+.lg .lb{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.loading{color:var(--mute);font-size:15px}
+
+/* ---- site shell, after Exoplanet Science Lab ---- */
+#sitebar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;min-height:48px;padding:0 max(2vw,14px);background:color-mix(in srgb,var(--panel) 92%,transparent);border-bottom:1px solid var(--rule);backdrop-filter:blur(10px)}
+#sitebar .brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
+#sitebar .brand b{font-size:14px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+#sitebar .mark{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe0b0 0,#e0703a 55%,#6b2a10 100%);box-shadow:0 0 10px #e0703a88}
+#tabs{display:flex;gap:2px;overflow-x:auto}
+#tabs a{color:var(--mute);text-decoration:none;letter-spacing:.08em;text-transform:uppercase;font-size:12px;padding:15px 12px 12px;border-bottom:2px solid transparent;white-space:nowrap}
+#tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--out)}
+#tabs a:hover{color:var(--ink)}
+#sitebar .gh{margin-left:auto;color:var(--mute);font-size:12.5px;white-space:nowrap}
+.tabpanel[hidden]{display:none!important}
+h1{font-size:clamp(26px,3.4vw,38px);font-weight:600;letter-spacing:-.005em}
+h2{font-size:clamp(20px,2.2vw,26px);font-weight:600}
+h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:18px 0 8px}
+.fig b{font-family:var(--mono);font-weight:500}
+td.n,th.n,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.seg{border-color:var(--rule2)}.seg button{font-size:13px;min-height:36px;color:var(--mute)}.seg button[aria-pressed=true]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--out)}
+select,button.nav{border-color:var(--rule2);background:var(--panel2);min-height:36px;font-size:14px}
+.tog{border-color:var(--rule2);min-height:36px;font-size:14px}.tog input{accent-color:var(--out)}
+.btn{font:inherit;font-size:13.5px;background:var(--panel2);color:var(--ink);border:1px solid var(--rule2);border-radius:6px;padding:7px 13px;cursor:pointer;min-height:36px}
+.btn:hover{border-color:var(--out)}.btn.primary{background:var(--out);color:#05070c;border-color:var(--out);font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:10px 0}
+.kv div{background:var(--panel2);border:1px solid var(--rule);border-radius:6px;padding:7px 10px}
+.kv span{display:block;color:var(--mute);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+.kv b{font:500 15px var(--mono)}
+.badge{display:inline-block;font:11px var(--mono);padding:1px 7px;border-radius:10px;border:1px solid}
+.badge.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}.badge.warn{color:var(--bc);border-color:color-mix(in srgb,var(--bc) 35%,transparent)}.badge.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+input[type=number],input[type=text],textarea{font:inherit;font-size:14px;background:var(--panel2);color:var(--ink);border:1px solid var(--rule2);border-radius:5px;padding:6px 8px}
+input[type=number]{font-family:var(--mono);width:110px}
+.drop{border:1px dashed var(--rule2);border-radius:8px;padding:22px;text-align:center;color:var(--mute);background:var(--panel)}
+.drop.over{border-color:var(--out);color:var(--ink)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;margin:8px 0 0}.toc a{color:var(--out);text-decoration:none}
+.callout{border-left:3px solid var(--bc);background:var(--panel2);padding:10px 14px;border-radius:0 6px 6px 0;margin:12px 0;max-width:80ch}
+.callout.ok{border-color:var(--ok)}.callout.info{border-color:var(--out)}
+.eq{font-family:var(--mono);background:var(--panel2);padding:2px 6px;border-radius:4px}
+code{font-family:var(--mono);font-size:.92em}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.dot,.axis{grid-template-columns:96px minmax(0,1fr) 64px;gap:8px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header id="sitebar"><a class="brand" href="#explore" style="color:inherit;text-decoration:none"><span class="mark" aria-hidden="true"></span><b>Mars Rock Detector</b></a>
+<nav id="tabs" aria-label="Sections"><a href="#explore" data-tab="explore">Explore</a><a href="#analyze" data-tab="analyze">Analyze</a><a href="#label" data-tab="label">Label</a><a href="#methods" data-tab="methods">Methods</a></nav>
+<a class="gh" href="https://github.com/pearsonkyle/Mars-Rock-Detector">Code on GitHub</a></header>
+<main class="tabpanel" id="p-explore" data-tab="explore">
+<header class="band"><div class="wrap">
+<h1 id="title">Brain coral rock survey</h1>
+<p class="lead" id="lead">Every rock shadow in 13 HiRISE images of brain coral terrain at about 0.25 m per pixel, at 11 sites from Protonilus and Deuteronilus Mensae to Arcadia, Amazonis and Mamers Valles, measured from the sun angle and placed on each image's stereo DEM.</p>
+<div class="figs" id="figs"><p class="loading" id="loadmsg">Loading the scene summary…</p></div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Rock density in every scene</h2>
+<p id="dots-text">Rocks per km², counting rocks at least 3 pixels across (about 0.75 m). Pick a row to open that scene below.</p>
+<div class="key"><span><i style="background:var(--bc)"></i>Inside brain coral</span><span><i style="background:var(--out)"></i>Outside</span></div>
+<div class="axis" id="dots-axis"></div>
+<div class="dots" id="dots"></div>
+</div></section>
+
+<section class="band alt" id="scene"><div class="wrap">
+<div class="ctl">
+<button class="nav" id="prev" aria-label="Previous scene">‹</button>
+<label for="pick" class="note">Scene</label><select id="pick"></select>
+<button class="nav" id="next" aria-label="Next scene">›</button>
+<span class="note" id="scene-meta"></span>
+</div>
+<div class="plate">
+<div>
+<div class="ctl">
+<span class="note">Drag the photo to pan.</span><div class="seg" role="group" aria-label="Zoom"><button id="z1" aria-pressed="false">1x</button><button id="z2" aria-pressed="true">2x</button><button id="z4" aria-pressed="false">4x</button></div>
+</div>
+<div class="map" id="map"><div class="stage" id="stage">
+<img id="m-photo" draggable="false" alt="HiRISE image at the brain coral edge, original brightness">
+<svg id="m-svg" viewBox="0 0 1024 1024" preserveAspectRatio="none"></svg>
+</div><div class="cbar" id="cbar"></div></div>
+<div class="ctl">
+<label class="tog"><input type="checkbox" id="t-new" checked> New detector</label>
+<label class="tog"><input type="checkbox" id="t-old"> Old detector</label>
+<label class="tog"><input type="checkbox" id="t-seam"> Old blind strips</label>
+<label class="tog"><input type="checkbox" id="t-bc" checked> Brain coral edge</label>
+</div>
+<div class="key"><span><i style="background:transparent;border:2px solid var(--rk-in)"></i>Rock inside brain coral</span><span><i style="background:transparent;border:2px solid var(--rk-out)"></i>Rock outside</span><span><i style="background:var(--old)"></i>Old detector blob</span><span><i style="background:#f5c400"></i>Old blind strip</span><span><i class="ln dash" style="background:repeating-linear-gradient(90deg,var(--bc) 0 6px,transparent 6px 10px)"></i>Brain coral edge</span></div>
+</div>
+<aside class="side">
+<h2 id="hero-h">256 m inside the brain coral</h2>
+<p id="hero-text"></p>
+<h3>Reading the plate</h3>
+<ul>
+<li>The photo is the ORTHO image as stored, with no contrast stretch. Drag it to pan; zoom with 1x, 2x and 4x.</li>
+<li><span style="color:var(--rk-in)">Pink</span> circles are rocks inside the brain coral mask, <span style="color:var(--rk-out)">cyan</span> outside. Circle size is the measured diameter.</li>
+<li>Grey crosses are blobs from the old random-forest pipeline at its 0.6 threshold.</li>
+<li>Yellow strips are the 5 px margins at each 512 px tile edge where the old pipeline never looked.</li>
+<li>Hover or tap a rock for its size, height and position relative to the local 100 m plane.</li>
+</ul>
+</aside>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2 id="ov-h">The whole image</h2>
+<div class="ctl"><div class="seg" role="group" aria-label="Overview layer"><button id="o-heat" aria-pressed="true">Rock density</button><button id="o-relief" aria-pressed="false">Relief</button><button id="o-photo" aria-pressed="false">Photo</button></div></div>
+<div class="ov" id="ov"><img id="ov-base" alt="Overview of the whole image"><img id="ov-heat" class="layer" alt=""><svg id="ov-svg" preserveAspectRatio="none"></svg></div>
+<p class="ovcap" id="ov-cap"></p>
+<div class="lg" id="ov-lg"></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Rock sizes</h2>
+<p id="sfd-text"></p>
+<div class="grid3">
+<div><h3>Rocks per km², D or larger</h3><div class="key lgd"><span><i class="ln" style="background:var(--bc)"></i>Brain coral</span><span><i class="ln" style="background:var(--out)"></i>Outside</span><span><i class="eb"></i>Counting error</span></div><svg class="chart" id="c-cum" role="img" aria-label="Cumulative size-frequency, log-log"></svg></div>
+<div><h3>Rocks per km² in each 0.25 m size bin</h3><div class="key lgd"><span><i class="sq" style="background:var(--bc)"></i>Brain coral</span><span><i class="sq" style="background:var(--out)"></i>Outside</span></div><svg class="chart" id="c-inc" role="img" aria-label="Diameter histogram"></svg></div>
+<div><h3>Height against diameter</h3><div class="key lgd"><span><i class="ln" style="background:var(--bc)"></i>Brain coral</span><span><i class="ln" style="background:var(--out)"></i>Outside</span><span><i class="sq" style="background:var(--mute);opacity:.3"></i>Middle half of rocks</span><span><i class="ln dash"></i>Height = half the diameter</span></div><svg class="chart" id="c-hd" role="img" aria-label="Median rock height by diameter"></svg></div>
+</div>
+<p class="note">Diameter is the shadow's width across the sun direction; height is its length along the sun direction divided by tan(incidence). The height chart shows medians with the middle half of rocks shaded. All <span id="n-sc"></span> scenes combined: <span id="all-sfd-note"></span></p>
+<h3>All scenes combined</h3>
+<div class="key lgd"><span><i class="ln" style="background:var(--bc)"></i>Brain coral</span><span><i class="ln" style="background:var(--out)"></i>Outside</span></div><svg class="chart" id="c-all" style="max-width:760px" role="img" aria-label="Combined cumulative size-frequency across all scenes"></svg>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+<div>
+<h2 id="enr-title">Where rocks sit on the terrain</h2>
+<p id="enr-text"></p>
+<div class="ctl"><div class="seg" role="group" aria-label="Detrending box"><button id="e100" aria-pressed="true">100 m plane</button><button id="e20" aria-pressed="false">20 m plane</button></div></div>
+<div class="key lgd"><span><i class="ln" style="background:var(--bc)"></i>Brain coral</span><span><i class="ln" style="background:var(--out)"></i>Outside</span><span><i class="eb"></i>Counting error</span></div><svg class="chart" id="c-enr" role="img" aria-label="Rock density by relative elevation for this scene"></svg>
+<p class="note" id="enr-note"></p>
+</div>
+<div>
+<h2>All scenes, 100 m plane</h2>
+<p id="enr-all-text"></p>
+<div class="key lgd"><span><i class="ln" style="background:var(--bc)"></i>Brain coral</span><span><i class="ln" style="background:var(--out)"></i>Outside</span><span><i class="eb"></i>Counting error</span></div><svg class="chart" id="c-enr-all" role="img" aria-label="Rock density by relative elevation, all scenes"></svg>
+<p class="note">Density is rocks divided by the area of terrain at each height, so the shape of the terrain cancels out. Error bars are counting errors.</p>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Ridges and troughs, scene by scene</h2>
+<p id="ridge-text"></p>
+<div style="overflow-x:auto"><table class="stack" id="tbl-ridge"></table></div>
+<p class="note">Ridge to trough ratio is rock density on ground more than 0.9 m above the local 100 m plane divided by density on ground more than 0.9 m below it; 1 means no preference. The old-output column is the share of rocks above the plane from the earlier frost heave study, which used the old detector's blobs, a 90 m plane and only rocks above about 1.5 m, so it is a cross-check rather than a like-for-like number.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2 id="cmp-title">Where brain coral differs from the ground around it</h2>
+<p id="cmp-text"></p>
+<div class="grid3">
+<div><h3>By height above the local plane</h3><svg class="chart" id="c-r-rel" role="img" aria-label="Inside over outside rock density by relative elevation"></svg></div>
+<div><h3>By local slope</h3><svg class="chart" id="c-r-slope" role="img" aria-label="Inside over outside rock density by local slope"></svg></div>
+<div><h3>By rock size</h3><svg class="chart" id="c-r-size" role="img" aria-label="Inside over outside share of rocks by diameter"></svg></div>
+</div>
+<div class="key"><span><i class="ln" style="background:var(--ink);height:4px"></i>All scenes pooled</span><span><i class="ln" style="background:var(--bc)"></i><span id="cmp-scene">Selected scene</span></span><span><i class="ln" style="background:var(--old);height:2px"></i>Each other scene</span><span><i class="ln dash"></i>1× = no difference</span></div>
+<p class="note">Each curve divides brain coral by the terrain outside it. The first two compare rock density per km² of ground at the same height or slope, so they are not affected by how much of each kind of ground there is. The size chart compares the share of each region's rocks in each 0.25 m bin, so it shows only the shape of the size distribution: a flat line at 1 means the same mix of sizes. Local slope is measured on the DTM at its own posting, lightly smoothed over 3 cells. Bins need 0.05 km² of ground and 100 rocks on each side.</p>
+<h3 style="margin-top:24px">Size, shape and footing, scene by scene</h3>
+<div style="overflow-x:auto"><table class="stack" id="tbl-tests"></table></div>
+<p class="note">Median diameter and median height ÷ diameter of rocks at or above the 3 px limit; the KS column is the largest gap between the two cumulative diameter distributions (0 = identical, 1 = no overlap). Rock slope is the median local slope under the rocks. Heights come from shadow length and the sun angle, and height ÷ diameter swings with the sun's incidence from scene to scene (0.5 at 62° to 1.2 at 42°), so compare it inside against outside within a scene, not between scenes.</p>
+</div></section>
+
+<section class="band alt" id="ctrl" hidden><div class="wrap">
+<h2>Is it the brain coral, or the ground it sits on?</h2>
+<p id="ctrl-text"></p>
+<div class="seg" role="group" aria-label="Smallest rock counted"><button id="cf-1" aria-pressed="true">Rocks ≥ 1 m</button><button id="cf-2" aria-pressed="false">Rocks ≥ 2 m</button></div>
+<svg class="chart" id="c-forest" role="img" aria-label="Brain coral over outside rock density per site, raw and matched on slope, with 95% intervals" style="width:100%;display:block"></svg>
+<div class="key"><span><i class="ln" style="background:var(--bc);height:4px"></i>Matched on slope, with 95% interval</span><span><i style="display:inline-block;width:10px;height:10px;border:2px solid var(--mute);border-radius:50%;margin-right:6px;vertical-align:-1px"></i>Raw ratio</span><span><i style="display:inline-block;width:18px;height:10px;background:var(--mute);opacity:.25;margin-right:6px;vertical-align:-1px"></i>Range from fake patches on ground with no brain coral</span><span><i class="ln dash"></i>1× = no difference</span></div>
+<p class="note" id="ctrl-note"></p>
+<h3 style="margin-top:24px">Control scenes with no brain coral</h3>
+<div style="overflow-x:auto"><table class="stack" id="tbl-ctrl"></table></div>
+</div></section>
+
+</main>
+<!--ANALYZE-->
+<!--LABEL-->
+<main class="tabpanel" id="p-methods" data-tab="methods" hidden>
+<!--METHODS-->
+<section class="band alt" id="m-oldnew"><div class="wrap">
+<h2>Old versus new detector</h2>
+<p id="val-text"></p>
+<div class="grid2">
+<div><h3>Speed and coverage</h3><div class="bars" id="bars-speed"></div></div>
+<div><h3>Reliability on the same crops</h3><div class="bars" id="bars-rel"></div></div>
+</div>
+<h3 style="margin-top:26px">Labelled patches</h3>
+<div class="scroll"><table class="stack" id="tbl-patch"></table></div>
+<p class="note">Hand-labelled 11 by 11 pixel patches, averaged over three training seeds. ESP_016287 is a separate image whose labels were never used in training. The 8-bit row rescales it the way ORTHO products are stored.</p>
+</div></section>
+
+<section class="band" id="m-limits"><div class="wrap grid2">
+<div>
+<h2>What this does and does not show</h2>
+<ul id="caveats"></ul>
+</div>
+<div id="m-repro">
+<h2>Reproduce</h2>
+<pre><code>pip install -e ".[dev]"
+pytest tests/ -v
+# data: HiRISE ORTHO images, RDR labels and DTMs
+bash benchmarks/download_scenes.sh
+# train on every labelled set, scored with each held out
+python benchmarks/train_all.py --training training/ \
+  --out models/rock_hgb.joblib --report results/train_all.json
+python benchmarks/learning_curve.py --training training/ \
+  --out results/learning_curve.json
+# detect and analyse every scene in the catalogs
+python benchmarks/run_scenes.py --catalog benchmarks/catalog.json \
+  --data scenes/ --out runs/
+python benchmarks/run_scenes.py --catalog benchmarks/control_catalog.json \
+  --data controls/ --masks control_masks/ --out control_runs/
+# terrain-matched ratios, tile bootstrap and control null
+python benchmarks/control_regions.py --runs runs/ control_runs/ \
+  --tiles tiles/ --out results/control_regions.json --export rock-survey/
+python benchmarks/repeat_pairs.py --tables rock-survey/ \
+  --out results/repeat_pairs.json
+python benchmarks/draft_observables.py --runs runs/ \
+  --out results/draft_observables.json
+# whole-tile labels: cut tiles, then score what you labelled
+python benchmarks/label_tiles.py --runs runs/ --out site/label
+python benchmarks/score_tiles.py --manifest site/label/tiles.json \
+  --labels tile_labels.json --runs runs/ \
+  --report results/tile_scores.json --patches tile_patches.npz
+# browser model and this site
+python -m rockdetector export -o web/model.json
+python benchmarks/report_page/build.py --runs runs/ \
+  --training training/ --out site/</code></pre>
+<p class="note">Code: <a href="https://github.com/pearsonkyle/Mars-Rock-Detector">Mars-Rock-Detector</a>, branch claude/project-thread-3quarc. Brain coral masks: <a href="https://github.com/pearsonkyle/Mars-Brain-Coral-Network">Mars-Brain-Coral-Network</a>. Images and DEMs: HiRISE PDS.</p>
+</div>
+</div></section>
+<!--METHODS2-->
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(v,d=0)=>v==null||!isFinite(v)?'–':Number(v).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const REG=[['brain_coral','--bc','Brain coral'],['outside','--out','Outside']];
+const REL_G='linear-gradient(90deg,#18428c,#5696c8,#f0eee6,#f0963c,#b42814)';
+const SLOPE_G='linear-gradient(90deg,#0a0a1e,#46146e,#b43264,#f5823c,#fcf0aa)';
+const HEAT_G='linear-gradient(90deg,#fff5c8,#fdbe5a,#eb6428,#aa1428,#50003c)';
+const RELIEF_G='linear-gradient(90deg,#46342c,#e2c8a8)';
+let ALL=null,S=null,cache={},base='photo',ovKey='heat',enrKey='enrich';
+
+async function getJSON(url,onp){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);
+ if(!r.body||!onp)return r.json();const rd=r.body.getReader();let n=0,parts=[];for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;onp(n)}
+ const b=new Uint8Array(n);let o=0;for(const p of parts){b.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(b));}
+
+/* ---------- generic chart ---------- */
+function chart(el,o){const w=el.clientWidth,h=el.clientHeight,m={l:58,r:12,t:12,b:42};
+ const lx=o.xlog,ly=o.ylog,tx=v=>lx?Math.log10(v):v,ty=v=>ly?Math.log10(v):v;
+ const X=v=>m.l+(tx(v)-tx(o.x[0]))/(tx(o.x[1])-tx(o.x[0]))*(w-m.l-m.r),Y=v=>h-m.b-(ty(Math.max(v,o.y[0]))-ty(o.y[0]))/(ty(o.y[1])-ty(o.y[0]))*(h-m.t-m.b);
+ let s='',labs=[];for(const t of o.yt){s+=`<line class="ax" x1="${m.l}" x2="${w-m.r}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${o.yf?o.yf(t):tickFmt(t)}</text>`}
+ for(const t of o.xt)s+=`<text x="${X(t)}" y="${h-m.b+17}" text-anchor="middle">${t}</text>`;
+ s+=`<text x="${(m.l+w-m.r)/2}" y="${h-4}" text-anchor="middle">${esc(o.xl)}</text><text transform="translate(13,${(m.t+h-m.b)/2}) rotate(-90)" text-anchor="middle">${esc(o.yl)}</text>`;
+ if(o.zero!=null)s+=`<line x1="${X(o.zero)}" x2="${X(o.zero)}" y1="${m.t}" y2="${h-m.b}" stroke="var(--rule)" stroke-dasharray="3 3"/>`;
+ for(const sr of o.series){const p=sr.pts.filter(q=>q[1]!=null&&isFinite(q[1])&&(!ly||q[1]>0));if(!p.length)continue;
+  if(sr.band)s+=`<polygon fill="${sr.c}" opacity=".14" points="${p.map(q=>X(q[0])+','+Y(q[3])).join(' ')} ${p.slice().reverse().map(q=>X(q[0])+','+Y(q[2])).join(' ')}"/>`;
+  if(sr.bars){const bw=Math.max(2,(w-m.l-m.r)/sr.pts.length/2.4);s+=p.map(q=>`<rect x="${X(q[0])+sr.off*bw-bw}" y="${Y(q[1])}" width="${bw}" height="${Math.max(0,h-m.b-Y(q[1]))}" fill="${sr.c}"/>`).join('');}
+  else s+=`<polyline fill="none" stroke="${sr.c}" stroke-width="${sr.wd||2.2}" ${sr.dash?'stroke-dasharray="5 4"':''} opacity="${sr.op||1}" points="${p.map(q=>X(q[0])+','+Y(q[1])).join(' ')}"/>`;
+  if(sr.err)s+=p.map(q=>q[2]!=null?`<line x1="${X(q[0])}" x2="${X(q[0])}" y1="${Y(Math.max(q[1]-q[2],o.y[0]))}" y2="${Y(q[1]+q[2])}" stroke="${sr.c}"/>`:'').join('');
+  if(sr.dot)s+=p.map(q=>`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="3" fill="${sr.c}"/>`).join('');
+  if(sr.label&&o.inline){const q=p[Math.min(p.length-1,Math.floor(p.length*(sr.at||0.75)))];labs.push({x:X(q[0]),y:Y(q[1])-9,c:sr.c,t:sr.label})}}
+ labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<16)labs[i].y=labs[i-1].y+16;
+ for(const L of labs){const x=Math.min(L.x,w-m.r-4);s+=`<text x="${x}" y="${Math.max(m.t+10,L.y)}" text-anchor="end" style="fill:${L.c};font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:3px">${esc(L.t)}</text>`}
+ el.innerHTML=s;}
+const tickFmt=t=>fmt(t,t===0||Math.abs(t)>=10||Number.isInteger(t)?0:Math.abs(t)<0.1?2:1);
+const logTicks=(lo,hi)=>{const t=[];for(let e=Math.floor(Math.log10(lo));e<=Math.ceil(Math.log10(hi));e++)if(10**e>=lo&&10**e<=hi)t.push(10**e);return t};
+const linTicks=(hi,n=5)=>{const st=10**Math.floor(Math.log10(hi/n));const k=[1,2,2.5,5,10].map(x=>x*st).find(x=>hi/x<=n+1);const t=[];for(let v=0;v<=hi+1e-9;v+=k)t.push(+v.toFixed(6));return t};
+
+/* ---------- summary ---------- */
+function drawSummary(){
+ const sc=ALL.scenes,dens=(r,reg)=>r.summary.find(q=>q.region===reg)?.density_per_km2;
+ const tot=k=>sc.reduce((a,r)=>a+r.summary.filter(q=>q.region===k).reduce((x,q)=>x+q.n_rocks,0),0);
+ const areaT=k=>sc.reduce((a,r)=>a+r.summary.filter(q=>q.region===k).reduce((x,q)=>x+q.area_km2,0),0);
+ const dIn=tot('brain_coral')/areaT('brain_coral'),dOut=tot('outside')/areaT('outside');
+ const fewer=sc.filter(r=>dens(r,'brain_coral')<dens(r,'outside')).length;
+ $('title').textContent=fewer>=sc.length/2?`Brain coral holds fewer rocks than the terrain around it in ${fewer} of ${sc.length} scenes`:`Brain coral holds more rocks than its surroundings in ${sc.length-fewer} of ${sc.length} scenes`;
+ const mins=sc.reduce((a,r)=>a+r.seconds,0)/60;
+ $('figs').innerHTML=[
+  [`${sc.length}`,`scenes, ${fmt(sc.reduce((a,r)=>a+r.shape[0]*r.shape[1],0)/1e9,1)} gigapixels`],
+  [fmt(sc.reduce((a,r)=>a+r.n_rocks,0)/1e6,1)+' M','rock shadows measured'],
+  [`<em class="bc">${fmt(dIn)}</em> / <em class="out">${fmt(dOut)}</em>`,'rocks per km² ≥ 3 px, brain coral / outside, all scenes'],
+  [fmt(mins/sc.length,0)+' min','average per image on 4 CPU cores'],
+ ].map(([b,s])=>`<div class="fig"><b>${b}</b><span>${esc(s)}</span></div>`).join('');
+ const mx=Math.max(...sc.flatMap(r=>[dens(r,'brain_coral')||0,dens(r,'outside')||0]))*1.08;
+ const pct=v=>Math.max(0,Math.min(100,v/mx*100));
+ $('dots-axis').innerHTML=`<span></span><div><span>0</span><span>${fmt(mx/2)}</span><span>${fmt(mx)} per km²</span></div><span style="text-align:right">inside ÷ outside</span>`;
+ $('dots').innerHTML=sc.map((r,i)=>{const a=dens(r,'brain_coral'),b=dens(r,'outside');const lo=Math.min(pct(a),pct(b)),hi=Math.max(pct(a),pct(b));
+  return `<button class="dot" data-i="${i}" aria-current="false"><span>${esc(r.obs)}<br><small style="text-align:left;display:block">${fmt(r.lat,1)}°N</small></span><span class="tr"><s style="left:${lo}%;width:${hi-lo}%"></s><i style="left:${pct(b)}%;background:var(--out)"></i><i style="left:${pct(a)}%;background:var(--bc)"></i></span><small>${fmt(a/b,2)}</small></button>`}).join('');
+ for(const b of document.querySelectorAll('.dot'))b.addEventListener('click',()=>{select(+b.dataset.i);$('scene').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+ $('dots-text').textContent=`Rocks per km², counting rocks at least 3 pixels across (about 0.75 m). Across all ${sc.length} scenes, brain coral has ${fmt(dIn)} per km² and the terrain outside ${fmt(dOut)}, a ratio of ${fmt(dIn/dOut,2)}. Pick a row to open that scene below.`;
+ $('pick').innerHTML=sc.map((r,i)=>`<option value="${i}">${esc(r.obs)} (${fmt(r.lat,1)}°N)</option>`).join('');
+ drawAllCharts();drawValidation();
+}
+
+
+function drawCompare(){
+ const sc=ALL.scenes,P=ALL.pooled_contrast||{},sel=S?S.obs:null,clip=v=>Math.max(0.2,Math.min(3,v));
+ const mk=key=>{const ser=[];
+  for(const r of sc){const c=r.contrast?.[key];if(!c||!c.length||r.obs===sel)continue;ser.push({c:css('--old'),wd:1,op:.55,pts:c.map(q=>[q[0],clip(q[1])])})}
+  const cs=sc.find(r=>r.obs===sel)?.contrast?.[key];if(cs&&cs.length)ser.push({c:css('--bc'),wd:2.2,dot:true,pts:cs.map(q=>[q[0],clip(q[1])])});
+  if(P[key]&&P[key].length)ser.push({c:css('--ink'),wd:3,pts:P[key].map(q=>[q[0],clip(q[1])])});
+  ser.push({c:css('--mute'),dash:true,wd:1,pts:key==='rel'?[[-3,1],[3,1]]:key==='size'?[[0.75,1],[4,1]]:[[0,1],[30,1]]});
+  return ser};
+ const yt=[0.25,0.5,1,2],yf=t=>t+'×',base={y:[0.2,3],ylog:1,yt,yf,yl:'Brain coral ÷ outside'};
+ chart($('c-r-rel'),{...base,x:[-3,3],xt:[-3,-2,-1,0,1,2,3],xl:'Height above the 100 m plane (m)',series:mk('rel')});
+ chart($('c-r-slope'),{...base,x:[0,30],xt:[0,5,10,15,20,25,30],xl:'Local slope (°)',series:mk('lslope')});
+ chart($('c-r-size'),{...base,x:[0.75,4],xt:[1,1.5,2,2.5,3,3.5,4],xl:'Rock diameter (m)',series:mk('size')});
+ $('cmp-scene').textContent=sel||'Selected scene';
+ const avg=(c,lo,hi)=>{const v=(c||[]).filter(q=>q[0]>=lo&&q[0]<hi).map(q=>q[1]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:NaN};
+ const flat=avg(P.lslope,0,8),steep=avg(P.lslope,15,30),low=avg(P.rel,-3,-0.9),high=avg(P.rel,0.9,3),sz=(P.size||[]).filter(q=>q[0]<2.5).map(q=>Math.abs(q[1]-1));
+ const szmax=sz.length?Math.max(...sz):NaN;
+ $('cmp-text').textContent=`Pooling all ${sc.length} scenes, brain coral has ${fmt(flat,2)} times the outside rock density on gentle ground (under 8° local slope) but only ${fmt(steep,2)} times on steep flanks (15° and steeper), and ${fmt(low,2)} times in troughs against ${fmt(high,2)} times on ridges (more than 0.9 m below or above the local plane). `+(szmax<0.15?`The mix of rock sizes is nearly the same inside and out: below 2.5 m the share of rocks in any size bin differs by at most ${fmt(szmax*100)}%.`:`The size mix differs only modestly: rocks of 0.75 to 1.25 m make up ${fmt(avg(P.size,0.75,1.25),2)} times the share inside that they do outside, and rocks of 1.5 to 2.5 m ${fmt(avg(P.size,1.5,2.5),2)} times, so brain coral rocks run slightly smaller. The median diameter is the same or smaller inside in ${sc.filter(r=>{const d=r.contrast?.tests?.diameter;return d&&d.median_bc<=d.median_out+1e-9}).length} of ${sc.length} scenes.`);
+ let h='<thead><tr><th>Scene</th><th>Median diameter, brain coral / outside</th><th>KS, diameter</th><th>Median height ÷ diameter, brain coral / outside</th><th>Rock slope, brain coral / outside</th></tr></thead><tbody>';
+ for(const r of sc){const t=r.contrast?.tests||{},d=t.diameter,a=t.aspect,sl=t.rock_slope;
+  h+=`<tr><td>${esc(r.obs)}</td><td>${d?fmt(d.median_bc,2)+' / '+fmt(d.median_out,2)+' m':'–'}</td><td>${d?fmt(d.ks,3):'–'}</td><td>${a?fmt(a.median_bc,2)+' / '+fmt(a.median_out,2):'–'}</td><td>${sl?fmt(sl.median_bc,1)+'° / '+fmt(sl.median_out,1)+'°':'–'}</td></tr>`}
+ $('tbl-tests').innerHTML=h+'</tbody>';
+}
+let ctrlD='1.0';
+function drawControls(){const C=ALL.controls;if(!C)return;$('ctrl').hidden=false;
+ const key=`vs_outside_ge_${ctrlD}m`,sites=Object.entries(C.site_matched).map(([site,r])=>({site,scenes:r.scenes,m:r[key],raw:Math.exp(r.scenes.map(k=>Math.log(C.matched.find(q=>q.level==='scene'&&q.scene===k&&q.comparison==='raw_vs_'+key.slice(3))?.ratio)).reduce((a,b)=>a+b,0)/r.scenes.length)})).filter(r=>r.m).sort((a,b)=>a.m.ratio-b.m.ratio);
+ const NP=C.null.pooled?.strip?.[`ge_${ctrlD}m`],nlo=NP?NP['p2.5']:null,nhi=NP?NP['p97.5']:null;
+ const A=C.across_sites[key],el=$('c-forest'),w=el.clientWidth||800,row=30,m={l:250,r:20,t:10,b:44},h=m.t+m.b+row*(sites.length+1.6);el.style.height=h+'px';
+ const lo=0.25,hi=2.5,X=v=>m.l+(Math.log(Math.max(lo,Math.min(hi,v)))-Math.log(lo))/(Math.log(hi)-Math.log(lo))*(w-m.l-m.r);
+ let s='';if(nlo!=null)s+=`<rect x="${X(nlo)}" y="${m.t}" width="${X(nhi)-X(nlo)}" height="${h-m.t-m.b}" fill="var(--mute)" opacity=".18"/>`;
+ for(const t of [0.25,0.5,1,2])s+=`<line class="ax" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${h-m.b}"/><text x="${X(t)}" y="${h-m.b+17}" text-anchor="middle">${t}×</text>`;
+ s+=`<line x1="${X(1)}" x2="${X(1)}" y1="${m.t}" y2="${h-m.b}" stroke="var(--mute)" stroke-dasharray="4 4"/>`;
+ s+=`<text x="${(m.l+w-m.r)/2}" y="${h-4}" text-anchor="middle">Brain coral ÷ outside rock density (log scale)</text>`;
+ const bc=css('--bc'),mu=css('--mute');
+ sites.forEach((r,i)=>{const y=m.t+row*(i+0.6),lab=r.scenes.map(k=>k.replace(/_\d{4}$/,'')).join(' + ');
+  s+=`<text x="${m.l-10}" y="${y+4}" text-anchor="end">${esc(lab)}</text>`;
+  s+=`<line x1="${X(r.m.ci_low)}" x2="${X(r.m.ci_high)}" y1="${y}" y2="${y}" stroke="${bc}" stroke-width="3"/>`;
+  if(isFinite(r.raw))s+=`<circle cx="${X(r.raw)}" cy="${y}" r="5" fill="none" stroke="${mu}" stroke-width="2"/>`;
+  s+=`<circle cx="${X(r.m.ratio)}" cy="${y}" r="5.5" fill="${bc}"><title>${esc(lab)}: ${fmt(r.m.ratio,2)}× (95% ${fmt(r.m.ci_low,2)}–${fmt(r.m.ci_high,2)}), raw ${fmt(r.raw,2)}×</title></circle>`});
+ if(A){const y=m.t+row*(sites.length+0.9),d=X(A.geo_mean);
+  if(NP)s+=`<rect x="${X(NP['geo_mean_p2.5'])}" y="${y-11}" width="${X(NP['geo_mean_p97.5'])-X(NP['geo_mean_p2.5'])}" height="22" fill="var(--mute)" opacity=".35"/>`;
+  s+=`<text x="${m.l-10}" y="${y+4}" text-anchor="end" style="font-weight:700">All ${A.n} sites</text><line x1="${X(A.ci_low)}" x2="${X(A.ci_high)}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="3"/><polygon points="${d-8},${y} ${d},${y-7} ${d+8},${y} ${d},${y+7}" fill="var(--ink)"/>`}
+ el.innerHTML=s;
+ const ctrlN=C.control_scenes.length;
+ $('ctrl-text').textContent=A?`Brain coral sits on gentler ground than its surroundings, and gentle ground carries fewer rocks, so part of the raw deficit is just terrain. Applying the outside density for each combination of 100 m slope and local slope to the brain coral's own ground removes that effect. Matched this way, brain coral holds ${fmt(A.geo_mean,2)} times the rocks ${ctrlD==='1.0'?'1 m':'2 m'} or larger that the ground around it would (95% interval ${fmt(A.ci_low,2)}–${fmt(A.ci_high,2)} across ${A.n} independent sites). It is below 1 at ${A.n_below_one} of ${A.n} sites (t-test on log ratios, p = ${fmt(A.t_p,A.t_p<0.01?4:3)}; sign test p = ${fmt(A.sign_p,3)}).`+(NP?` On ${ctrlN} scenes with no brain coral, fake "brain coral" strips of the same size give single ratios from ${fmt(nlo,2)} to ${fmt(nhi,2)} (wide, mostly from ESP_080745, which crosses the edge of a lobate viscous flow), so one site alone proves little. But ${A.n} fake sites averaging ${fmt(NP.observed_geo_mean,2)} or lower happens in ${NP.geo_mean_p<0.001?'fewer than 1 in 1,000':fmt(NP.geo_mean_p*100,1)+'%'} of draws; their average stays within ${fmt(NP['geo_mean_p2.5'],2)}–${fmt(NP['geo_mean_p97.5'],2)} (darker band).`:'')+` These are ratios as detected. Planted synthetic rocks are found only 0.82 times as often inside brain coral as outside (0.55 times at 3 m), because its rough surface hides shadows. Corrected for that, the ratio for rocks 1 m or larger is 0.90 (95% 0.77–1.06, 6 of 11 sites below 1): a deficit beyond detection is not established.`:'';
+ $('ctrl-note').textContent=`Each site is one DTM; the two images of a stereo pair count once, as the geometric mean of the two. Intervals come from resampling 1 km tiles of each scene 1,000 times, so they include how patchy rocks are across a scene, not only counting noise. Terrain bins: 100 m plane slope (0–1–2–3–4–6–8–12°+) by local slope at the DTM posting (0–2–4–…–30°+); bins with less than 0.01 km² of outside ground are left out. The light band is the 2.5–97.5% range of the fake-site ratios, pooled over the control scenes, when a random along-track strip covering ${fmt(C.null.share*100)}% of a scene, the average brain coral share, plays the part of brain coral; the darker band on the last row is the same range for the average of ${A?A.n:''} fake sites.`;
+ const reg=(k,g)=>C.regions.find(q=>q.scene===k&&q.region===g);
+ let t='<thead><tr><th>Scene</th><th>Imaged area</th><th>Rocks ≥ 1 m per km²</th><th>Median 100 m slope</th><th>Fake-strip ratio range (≥ 1 m)</th></tr></thead><tbody>';
+ for(const k of C.control_scenes){const r=reg(k,'outside'),n=C.null.scenes[k]?.strip?.['ge_1.0m'];if(!r)continue;
+  t+=`<tr><td>${esc(k)}</td><td>${fmt(r.area_km2,1)} km²</td><td>${fmt(r['rocks_ge_1.0m_per_km2'])}</td><td>${fmt(r.median_slope100_deg,1)}°</td><td>${n?fmt(n['p2.5'],2)+'–'+fmt(n['p97.5'],2):'–'}</td></tr>`}
+ $('tbl-ctrl').innerHTML=t+'</tbody>';
+}
+for(const [id,d] of [['cf-1','1.0'],['cf-2','2.0']])$(id).addEventListener('click',()=>{ctrlD=d;$('cf-1').setAttribute('aria-pressed',d==='1.0');$('cf-2').setAttribute('aria-pressed',d==='2.0');drawControls()});
+function drawRidge(){
+ const sc=ALL.scenes,old=ALL.old_sorting||{},pc=v=>v==null||!isFinite(v)?'–':fmt(v*100)+'%',rt=v=>v==null||!isFinite(v)?'–':fmt(v,2);
+ const rr=(r,g)=>r.high_ratio?.[g]/r.low_ratio?.[g];
+ let h='<thead><tr><th>Scene</th><th>Brain coral, ridge ÷ trough</th><th>Outside, ridge ÷ trough</th><th>Brain coral rocks above plane</th><th>Outside rocks above plane</th><th>Old outputs, brain coral above plane</th></tr></thead><tbody>';
+ let more=0,n=0;
+ for(const r of sc){const a=rr(r,'brain_coral'),b=rr(r,'outside');if(isFinite(a)&&isFinite(b)){n++;if(a>b)more++}
+  const o=old[r.obs]||{};
+  h+=`<tr><td>${esc(r.obs)}</td><td>${rt(a)}</td><td>${rt(b)}</td><td>${pc(r.above_share?.brain_coral)}</td><td>${pc(r.above_share?.outside)}</td><td>${pc(o.bc_high)}</td></tr>`}
+ $('tbl-ridge').innerHTML=h+'</tbody>';
+ $('ridge-text').textContent=n?`In ${more} of ${n} scenes, brain coral favours its ridges over its troughs more strongly than the terrain outside does. Size sorting is left out: it acts on pebbles far smaller than anything a 0.25 m pixel can resolve, so these numbers only test where boulders sit.`:'';
+}
+function drawAllCharts(){drawRidge();drawCompare();drawControls();
+ const s=ALL.sfd||[];const series=REG.map(([k,c,n])=>({c:css(c),label:n,at:.45,dot:true,pts:s.filter(q=>q.region===k&&q.cum_n_per_km2>0&&q.d_lo_m<=5).map(q=>[q.d_lo_m,q.cum_n_per_km2])}));
+ const ys=series.flatMap(x=>x.pts.map(q=>q[1]));if(ys.length){const lo=Math.min(...ys)/1.5,hi=Math.max(...ys)*1.5;
+  chart($('c-all'),{x:[0.7,5],y:[lo,hi],xlog:1,ylog:1,xt:[0.75,1,1.5,2,3,4,5],yt:logTicks(lo,hi),xl:'Rock diameter D (m)',yl:'Rocks per km², D or larger',series});
+  const g=k=>s.filter(q=>q.region===k);const at=(k,d)=>g(k).reduce((b,q)=>Math.abs(q.d_lo_m-d)<Math.abs(b.d_lo_m-d)?q:b,g(k)[0]);
+  $('n-sc').textContent=ALL.scenes.length;$('all-sfd-note').textContent=`${fmt(at('brain_coral',1).cum_n_per_km2)} rocks of 1 m or more per km² in brain coral against ${fmt(at('outside',1).cum_n_per_km2)} outside; at 2 m, ${fmt(at('brain_coral',2).cum_n_per_km2)} against ${fmt(at('outside',2).cum_n_per_km2)}.`;}
+ const e=(ALL.enrich||[]).filter(r=>r.terrain_km2>0.05&&r.density_per_km2!=null);
+ if(e.length){const hi=Math.max(...e.map(r=>r.density_per_km2+(r.density_err||0)))*1.08;
+  chart($('c-enr-all'),{x:[-3,3],y:[0,hi],xt:[-3,-2,-1,0,1,2,3],yt:linTicks(hi),zero:0,xl:'Elevation above the local 100 m plane (m)',yl:'Rocks per km²',series:REG.map(([k,c,n])=>({c:css(c),label:n,dot:true,err:true,at:.9,pts:e.filter(r=>r.region===k).map(r=>[(r.bin_lo_m+r.bin_hi_m)/2,r.density_per_km2,r.density_err])}))});
+  const rat=k=>{const a=e.filter(r=>r.region===k);const d=f=>{const x=a.filter(f);return x.reduce((s,r)=>s+r.n_rocks,0)/x.reduce((s,r)=>s+r.terrain_km2,0)};return [d(r=>r.bin_hi_m<=-0.9)/d(r=>r.bin_lo_m>=-0.3&&r.bin_hi_m<=0.3),d(r=>r.bin_lo_m>=0.9)/d(r=>r.bin_lo_m>=-0.3&&r.bin_hi_m<=0.3)]};
+  const [bl,bh]=rat('brain_coral'),[ol,oh]=rat('outside');
+  $('enr-all-text').textContent=`Pooling every scene, brain coral ground more than 0.9 m below its local plane holds ${fmt(bl*100)}% of the rock density found near the plane, and ground more than 0.9 m above holds ${fmt(bh*100)}%. Outside the brain coral the same figures are ${fmt(ol*100)}% and ${fmt(oh*100)}%.`;}
+}
+
+/* ---------- scene ---------- */
+async function select(i){
+ i=(i+ALL.scenes.length)%ALL.scenes.length;$('pick').value=i;
+ for(const b of document.querySelectorAll('.dot'))b.setAttribute('aria-current',b.dataset.i==i);
+ const obs=ALL.scenes[i].obs;try{history.replaceState(null,'','#'+obs)}catch(e){}
+ $('hero-text').textContent='Loading '+obs+'…';
+ if(!cache[obs])cache[obs]=await getJSON('data/'+obs+'.json',n=>{$('hero-text').textContent=`Loading ${obs}: ${fmt(n/1e6,1)} MB`});
+ S=cache[obs];drawScene();}
+function drawScene(){const H=S.hero,R=H.rocks,O=H.old;
+ $('scene-meta').textContent=`${fmt(S.lat,2)}°N ${fmt(S.lon,2)}°E · ${fmt(S.scale_m,3)} m/px · sun ${fmt(S.incidence,1)}° from vertical · ${fmt(S.n_rocks)} rocks`;
+ $('m-photo').src=H.photo;setBase(base);requestAnimationFrame(()=>{const m=$('map'),st=$('stage');m.scrollLeft=(st.clientWidth-m.clientWidth)/2;m.scrollTop=(st.clientHeight-m.clientHeight)/2;drawScale()});
+ $('hero-h').textContent=`256 m inside the brain coral of ${S.obs}`;
+ $('hero-text').textContent=`This crop starts at row ${fmt(H.row)}, column ${fmt(H.col)}. The new detector keeps ${fmt(R.length)} rocks here; the old pipeline flags ${fmt(O.length)} blobs, ${fmt(O.length/Math.max(R.length,1),1)} times as many. Pixel values in this crop run from ${H.dn[0]} to ${H.dn[2]} (median ${H.dn[1]}).`;
+ drawMap();drawOv();setOv(ovKey);drawCharts();setEnr(enrKey);if(ALL)drawCompare();}
+const svg=$('m-svg');
+function hatch(H){let s='';const [cx,cy]=H.seams[0];for(let x=cx;x<=1024+5;x+=512)s+=`<rect x="${x-5}" y="0" width="10" height="1024"/>`;for(let y=cy;y<=1024+5;y+=512)s+=`<rect x="0" y="${y-5}" width="1024" height="10"/>`;return s}
+function drawMap(){if(!S)return;const H=S.hero,bc=css('--bc'),out=css('--out'),old=css('--old');
+ let s='';
+ if($('t-seam').checked)s+=`<g fill="#f5c400" opacity=".7">${hatch(H)}</g>`;
+ if($('t-bc').checked)s+=H.brain.map(p=>`<path d="${p}" fill="none" stroke="${bc}" stroke-width="3" stroke-dasharray="10 6"/>`).join('');
+ if($('t-old').checked)s+=`<g stroke="${old}" stroke-width="1.4">`+H.old.map(o=>`<path d="M${o[0]-3},${o[1]-3}l6,6m0,-6l-6,6"/>`).join('')+'</g>';
+ if($('t-new').checked){const rad=r=>Math.max(3,r[2]/H.m_per_px/2+2),ci=css('--rk-in'),co=css('--rk-out');
+  s+=`<g fill="none" stroke="#000" stroke-opacity=".75" stroke-width="3.6" vector-effect="non-scaling-stroke">`+H.rocks.map(r=>`<circle cx="${r[0]}" cy="${r[1]}" r="${rad(r)}" vector-effect="non-scaling-stroke"/>`).join('')+'</g>';
+  s+=H.rocks.map((r,i)=>`<circle data-i="${i}" cx="${r[0]}" cy="${r[1]}" r="${rad(r)}" fill="none" stroke="${r[4]?ci:co}" stroke-width="1.8" vector-effect="non-scaling-stroke" pointer-events="stroke"/>`).join('')}
+ svg.innerHTML=s;drawScale();}
+// Distance scale: a sticky overlay sized to the current zoom, so it stays in view while panning.
+function drawScale(){if(!S)return;const H=S.hero,k=$('stage').clientWidth/H.size,mPerScreenPx=H.m_per_px/k;
+ let L=[5,10,20,50,100].find(v=>v/mPerScreenPx>=70)||100;$('cbar').innerHTML=`<div class="sb" style="width:${Math.round(L/mPerScreenPx)}px"></div>${L} m`}
+function setBase(){base='photo'}
+function setZoom(z){const m=$('map'),st=$('stage'),cx=(m.scrollLeft+m.clientWidth/2)/st.clientWidth,cy=(m.scrollTop+m.clientHeight/2)/st.clientHeight;
+ for(const q of [1,2,4])$('z'+q).setAttribute('aria-pressed',q===z);st.style.width=(100*z)+'%';
+ m.scrollLeft=cx*st.clientWidth-m.clientWidth/2;m.scrollTop=cy*st.clientHeight-m.clientHeight/2;drawScale()}
+for(const z of [1,2,4])$('z'+z).addEventListener('click',()=>setZoom(z));
+$('stage').style.width='200%';
+// drag to pan
+{const m=$('map');let p=null;
+ m.addEventListener('dragstart',e=>e.preventDefault());
+ m.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();p={x:e.clientX,y:e.clientY,l:m.scrollLeft,t:m.scrollTop,moved:false};m.setPointerCapture(e.pointerId)});
+ m.addEventListener('pointermove',e=>{if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(!p.moved&&Math.hypot(dx,dy)>3){p.moved=true;m.classList.add('panning');tip.style.opacity=0}
+  if(p.moved){m.scrollLeft=p.l-dx;m.scrollTop=p.t-dy}});
+ const end=()=>{p=null;m.classList.remove('panning')};m.addEventListener('pointerup',end);m.addEventListener('pointercancel',end);
+ window.addEventListener('resize',drawScale)}
+for(const t of ['t-new','t-old','t-seam','t-bc'])$(t).addEventListener('change',drawMap);
+const tip=$('tip');
+svg.addEventListener('pointermove',e=>{const c=e.target.closest('circle');if(!c||!S){tip.style.opacity=0;return}const r=S.hero.rocks[+c.dataset.i];
+ tip.textContent=`${r[4]?'Brain coral':'Outside'} · ${fmt(r[2],2)} m across · ${r[5]==null?'':fmt(r[5],2)+' m tall · '}${r[3]==null?'no DEM':((r[3]>0?'+':'')+fmt(r[3],2)+' m vs local plane')}`;
+ tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px';tip.style.opacity=1});
+svg.addEventListener('pointerleave',()=>tip.style.opacity=0);
+
+/* overview */
+const ovs=$('ov-svg');
+function drawOv(){const V=S.ov,bc=css('--bc');ovs.setAttribute('viewBox',`0 0 ${V.w} ${V.h}`);
+ const L=Math.round(1000/V.m_per_px),H=S.hero;
+ ovs.innerHTML=V.brain.map(p=>`<path d="${p}" fill="none" stroke="${bc}" stroke-width="2.2" vector-effect="non-scaling-stroke"/>`).join('')+
+ `<rect x="${H.col/V.step}" y="${H.row/V.step}" width="${1024/V.step}" height="${1024/V.step}" fill="none" stroke="#f5c400" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`+
+ `<rect x="12" y="${V.h-22}" width="${L}" height="${V.h/150}" fill="#fff" stroke="#000" stroke-width=".5" vector-effect="non-scaling-stroke"/><text x="12" y="${V.h-28}" fill="#fff" stroke="#000" stroke-width=".4" font-size="${V.h/40}" font-family="system-ui,sans-serif">1 km</text>`;
+ $('ov-h').textContent=`The whole of ${S.obs}`;}
+function setOv(k){ovKey=k;for(const q of ['heat','relief','photo'])$('o-'+q).setAttribute('aria-pressed',q===k);if(!S)return;const V=S.ov;
+ $('ov-base').src=k==='photo'?V.photo:V.relief;$('ov-heat').src=V.heat;$('ov-heat').hidden=k!=='heat';
+ $('ov-cap').textContent={heat:'Showing rock density: rocks of 3 px or more per km², averaged over about 100 m, over the shaded relief. The amber line is the brain coral mask; the yellow square is the map above.',
+  relief:'Showing shaded relief from the stereo DEM, lit from the northwest and tinted from low (dark brown) to high (sand). The amber line is the brain coral mask.',
+  photo:'Showing the HiRISE image itself, downsampled. The amber line is the brain coral mask.'}[k];
+ $('ov-lg').innerHTML=k==='heat'?`<div class="g" style="background:${HEAT_G}"></div><div class="lb"><span>${fmt(V.heat_range[0])} rocks/km²</span><span>${fmt(V.heat_range[1])}</span></div>`:
+  k==='relief'?`<div class="g" style="background:${RELIEF_G}"></div><div class="lb"><span>${fmt(V.elev[0])} m</span><span>${fmt(V.elev[1])} m elevation</span></div>`:'';}
+for(const q of ['heat','relief','photo'])$('o-'+q).addEventListener('click',()=>setOv(q));
+
+/* scene charts */
+function drawCharts(){if(!S)return;const sf=S.sfd;
+ const cum=REG.map(([k,c,n])=>({c:css(c),label:n,at:.45,dot:true,err:true,pts:sf.filter(q=>q.region===k&&q.cum_n_per_km2>0&&q.d_lo_m<=5).map(q=>[q.d_lo_m,q.cum_n_per_km2,q.cum_err])}));
+ const ys=cum.flatMap(x=>x.pts.map(q=>q[1]));const lo=Math.min(...ys)/1.5,hi=Math.max(...ys)*1.5;
+ chart($('c-cum'),{x:[0.7,5],y:[lo,hi],xlog:1,ylog:1,xt:[0.75,1,1.5,2,3,5],yt:logTicks(lo,hi),xl:'Rock diameter D (m)',yl:'Rocks per km², ≥ D',series:cum});
+ const inc=REG.map(([k,c,n],j)=>({c:css(c),bars:true,off:j,pts:sf.filter(q=>q.region===k&&q.d_lo_m<4).map(q=>[q.d_lo_m+0.125,q.n_per_km2])}));
+ const im=Math.max(...inc.flatMap(x=>x.pts.map(q=>q[1])))*1.08;
+ chart($('c-inc'),{x:[S.min_d,4],y:[0,im],xt:[1,1.5,2,2.5,3,3.5,4].filter(t=>t>=S.min_d),yt:linTicks(im),xl:'Rock diameter (m)',yl:'Rocks per km²',series:inc});
+ const hd=REG.map(([k,c,n])=>({c:css(c),band:true,dot:true,label:n,pts:S.height_diam.filter(q=>q.region===k).map(q=>[q.d,q.h50,q.h25,q.h75])}));
+ const hm=Math.max(...S.height_diam.map(q=>q.h75))*1.1;
+ chart($('c-hd'),{x:[S.min_d,4],y:[0,hm],xt:[1,1.5,2,2.5,3,3.5,4].filter(t=>t>=S.min_d),yt:linTicks(hm),xl:'Rock diameter (m)',yl:'Rock height (m)',series:[...hd,{c:css('--mute'),dash:true,wd:1.2,pts:[[S.min_d,S.min_d/2],[4,2]]}]});
+ const sm=Object.fromEntries(S.summary.map(r=>[r.region,r]));const b=sm.brain_coral,o=sm.outside;
+ $('sfd-text').textContent=`In ${S.obs}, brain coral has ${fmt(b.density_per_km2)} rocks per km² of ${fmt(S.min_d,2)} m (3 px) or more, against ${fmt(o.density_per_km2)} outside. Median diameter is ${fmt(b.median_diameter_m,2)} m inside and ${fmt(o.median_diameter_m,2)} m outside. The dashed grey line on the height chart is height = half the diameter.`;}
+function setEnr(k){enrKey=k;$('e100').setAttribute('aria-pressed',k==='enrich');$('e20').setAttribute('aria-pressed',k==='enrich20');if(!S)return;
+ const lim=k==='enrich'?3:1.5;const e=S[k].filter(r=>r.terrain_km2>0.02&&r.density_per_km2!=null);
+ const hi=Math.max(...e.map(r=>r.density_per_km2+(r.density_err||0)))*1.08;
+ chart($('c-enr'),{x:[-lim,lim],y:[0,hi],xt:k==='enrich'?[-3,-2,-1,0,1,2,3]:[-1.5,-1,-0.5,0,0.5,1,1.5],yt:linTicks(hi),zero:0,xl:`Elevation above the local ${k==='enrich'?100:20} m plane (m)`,yl:'Rocks per km²',
+  series:REG.map(([g,c,n])=>({c:css(c),label:n,dot:true,err:true,at:.9,pts:e.filter(r=>r.region===g).map(r=>[(r.bin_lo_m+r.bin_hi_m)/2,r.density_per_km2,r.density_err])}))});
+ const L=S.low_ratio,Hh=S.high_ratio;
+ $('enr-text').textContent=`In ${S.obs}, brain coral ground more than 0.9 m below the local 100 m plane holds ${fmt(L.brain_coral*100)}% of the rock density near the plane, and ground more than 0.9 m above holds ${fmt(Hh.brain_coral*100)}%. Outside, the same figures are ${fmt(L.outside*100)}% and ${fmt(Hh.outside*100)}%.`;
+ $('enr-note').textContent=k==='enrich'?'The 100 m plane keeps the brain coral troughs and mounds in view.':'With a 20 m plane both regions tend to show the same falloff on both sides of zero, which more likely reflects detection on steep local relief, or the DEM smoothing short features, than sorting.';}
+$('e100').addEventListener('click',()=>setEnr('enrich'));$('e20').addEventListener('click',()=>setEnr('enrich20'));
+$('pick').addEventListener('change',e=>select(+e.target.value));
+$('prev').addEventListener('click',()=>select(+$('pick').value-1));$('next').addEventListener('click',()=>select(+$('pick').value+1));
+
+/* validation */
+function bars(el,items){el.innerHTML=items.map(i=>`<div class="bar"><div>${esc(i.label)}</div><div class="t">${i.v.map(([n,v,c,txt])=>`<div class="r"><div style="width:${Math.max(1,v/i.max*100)}%;background:${c}"></div><span>${esc(n)} ${esc(txt)}</span></div>`).join('')}</div></div>`).join('')}
+function drawValidation(){const V=ALL.validation||[];if(!V.length)return;const avg=k=>V.reduce((a,r)=>a+r[k],0)/V.length;const oc=css('--old'),nc=css('--ink');
+ const oldPx=avg('old_px_per_s'),newPx=avg('new_px_per_s');const px=ALL.scenes.reduce((a,r)=>a+r.shape[0]*r.shape[1],0)*0.78;
+ const oldH=px/oldPx/3600,newH=ALL.scenes.reduce((a,r)=>a+r.seconds,0)/3600;
+ bars($('bars-speed'),[
+  {label:'Pixels per second',max:Math.max(newPx,oldPx),v:[['Old',oldPx,oc,fmt(oldPx/1e3)+'k'],['New',newPx,nc,fmt(newPx/1e3)+'k (one process)']]},
+  {label:`All ${ALL.scenes.length} images`,max:oldH,v:[['Old',oldH,oc,'about '+fmt(oldH,0)+' h (estimated)'],['New',newH,nc,fmt(newH,1)+' h (measured)']]},
+  {label:'Image searched',max:100,v:[['Old',96.1,oc,'96.1%'],['New',100,nc,'100%']]}]);
+ bars($('bars-rel'),[
+  {label:'Same rocks after retraining',max:100,v:[['Old',avg('old_retrain_agreement')*100,oc,fmt(avg('old_retrain_agreement')*100,1)+'%'],['New',avg('new_retrain_agreement')*100,nc,fmt(avg('new_retrain_agreement')*100,1)+'%']]},
+  {label:'Same rocks after a brightness change',max:100,v:[['Old',avg('old_gain_agreement')*100,oc,fmt(avg('old_gain_agreement')*100,1)+'%'],['New',avg('new_gain_agreement')*100,nc,fmt(avg('new_gain_agreement')*100,1)+'%']]},
+  {label:'Hero crops, all scenes',max:Math.max(...ALL.scenes.map(r=>r.old_hero_blobs))*ALL.scenes.length,v:[['Old',ALL.scenes.reduce((a,r)=>a+r.old_hero_blobs,0),oc,fmt(ALL.scenes.reduce((a,r)=>a+r.old_hero_blobs,0))+' blobs'],['New',ALL.scenes.reduce((a,r)=>a+r.new_hero_rocks,0),nc,fmt(ALL.scenes.reduce((a,r)=>a+r.new_hero_rocks,0))+' rocks']]}]);
+ $('val-text').textContent=`Speed and stability were measured on four 1024 by 1024 crops of PSP_001410, two inside and two outside the brain coral. Each detector was retrained three times on a different random 90% of the labels. ${fmt(avg('new_found_by_old')*100)}% of the new detector's rocks also appear in the old output, while only ${fmt(avg('old_found_by_new')*100)}% of the old blobs survive: the new detector keeps clear shadows and drops texture. Whole images now run across 4 processes.`;
+ const P=ALL.patch||[];if(P.length)$('tbl-patch').innerHTML='<thead><tr><th>Test set</th><th>Model</th><th class="n">AUC</th><th class="n">Avg. precision</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">F1</th></tr></thead><tbody>'+
+  P.map(r=>`<tr><td>${esc(r.set)}</td><td>${esc(r.model)}</td><td class="n">${fmt(r.AUC,3)}</td><td class="n">${fmt(r.AP,3)}</td><td class="n">${fmt(r.precision,3)}</td><td class="n">${fmt(r.recall,3)}</td><td class="n">${fmt(r.F1,3)}</td></tr>`).join('')+'</tbody>';}
+$('caveats').innerHTML=[
+ 'There is no full-scene ground truth yet, so the true share of rocks missed is unknown. The Label tab collects whole labelled tiles to measure it.',
+ 'Small rocks are found unreliably. Where a site was imaged twice, only 36 to 49% of rocks 0.75 to 1 m across in one image are found again in the other, 59 to 65% at 1 to 1.5 m and 72 to 75% at 1.5 to 2.5 m (Repeatability). Counts below about 1 m are lower limits.',
+ 'We only see boulders. HiRISE resolves rocks of about 1 m (4 px) and up; a 0.75 m rock is measured as about 1.0 m, so everything near the limit piles up near 1 m. Synthetic rocks of 0.75 to 1.5 m planted in the images are found only a quarter to two fifths of the time, so absolute densities are lower limits and only inside ÷ outside comparisons with the same correction are meaningful. Frost sorting moves mostly gravel and cobbles (centimetres to decimetres), which these images cannot show: the rock results test only the boulder fraction, and no signal there says nothing about smaller stones.',
+ 'Much of the deficit may be detection: identical synthetic rocks planted inside brain coral are found 0.82 times as often as outside, and less often the bigger they are (0.55 times at 3 m). Corrected for that, brain coral holds 0.90 times the rocks of slope-matched ground (95% 0.77–1.06), and only 6 of 11 sites are below 1, so a deficit beyond detection is not established.',
+ 'The main result does not depend on the smallest rocks: brain coral has fewer rocks than the ground around it in 12 of 13 scenes (10 of 11 independent sites) whether you count rocks of 0.75 m and up, 1 m and up, or 2 m and up.',
+ 'Sizes of 1 to 2.5 m repeat to within about 15% (middle half) between images. Above 2.5 m, a re-imaged rock measures about 0.8 times as large in either direction, so the largest shadows are often merged or split and their sizes are rough. Shadows wider than about 15 px (3.75 m) are not measured at all.',
+ 'Diameter comes from shadow width, which includes the soft edge of the shadow. The method is the same inside and outside the brain coral, so the comparison holds better than the absolute sizes.',
+ 'Heights depend on the sun angle (height ÷ diameter is 0.5 at 62° incidence and 1.2 at 42°), so compare heights within a scene, not between scenes.',
+ 'Golombek-style cumulative fractional area models were built for rock populations on the plains, which include much smaller rocks. They are not fitted here; these are boulders, which take far more energy to move or sort.',
+ 'The DEMs are posted at 1 to 2 m and resolve features of a few metres and larger, so the smallest brain coral ridges are smoothed out.',
+].map(t=>`<li>${esc(t)}</li>`).join('');
+
+const ro=new ResizeObserver(()=>{if(ALL)drawAllCharts();if(S){drawCharts();setEnr(enrKey)}});ro.observe($('c-cum'));
+// Tabs: #explore, #analyze, #label, #methods; a scene id (#ESP_...) opens Explore on that scene.
+const TABS=['explore','analyze','label','methods'];
+function showTab(t){
+ for(const p of document.querySelectorAll('.tabpanel'))p.hidden=p.dataset.tab!==t;
+ for(const a of document.querySelectorAll('#tabs a')){if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ window.dispatchEvent(new CustomEvent('tabshown',{detail:t}));
+}
+function route(){const h=location.hash.slice(1);
+ if(TABS.includes(h)){showTab(h);window.scrollTo(0,0);return}
+ showTab('explore');
+ const i=ALL?ALL.scenes.findIndex(r=>r.obs===h):-1;if(i>=0&&ALL.scenes[i].obs!==S?.obs)select(i);
+}
+window.addEventListener('hashchange',route);route();
+(async()=>{try{ALL=await getJSON('data/scenes.json');drawSummary();
+ const want=location.hash.slice(1);const i=Math.max(0,ALL.scenes.findIndex(r=>r.obs===want));await select(i<0?0:i);
+ }catch(e){$('figs').innerHTML='<p class="loading">Could not load the data files.</p>'}})();
+}
+</script>
+<script type="module">
+import { initAnalyze } from './analyze.js';
+import { initLabel } from './label.js';
+import { initMethods } from './methods.js';
+let analyzed = false;
+const start = (t) => {
+  if (t === 'analyze' && !analyzed) { analyzed = true; initAnalyze(); }
+  if (t === 'label') initLabel();
+  if (t === 'methods') fetch('model.json').then((r) => r.json()).then((m) => initMethods(m.model_version)).catch(() => initMethods());
+};
+window.addEventListener('tabshown', (e) => start(e.detail));
+start(document.querySelector('.tabpanel:not([hidden])')?.dataset.tab);
+</script>
+</body>
+</html>

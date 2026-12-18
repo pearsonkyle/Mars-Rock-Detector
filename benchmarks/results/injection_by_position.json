@@ -1,0 +1,1642 @@
+{
+ "scenes": [
+  {
+   "scene": "ESP_016287_2205",
+   "shadow_factor": 0.840229841905477,
+   "crops": {
+    "brain_coral": 12,
+    "outside": 12
+   },
+   "all_sizes": {
+    "brain_coral": {
+     "ridge": {
+      "planted": 804,
+      "recovered": 238,
+      "recovery": 0.2960199004975124
+     },
+     "trough": {
+      "planted": 799,
+      "recovered": 198,
+      "recovery": 0.24780976220275344
+     },
+     "trough_over_ridge": 0.837138860550478
+    },
+    "outside": {
+     "ridge": {
+      "planted": 539,
+      "recovered": 264,
+      "recovery": 0.4897959183673469
+     },
+     "trough": {
+      "planted": 680,
+      "recovered": 336,
+      "recovery": 0.49411764705882355
+     },
+     "trough_over_ridge": 1.0088235294117647
+    },
+    "double_ratio": 0.8298169463182581
+   },
+   "by_size": {
+    "1.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 264,
+       "recovered": 92,
+       "recovery": 0.3484848484848485
+      },
+      "trough": {
+       "planted": 272,
+       "recovered": 88,
+       "recovery": 0.3235294117647059
+      },
+      "trough_over_ridge": 0.928388746803069
+     },
+     "outside": {
+      "ridge": {
+       "planted": 180,
+       "recovered": 87,
+       "recovery": 0.48333333333333334
+      },
+      "trough": {
+       "planted": 228,
+       "recovered": 117,
+       "recovery": 0.5131578947368421
+      },
+      "trough_over_ridge": 1.061705989110708
+     },
+     "double_ratio": 0.8744311102367367
+    },
+    "1.5": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 262,
+       "recovered": 85,
+       "recovery": 0.3244274809160305
+      },
+      "trough": {
+       "planted": 255,
+       "recovered": 70,
+       "recovery": 0.27450980392156865
+      },
+      "trough_over_ridge": 0.8461361014994234
+     },
+     "outside": {
+      "ridge": {
+       "planted": 177,
+       "recovered": 97,
+       "recovery": 0.5480225988700564
+      },
+      "trough": {
+       "planted": 230,
+       "recovered": 124,
+       "recovery": 0.5391304347826087
+      },
+      "trough_over_ridge": 0.9837740923352758
+     },
+     "double_ratio": 0.8600918728108317
+    },
+    "2.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 278,
+       "recovered": 61,
+       "recovery": 0.21942446043165467
+      },
+      "trough": {
+       "planted": 272,
+       "recovered": 40,
+       "recovery": 0.14705882352941177
+      },
+      "trough_over_ridge": 0.6702025072324012
+     },
+     "outside": {
+      "ridge": {
+       "planted": 182,
+       "recovered": 80,
+       "recovery": 0.43956043956043955
+      },
+      "trough": {
+       "planted": 222,
+       "recovered": 95,
+       "recovery": 0.42792792792792794
+      },
+      "trough_over_ridge": 0.9735360360360361
+     },
+     "double_ratio": 0.688420851847741
+    }
+   }
+  },
+  {
+   "scene": "ESP_028531_2205",
+   "shadow_factor": 0.7476611515606458,
+   "crops": {
+    "brain_coral": 12,
+    "outside": 12
+   },
+   "all_sizes": {
+    "brain_coral": {
+     "ridge": {
+      "planted": 684,
+      "recovered": 121,
+      "recovery": 0.17690058479532164
+     },
+     "trough": {
+      "planted": 676,
+      "recovered": 141,
+      "recovery": 0.20857988165680474
+     },
+     "trough_over_ridge": 1.1790796615971442
+    },
+    "outside": {
+     "ridge": {
+      "planted": 337,
+      "recovered": 136,
+      "recovery": 0.4035608308605341
+     },
+     "trough": {
+      "planted": 81,
+      "recovered": 43,
+      "recovery": 0.5308641975308642
+     },
+     "trough_over_ridge": 1.3154502541757445
+    },
+    "double_ratio": 0.8963316232250459
+   },
+   "by_size": {
+    "1.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 221,
+       "recovered": 40,
+       "recovery": 0.18099547511312217
+      },
+      "trough": {
+       "planted": 216,
+       "recovered": 43,
+       "recovery": 0.19907407407407407
+      },
+      "trough_over_ridge": 1.0998842592592593
+     },
+     "outside": {
+      "ridge": {
+       "planted": 109,
+       "recovered": 47,
+       "recovery": 0.43119266055045874
+      },
+      "trough": {
+       "planted": 29,
+       "recovered": 12,
+       "recovery": 0.41379310344827586
+      },
+      "trough_over_ridge": 0.9596478356566397
+     },
+     "double_ratio": 1.1461332151149621
+    },
+    "1.5": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 220,
+       "recovered": 48,
+       "recovery": 0.21818181818181817
+      },
+      "trough": {
+       "planted": 232,
+       "recovered": 64,
+       "recovery": 0.27586206896551724
+      },
+      "trough_over_ridge": 1.264367816091954
+     },
+     "outside": {
+      "ridge": {
+       "planted": 108,
+       "recovered": 49,
+       "recovery": 0.4537037037037037
+      },
+      "trough": {
+       "planted": 24,
+       "recovered": 18,
+       "recovery": 0.75
+      },
+      "trough_over_ridge": 1.6530612244897958
+     },
+     "double_ratio": 0.7648644813395772
+    },
+    "2.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 243,
+       "recovered": 33,
+       "recovery": 0.13580246913580246
+      },
+      "trough": {
+       "planted": 228,
+       "recovered": 34,
+       "recovery": 0.14912280701754385
+      },
+      "trough_over_ridge": 1.0980861244019138
+     },
+     "outside": {
+      "ridge": {
+       "planted": 120,
+       "recovered": 40,
+       "recovery": 0.3333333333333333
+      },
+      "trough": {
+       "planted": 28,
+       "recovered": 13,
+       "recovery": 0.4642857142857143
+      },
+      "trough_over_ridge": 1.392857142857143
+     },
+     "double_ratio": 0.7883695252116303
+    }
+   }
+  },
+  {
+   "scene": "ESP_033165_2195",
+   "shadow_factor": 0.8276527570789866,
+   "crops": {
+    "brain_coral": 12,
+    "outside": 12
+   },
+   "all_sizes": {
+    "brain_coral": {
+     "ridge": {
+      "planted": 492,
+      "recovered": 177,
+      "recovery": 0.3597560975609756
+     },
+     "trough": {
+      "planted": 612,
+      "recovered": 186,
+      "recovery": 0.30392156862745096
+     },
+     "trough_over_ridge": 0.844798936523762
+    },
+    "outside": {
+     "ridge": {
+      "planted": 488,
+      "recovered": 165,
+      "recovery": 0.33811475409836067
+     },
+     "trough": {
+      "planted": 419,
+      "recovered": 99,
+      "recovery": 0.23627684964200477
+     },
+     "trough_over_ridge": 0.6988066825775656
+    },
+    "double_ratio": 1.208916510940766
+   },
+   "by_size": {
+    "1.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 163,
+       "recovered": 66,
+       "recovery": 0.4049079754601227
+      },
+      "trough": {
+       "planted": 210,
+       "recovered": 67,
+       "recovery": 0.319047619047619
+      },
+      "trough_over_ridge": 0.787950937950938
+     },
+     "outside": {
+      "ridge": {
+       "planted": 164,
+       "recovered": 57,
+       "recovery": 0.3475609756097561
+      },
+      "trough": {
+       "planted": 137,
+       "recovered": 33,
+       "recovery": 0.24087591240875914
+      },
+      "trough_over_ridge": 0.6930464848252018
+     },
+     "double_ratio": 1.1369380773205604
+    },
+    "1.5": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 160,
+       "recovered": 62,
+       "recovery": 0.3875
+      },
+      "trough": {
+       "planted": 198,
+       "recovered": 79,
+       "recovery": 0.398989898989899
+      },
+      "trough_over_ridge": 1.0296513522319974
+     },
+     "outside": {
+      "ridge": {
+       "planted": 162,
+       "recovered": 67,
+       "recovery": 0.41358024691358025
+      },
+      "trough": {
+       "planted": 144,
+       "recovered": 36,
+       "recovery": 0.25
+      },
+      "trough_over_ridge": 0.6044776119402985
+     },
+     "double_ratio": 1.7033738419640452
+    },
+    "2.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 169,
+       "recovered": 49,
+       "recovery": 0.28994082840236685
+      },
+      "trough": {
+       "planted": 204,
+       "recovered": 40,
+       "recovery": 0.19607843137254902
+      },
+      "trough_over_ridge": 0.6762705082032814
+     },
+     "outside": {
+      "ridge": {
+       "planted": 162,
+       "recovered": 41,
+       "recovery": 0.25308641975308643
+      },
+      "trough": {
+       "planted": 138,
+       "recovered": 30,
+       "recovery": 0.21739130434782608
+      },
+      "trough_over_ridge": 0.8589607635206786
+     },
+     "double_ratio": 0.7873124558465363
+    }
+   }
+  },
+  {
+   "scene": "ESP_033653_2225",
+   "shadow_factor": 0.8122326203208556,
+   "crops": {
+    "brain_coral": 12,
+    "outside": 12
+   },
+   "all_sizes": {
+    "brain_coral": {
+     "ridge": {
+      "planted": 527,
+      "recovered": 214,
+      "recovery": 0.4060721062618596
+     },
+     "trough": {
+      "planted": 612,
+      "recovered": 185,
+      "recovery": 0.3022875816993464
+     },
+     "trough_over_ridge": 0.7444184839044652
+    },
+    "outside": {
+     "ridge": {
+      "planted": 423,
+      "recovered": 101,
+      "recovery": 0.23877068557919623
+     },
+     "trough": {
+      "planted": 456,
+      "recovered": 179,
+      "recovery": 0.3925438596491228
+     },
+     "trough_over_ridge": 1.64402032308494
+    },
+    "double_ratio": 0.4528036992314018
+   },
+   "by_size": {
+    "1.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 179,
+       "recovered": 87,
+       "recovery": 0.4860335195530726
+      },
+      "trough": {
+       "planted": 208,
+       "recovered": 80,
+       "recovery": 0.38461538461538464
+      },
+      "trough_over_ridge": 0.7913351016799294
+     },
+     "outside": {
+      "ridge": {
+       "planted": 140,
+       "recovered": 37,
+       "recovery": 0.2642857142857143
+      },
+      "trough": {
+       "planted": 148,
+       "recovered": 65,
+       "recovery": 0.4391891891891892
+      },
+      "trough_over_ridge": 1.6617969320672024
+     },
+     "double_ratio": 0.4761924194284938
+    },
+    "1.5": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 173,
+       "recovered": 81,
+       "recovery": 0.4682080924855491
+      },
+      "trough": {
+       "planted": 191,
+       "recovered": 55,
+       "recovery": 0.2879581151832461
+      },
+      "trough_over_ridge": 0.6150216534160688
+     },
+     "outside": {
+      "ridge": {
+       "planted": 147,
+       "recovered": 39,
+       "recovery": 0.2653061224489796
+      },
+      "trough": {
+       "planted": 144,
+       "recovered": 64,
+       "recovery": 0.4444444444444444
+      },
+      "trough_over_ridge": 1.675213675213675
+     },
+     "double_ratio": 0.3671302727024493
+    },
+    "2.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 175,
+       "recovered": 46,
+       "recovery": 0.26285714285714284
+      },
+      "trough": {
+       "planted": 213,
+       "recovered": 50,
+       "recovery": 0.2347417840375587
+      },
+      "trough_over_ridge": 0.8930393957950603
+     },
+     "outside": {
+      "ridge": {
+       "planted": 136,
+       "recovered": 25,
+       "recovery": 0.18382352941176472
+      },
+      "trough": {
+       "planted": 164,
+       "recovered": 50,
+       "recovery": 0.3048780487804878
+      },
+      "trough_over_ridge": 1.6585365853658536
+     },
+     "double_ratio": 0.538450223935257
+    }
+   }
+  },
+  {
+   "scene": "ESP_035651_2210",
+   "shadow_factor": 0.7880939612987485,
+   "crops": {
+    "brain_coral": 12,
+    "outside": 12
+   },
+   "all_sizes": {
+    "brain_coral": {
+     "ridge": {
+      "planted": 452,
+      "recovered": 73,
+      "recovery": 0.16150442477876106
+     },
+     "trough": {
+      "planted": 469,
+      "recovered": 206,
+      "recovery": 0.43923240938166314
+     },
+     "trough_over_ridge": 2.7196308087741334
+    },
+    "outside": {
+     "ridge": {
+      "planted": 53,
+      "recovered": 9,
+      "recovery": 0.16981132075471697
+     },
+     "trough": {
+      "planted": 22,
+      "recovered": 7,
+      "recovery": 0.3181818181818182
+     },
+     "trough_over_ridge": 1.873737373737374
+    },
+    "double_ratio": 1.4514471701813434
+   },
+   "by_size": {
+    "1.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 146,
+       "recovered": 35,
+       "recovery": 0.23972602739726026
+      },
+      "trough": {
+       "planted": 147,
+       "recovered": 84,
+       "recovery": 0.5714285714285714
+      },
+      "trough_over_ridge": 2.3836734693877553
+     },
+     "outside": {
+      "ridge": {
+       "planted": 17,
+       "recovered": 3,
+       "recovery": 0.17647058823529413
+      },
+      "trough": {
+       "planted": 10,
+       "recovered": 5,
+       "recovery": 0.5
+      },
+      "trough_over_ridge": 2.833333333333333
+     },
+     "double_ratio": 0.8412965186074431
+    },
+    "1.5": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 155,
+       "recovered": 24,
+       "recovery": 0.15483870967741936
+      },
+      "trough": {
+       "planted": 161,
+       "recovered": 76,
+       "recovery": 0.4720496894409938
+      },
+      "trough_over_ridge": 3.048654244306418
+     },
+     "outside": {
+      "ridge": {
+       "planted": 19,
+       "recovered": 4,
+       "recovery": 0.21052631578947367
+      },
+      "trough": {
+       "planted": 5,
+       "recovered": 1,
+       "recovery": 0.2
+      },
+      "trough_over_ridge": 0.9500000000000001
+     },
+     "double_ratio": 3.209109730848861
+    },
+    "2.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 151,
+       "recovered": 14,
+       "recovery": 0.09271523178807947
+      },
+      "trough": {
+       "planted": 161,
+       "recovered": 46,
+       "recovery": 0.2857142857142857
+      },
+      "trough_over_ridge": 3.081632653061224
+     },
+     "outside": {
+      "ridge": {
+       "planted": 17,
+       "recovered": 2,
+       "recovery": 0.11764705882352941
+      },
+      "trough": {
+       "planted": 7,
+       "recovered": 1,
+       "recovery": 0.14285714285714285
+      },
+      "trough_over_ridge": 1.2142857142857142
+     },
+     "double_ratio": 2.53781512605042
+    }
+   }
+  },
+  {
+   "scene": "ESP_035862_2195",
+   "shadow_factor": 0.7601885713681488,
+   "crops": {
+    "brain_coral": 12,
+    "outside": 12
+   },
+   "all_sizes": {
+    "brain_coral": {
+     "ridge": {
+      "planted": 176,
+      "recovered": 55,
+      "recovery": 0.3125
+     },
+     "trough": {
+      "planted": 254,
+      "recovered": 69,
+      "recovery": 0.27165354330708663
+     },
+     "trough_over_ridge": 0.8692913385826773
+    },
+    "outside": {
+     "ridge": {
+      "planted": 252,
+      "recovered": 80,
+      "recovery": 0.31746031746031744
+     },
+     "trough": {
+      "planted": 75,
+      "recovered": 31,
+      "recovery": 0.41333333333333333
+     },
+     "trough_over_ridge": 1.302
+    },
+    "double_ratio": 0.6676584781740993
+   },
+   "by_size": {
+    "1.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 61,
+       "recovered": 19,
+       "recovery": 0.3114754098360656
+      },
+      "trough": {
+       "planted": 82,
+       "recovered": 35,
+       "recovery": 0.4268292682926829
+      },
+      "trough_over_ridge": 1.370346598202824
+     },
+     "outside": {
+      "ridge": {
+       "planted": 85,
+       "recovered": 34,
+       "recovery": 0.4
+      },
+      "trough": {
+       "planted": 23,
+       "recovered": 13,
+       "recovery": 0.5652173913043478
+      },
+      "trough_over_ridge": 1.4130434782608694
+     },
+     "double_ratio": 0.9697837464204602
+    },
+    "1.5": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 63,
+       "recovered": 29,
+       "recovery": 0.4603174603174603
+      },
+      "trough": {
+       "planted": 79,
+       "recovered": 23,
+       "recovery": 0.2911392405063291
+      },
+      "trough_over_ridge": 0.6324749017896115
+     },
+     "outside": {
+      "ridge": {
+       "planted": 76,
+       "recovered": 29,
+       "recovery": 0.3815789473684211
+      },
+      "trough": {
+       "planted": 21,
+       "recovered": 8,
+       "recovery": 0.38095238095238093
+      },
+      "trough_over_ridge": 0.9983579638752051
+     },
+     "double_ratio": 0.6335151565622918
+    },
+    "2.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 52,
+       "recovered": 7,
+       "recovery": 0.1346153846153846
+      },
+      "trough": {
+       "planted": 93,
+       "recovered": 11,
+       "recovery": 0.11827956989247312
+      },
+      "trough_over_ridge": 0.8786482334869432
+     },
+     "outside": {
+      "ridge": {
+       "planted": 91,
+       "recovered": 17,
+       "recovery": 0.18681318681318682
+      },
+      "trough": {
+       "planted": 31,
+       "recovered": 10,
+       "recovery": 0.3225806451612903
+      },
+      "trough_over_ridge": 1.7267552182163186
+     },
+     "double_ratio": 0.508843537414966
+    }
+   }
+  },
+  {
+   "scene": "ESP_035928_2195",
+   "shadow_factor": 0.7703485112673221,
+   "crops": {
+    "brain_coral": 12,
+    "outside": 12
+   },
+   "all_sizes": {
+    "brain_coral": {
+     "ridge": {
+      "planted": 149,
+      "recovered": 34,
+      "recovery": 0.22818791946308725
+     },
+     "trough": {
+      "planted": 131,
+      "recovered": 30,
+      "recovery": 0.22900763358778625
+     },
+     "trough_over_ridge": 1.0035922766052985
+    },
+    "outside": {
+     "ridge": {
+      "planted": 103,
+      "recovered": 24,
+      "recovery": 0.23300970873786409
+     },
+     "trough": {
+      "planted": 76,
+      "recovered": 26,
+      "recovery": 0.34210526315789475
+     },
+     "trough_over_ridge": 1.468201754385965
+    },
+    "double_ratio": 0.6835520211083138
+   },
+   "by_size": {
+    "1.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 53,
+       "recovered": 12,
+       "recovery": 0.22641509433962265
+      },
+      "trough": {
+       "planted": 47,
+       "recovered": 8,
+       "recovery": 0.1702127659574468
+      },
+      "trough_over_ridge": 0.75177304964539
+     },
+     "outside": {
+      "ridge": {
+       "planted": 38,
+       "recovered": 8,
+       "recovery": 0.21052631578947367
+      },
+      "trough": {
+       "planted": 26,
+       "recovered": 6,
+       "recovery": 0.23076923076923078
+      },
+      "trough_over_ridge": 1.0961538461538463
+     },
+     "double_ratio": 0.6858280452905312
+    },
+    "1.5": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 52,
+       "recovered": 16,
+       "recovery": 0.3076923076923077
+      },
+      "trough": {
+       "planted": 37,
+       "recovered": 15,
+       "recovery": 0.40540540540540543
+      },
+      "trough_over_ridge": 1.3175675675675675
+     },
+     "outside": {
+      "ridge": {
+       "planted": 28,
+       "recovered": 11,
+       "recovery": 0.39285714285714285
+      },
+      "trough": {
+       "planted": 25,
+       "recovered": 12,
+       "recovery": 0.48
+      },
+      "trough_over_ridge": 1.2218181818181817
+     },
+     "double_ratio": 1.0783663127413128
+    },
+    "2.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 44,
+       "recovered": 6,
+       "recovery": 0.13636363636363635
+      },
+      "trough": {
+       "planted": 47,
+       "recovered": 7,
+       "recovery": 0.14893617021276595
+      },
+      "trough_over_ridge": 1.0921985815602837
+     },
+     "outside": {
+      "ridge": {
+       "planted": 37,
+       "recovered": 5,
+       "recovery": 0.13513513513513514
+      },
+      "trough": {
+       "planted": 25,
+       "recovered": 8,
+       "recovery": 0.32
+      },
+      "trough_over_ridge": 2.368
+     },
+     "double_ratio": 0.4612325091048496
+    }
+   }
+  },
+  {
+   "scene": "ESP_036884_2175",
+   "shadow_factor": 0.8989384492439765,
+   "crops": {
+    "brain_coral": 12,
+    "outside": 12
+   },
+   "all_sizes": {
+    "brain_coral": {
+     "ridge": {
+      "planted": 288,
+      "recovered": 39,
+      "recovery": 0.13541666666666666
+     },
+     "trough": {
+      "planted": 407,
+      "recovered": 50,
+      "recovery": 0.12285012285012285
+     },
+     "trough_over_ridge": 0.9072009072009073
+    },
+    "outside": {
+     "ridge": {
+      "planted": 323,
+      "recovered": 105,
+      "recovery": 0.32507739938080493
+     },
+     "trough": {
+      "planted": 714,
+      "recovered": 235,
+      "recovery": 0.3291316526610644
+     },
+     "trough_over_ridge": 1.0124716553287982
+    },
+    "double_ratio": 0.8960259800125422
+   },
+   "by_size": {
+    "1.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 100,
+       "recovered": 12,
+       "recovery": 0.12
+      },
+      "trough": {
+       "planted": 143,
+       "recovered": 12,
+       "recovery": 0.08391608391608392
+      },
+      "trough_over_ridge": 0.6993006993006994
+     },
+     "outside": {
+      "ridge": {
+       "planted": 113,
+       "recovered": 33,
+       "recovery": 0.2920353982300885
+      },
+      "trough": {
+       "planted": 239,
+       "recovered": 68,
+       "recovery": 0.28451882845188287
+      },
+      "trough_over_ridge": 0.9742614428806898
+     },
+     "double_ratio": 0.71777519721299
+    },
+    "1.5": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 89,
+       "recovered": 15,
+       "recovery": 0.16853932584269662
+      },
+      "trough": {
+       "planted": 142,
+       "recovered": 24,
+       "recovery": 0.16901408450704225
+      },
+      "trough_over_ridge": 1.0028169014084507
+     },
+     "outside": {
+      "ridge": {
+       "planted": 108,
+       "recovered": 37,
+       "recovery": 0.3425925925925926
+      },
+      "trough": {
+       "planted": 242,
+       "recovered": 90,
+       "recovery": 0.371900826446281
+      },
+      "trough_over_ridge": 1.085548358275631
+     },
+     "double_ratio": 0.923788326667826
+    },
+    "2.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 99,
+       "recovered": 12,
+       "recovery": 0.12121212121212122
+      },
+      "trough": {
+       "planted": 122,
+       "recovered": 14,
+       "recovery": 0.11475409836065574
+      },
+      "trough_over_ridge": 0.9467213114754098
+     },
+     "outside": {
+      "ridge": {
+       "planted": 102,
+       "recovered": 35,
+       "recovery": 0.3431372549019608
+      },
+      "trough": {
+       "planted": 233,
+       "recovered": 77,
+       "recovery": 0.33047210300429186
+      },
+      "trough_over_ridge": 0.9630901287553648
+     },
+     "double_ratio": 0.9830038572806171
+    }
+   }
+  },
+  {
+   "scene": "ESP_046707_2220",
+   "shadow_factor": 0.8699888132861273,
+   "crops": {
+    "brain_coral": 12,
+    "outside": 12
+   },
+   "all_sizes": {
+    "brain_coral": {
+     "ridge": {
+      "planted": 1027,
+      "recovered": 227,
+      "recovery": 0.22103213242453748
+     },
+     "trough": {
+      "planted": 1169,
+      "recovered": 331,
+      "recovery": 0.2831479897348161
+     },
+     "trough_over_ridge": 1.2810263676548728
+    },
+    "outside": {
+     "ridge": {
+      "planted": 291,
+      "recovered": 52,
+      "recovery": 0.17869415807560138
+     },
+     "trough": {
+      "planted": 277,
+      "recovered": 109,
+      "recovery": 0.3935018050541516
+     },
+     "trough_over_ridge": 2.2020966398222717
+    },
+    "double_ratio": 0.5817303130521386
+   },
+   "by_size": {
+    "1.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 342,
+       "recovered": 81,
+       "recovery": 0.23684210526315788
+      },
+      "trough": {
+       "planted": 398,
+       "recovered": 101,
+       "recovery": 0.2537688442211055
+      },
+      "trough_over_ridge": 1.0714684533780012
+     },
+     "outside": {
+      "ridge": {
+       "planted": 97,
+       "recovered": 18,
+       "recovery": 0.18556701030927836
+      },
+      "trough": {
+       "planted": 92,
+       "recovered": 39,
+       "recovery": 0.42391304347826086
+      },
+      "trough_over_ridge": 2.2844202898550723
+     },
+     "double_ratio": 0.46903297879830036
+    },
+    "1.5": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 346,
+       "recovered": 88,
+       "recovery": 0.2543352601156069
+      },
+      "trough": {
+       "planted": 386,
+       "recovered": 143,
+       "recovery": 0.3704663212435233
+      },
+      "trough_over_ridge": 1.4566062176165804
+     },
+     "outside": {
+      "ridge": {
+       "planted": 92,
+       "recovered": 19,
+       "recovery": 0.20652173913043478
+      },
+      "trough": {
+       "planted": 86,
+       "recovered": 39,
+       "recovery": 0.45348837209302323
+      },
+      "trough_over_ridge": 2.1958384332925336
+     },
+     "double_ratio": 0.6633485394608396
+    },
+    "2.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 339,
+       "recovered": 58,
+       "recovery": 0.1710914454277286
+      },
+      "trough": {
+       "planted": 385,
+       "recovered": 87,
+       "recovery": 0.22597402597402597
+      },
+      "trough_over_ridge": 1.3207792207792208
+     },
+     "outside": {
+      "ridge": {
+       "planted": 102,
+       "recovered": 15,
+       "recovery": 0.14705882352941177
+      },
+      "trough": {
+       "planted": 99,
+       "recovered": 31,
+       "recovery": 0.31313131313131315
+      },
+      "trough_over_ridge": 2.1292929292929292
+     },
+     "double_ratio": 0.6202900515044728
+    }
+   }
+  },
+  {
+   "scene": "ESP_055146_2220",
+   "shadow_factor": 0.8972224184775666,
+   "crops": {
+    "brain_coral": 12,
+    "outside": 12
+   },
+   "all_sizes": {
+    "brain_coral": {
+     "ridge": {
+      "planted": 1066,
+      "recovered": 228,
+      "recovery": 0.21388367729831145
+     },
+     "trough": {
+      "planted": 1104,
+      "recovered": 228,
+      "recovery": 0.20652173913043478
+     },
+     "trough_over_ridge": 0.9655797101449275
+    },
+    "outside": {
+     "ridge": {
+      "planted": 103,
+      "recovered": 17,
+      "recovery": 0.1650485436893204
+     },
+     "trough": {
+      "planted": 89,
+      "recovered": 24,
+      "recovery": 0.2696629213483146
+     },
+     "trough_over_ridge": 1.6338400528750825
+    },
+    "double_ratio": 0.5909879051170208
+   },
+   "by_size": {
+    "1.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 350,
+       "recovered": 82,
+       "recovery": 0.2342857142857143
+      },
+      "trough": {
+       "planted": 368,
+       "recovered": 82,
+       "recovery": 0.22282608695652173
+      },
+      "trough_over_ridge": 0.951086956521739
+     },
+     "outside": {
+      "ridge": {
+       "planted": 37,
+       "recovered": 7,
+       "recovery": 0.1891891891891892
+      },
+      "trough": {
+       "planted": 29,
+       "recovered": 10,
+       "recovery": 0.3448275862068966
+      },
+      "trough_over_ridge": 1.8226600985221675
+     },
+     "double_ratio": 0.5218125734430081
+    },
+    "1.5": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 350,
+       "recovered": 81,
+       "recovery": 0.23142857142857143
+      },
+      "trough": {
+       "planted": 364,
+       "recovered": 102,
+       "recovery": 0.2802197802197802
+      },
+      "trough_over_ridge": 1.210826210826211
+     },
+     "outside": {
+      "ridge": {
+       "planted": 32,
+       "recovered": 7,
+       "recovery": 0.21875
+      },
+      "trough": {
+       "planted": 29,
+       "recovered": 8,
+       "recovery": 0.27586206896551724
+      },
+      "trough_over_ridge": 1.2610837438423645
+     },
+     "double_ratio": 0.9601473468660969
+    },
+    "2.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 366,
+       "recovered": 65,
+       "recovery": 0.17759562841530055
+      },
+      "trough": {
+       "planted": 372,
+       "recovered": 44,
+       "recovery": 0.11827956989247312
+      },
+      "trough_over_ridge": 0.6660049627791563
+     },
+     "outside": {
+      "ridge": {
+       "planted": 34,
+       "recovered": 3,
+       "recovery": 0.08823529411764706
+      },
+      "trough": {
+       "planted": 31,
+       "recovered": 6,
+       "recovery": 0.1935483870967742
+      },
+      "trough_over_ridge": 2.193548387096774
+     },
+     "double_ratio": 0.3036199095022625
+    }
+   }
+  },
+  {
+   "scene": "ESP_061075_2195",
+   "shadow_factor": 0.7817820159989134,
+   "crops": {
+    "brain_coral": 12,
+    "outside": 12
+   },
+   "all_sizes": {
+    "brain_coral": {
+     "ridge": {
+      "planted": 300,
+      "recovered": 56,
+      "recovery": 0.18666666666666668
+     },
+     "trough": {
+      "planted": 364,
+      "recovered": 151,
+      "recovery": 0.41483516483516486
+     },
+     "trough_over_ridge": 2.222331240188383
+    },
+    "outside": {
+     "ridge": {
+      "planted": 366,
+      "recovered": 113,
+      "recovery": 0.3087431693989071
+     },
+     "trough": {
+      "planted": 305,
+      "recovered": 137,
+      "recovery": 0.4491803278688525
+     },
+     "trough_over_ridge": 1.454867256637168
+    },
+    "double_ratio": 1.5275147818813095
+   },
+   "by_size": {
+    "1.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 92,
+       "recovered": 25,
+       "recovery": 0.2717391304347826
+      },
+      "trough": {
+       "planted": 123,
+       "recovered": 57,
+       "recovery": 0.4634146341463415
+      },
+      "trough_over_ridge": 1.7053658536585368
+     },
+     "outside": {
+      "ridge": {
+       "planted": 114,
+       "recovered": 44,
+       "recovery": 0.38596491228070173
+      },
+      "trough": {
+       "planted": 102,
+       "recovered": 51,
+       "recovery": 0.5
+      },
+      "trough_over_ridge": 1.2954545454545456
+     },
+     "double_ratio": 1.3164227642276423
+    },
+    "1.5": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 102,
+       "recovered": 21,
+       "recovery": 0.20588235294117646
+      },
+      "trough": {
+       "planted": 123,
+       "recovered": 56,
+       "recovery": 0.45528455284552843
+      },
+      "trough_over_ridge": 2.2113821138211383
+     },
+     "outside": {
+      "ridge": {
+       "planted": 126,
+       "recovered": 40,
+       "recovery": 0.31746031746031744
+      },
+      "trough": {
+       "planted": 103,
+       "recovered": 51,
+       "recovery": 0.49514563106796117
+      },
+      "trough_over_ridge": 1.5597087378640777
+     },
+     "double_ratio": 1.4178173527767024
+    },
+    "2.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 106,
+       "recovered": 10,
+       "recovery": 0.09433962264150944
+      },
+      "trough": {
+       "planted": 118,
+       "recovered": 38,
+       "recovery": 0.3220338983050847
+      },
+      "trough_over_ridge": 3.413559322033898
+     },
+     "outside": {
+      "ridge": {
+       "planted": 126,
+       "recovered": 29,
+       "recovery": 0.23015873015873015
+      },
+      "trough": {
+       "planted": 100,
+       "recovered": 35,
+       "recovery": 0.35
+      },
+      "trough_over_ridge": 1.5206896551724138
+     },
+     "double_ratio": 2.2447442253737653
+    }
+   }
+  },
+  {
+   "scene": "ESP_062730_2210",
+   "shadow_factor": 0.8594996734531618,
+   "crops": {
+    "brain_coral": 12,
+    "outside": 12
+   },
+   "all_sizes": {
+    "brain_coral": {
+     "ridge": {
+      "planted": 699,
+      "recovered": 146,
+      "recovery": 0.2088698140200286
+     },
+     "trough": {
+      "planted": 743,
+      "recovered": 227,
+      "recovery": 0.30551816958277256
+     },
+     "trough_over_ridge": 1.4627205516325892
+    },
+    "outside": {
+     "ridge": {
+      "planted": 789,
+      "recovered": 267,
+      "recovery": 0.33840304182509506
+     },
+     "trough": {
+      "planted": 875,
+      "recovered": 395,
+      "recovery": 0.4514285714285714
+     },
+     "trough_over_ridge": 1.3339967897271268
+    },
+    "double_ratio": 1.0964948063569129
+   },
+   "by_size": {
+    "1.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 237,
+       "recovered": 58,
+       "recovery": 0.24472573839662448
+      },
+      "trough": {
+       "planted": 248,
+       "recovered": 80,
+       "recovery": 0.3225806451612903
+      },
+      "trough_over_ridge": 1.318131256952169
+     },
+     "outside": {
+      "ridge": {
+       "planted": 266,
+       "recovered": 98,
+       "recovery": 0.3684210526315789
+      },
+      "trough": {
+       "planted": 293,
+       "recovered": 139,
+       "recovery": 0.47440273037542663
+      },
+      "trough_over_ridge": 1.287664553876158
+     },
+     "double_ratio": 1.0236604346872014
+    },
+    "1.5": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 220,
+       "recovered": 59,
+       "recovery": 0.2681818181818182
+      },
+      "trough": {
+       "planted": 253,
+       "recovered": 94,
+       "recovery": 0.3715415019762846
+      },
+      "trough_over_ridge": 1.3854089904200442
+     },
+     "outside": {
+      "ridge": {
+       "planted": 273,
+       "recovered": 103,
+       "recovery": 0.3772893772893773
+      },
+      "trough": {
+       "planted": 279,
+       "recovered": 141,
+       "recovery": 0.5053763440860215
+      },
+      "trough_over_ridge": 1.3394926401503289
+     },
+     "double_ratio": 1.0342789119502458
+    },
+    "2.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 242,
+       "recovered": 29,
+       "recovery": 0.11983471074380166
+      },
+      "trough": {
+       "planted": 242,
+       "recovered": 53,
+       "recovery": 0.2190082644628099
+      },
+      "trough_over_ridge": 1.8275862068965516
+     },
+     "outside": {
+      "ridge": {
+       "planted": 250,
+       "recovered": 66,
+       "recovery": 0.264
+      },
+      "trough": {
+       "planted": 303,
+       "recovered": 115,
+       "recovery": 0.3795379537953795
+      },
+      "trough_over_ridge": 1.4376437643764375
+     },
+     "double_ratio": 1.2712371814092953
+    }
+   }
+  },
+  {
+   "scene": "PSP_001410_2210",
+   "shadow_factor": 0.7862825580216884,
+   "crops": {
+    "brain_coral": 12,
+    "outside": 12
+   },
+   "all_sizes": {
+    "brain_coral": {
+     "ridge": {
+      "planted": 473,
+      "recovered": 145,
+      "recovery": 0.30655391120507397
+     },
+     "trough": {
+      "planted": 595,
+      "recovered": 189,
+      "recovery": 0.3176470588235294
+     },
+     "trough_over_ridge": 1.036186612576065
+    },
+    "outside": {
+     "ridge": {
+      "planted": 978,
+      "recovered": 233,
+      "recovery": 0.23824130879345604
+     },
+     "trough": {
+      "planted": 298,
+      "recovered": 125,
+      "recovery": 0.41946308724832215
+     },
+     "trough_over_ridge": 1.7606648039865196
+    },
+    "double_ratio": 0.5885200920867607
+   },
+   "by_size": {
+    "1.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 159,
+       "recovered": 59,
+       "recovery": 0.3710691823899371
+      },
+      "trough": {
+       "planted": 187,
+       "recovered": 70,
+       "recovery": 0.37433155080213903
+      },
+      "trough_over_ridge": 1.008791806398985
+     },
+     "outside": {
+      "ridge": {
+       "planted": 324,
+       "recovered": 82,
+       "recovery": 0.25308641975308643
+      },
+      "trough": {
+       "planted": 101,
+       "recovered": 39,
+       "recovery": 0.38613861386138615
+      },
+      "trough_over_ridge": 1.5257184255010867
+     },
+     "double_ratio": 0.6611913374957576
+    },
+    "1.5": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 157,
+       "recovered": 54,
+       "recovery": 0.34394904458598724
+      },
+      "trough": {
+       "planted": 203,
+       "recovered": 82,
+       "recovery": 0.4039408866995074
+      },
+      "trough_over_ridge": 1.1744207261448643
+     },
+     "outside": {
+      "ridge": {
+       "planted": 337,
+       "recovered": 88,
+       "recovery": 0.26112759643916916
+      },
+      "trough": {
+       "planted": 102,
+       "recovered": 51,
+       "recovery": 0.5
+      },
+      "trough_over_ridge": 1.914772727272727
+     },
+     "double_ratio": 0.6133473228531042
+    },
+    "2.0": {
+     "brain_coral": {
+      "ridge": {
+       "planted": 157,
+       "recovered": 32,
+       "recovery": 0.20382165605095542
+      },
+      "trough": {
+       "planted": 205,
+       "recovered": 37,
+       "recovery": 0.18048780487804877
+      },
+      "trough_over_ridge": 0.8855182926829267
+     },
+     "outside": {
+      "ridge": {
+       "planted": 317,
+       "recovered": 63,
+       "recovery": 0.19873817034700317
+      },
+      "trough": {
+       "planted": 95,
+       "recovered": 35,
+       "recovery": 0.3684210526315789
+      },
+      "trough_over_ridge": 1.8538011695906431
+     },
+     "double_ratio": 0.47767706009079014
+    }
+   }
+  }
+ ]
+}
