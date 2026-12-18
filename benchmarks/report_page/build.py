@@ -410,7 +410,14 @@ PARTS = {
     "<!--METHODS2-->": "methods2.html",
 }
 SCRIPTS = ("analyze.js", "analyze-worker.js", "label.js", "bigrock.js", "methods.js")
-RESULTS = ("train_all", "learning_curve", "repeat_pairs", "draft_observables", "preprocess_compare")
+RESULTS = (
+    "train_all",
+    "learning_curve",
+    "repeat_pairs",
+    "draft_observables",
+    "preprocess_compare",
+    "window_compare",
+)
 EXAMPLES = ("PSP_001410_2210", "ESP_046707_2220")
 EXAMPLE_SIZE = 1024
 

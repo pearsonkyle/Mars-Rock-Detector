@@ -69,6 +69,36 @@ def gradient_features(patches: np.ndarray) -> np.ndarray:
     ).astype(np.float32)
 
 
+def original_zscore(patches: np.ndarray, offset: float = 1.0) -> np.ndarray:
+    """The first classifier's scaling (trainer.py on main): ``(x - mean) / (offset + std)``.
+
+    The offset damps windows whose spread is only a few DN, so faint, noisy
+    windows keep small values while real shadows keep near-unit ones. That
+    makes the result depend on the product's DN scale: 1 DN is a larger share
+    of an 8-bit ORTHO window's spread than of a 10-bit RDR one.
+    """
+    x = np.asarray(patches, dtype=np.float32)
+    return (x - x.mean(axis=1, keepdims=True)) / (offset + x.std(axis=1, keepdims=True))
+
+
+def original_shadow(patches: np.ndarray) -> np.ndarray:
+    """Original-scaled pixels followed by the production shadow summary columns."""
+    x = np.asarray(patches, dtype=np.float32)
+    return np.hstack([original_zscore(x), shadow_features(x)[:, x.shape[1] :]])
+
+
+def centre_crop(patches: np.ndarray, ws: int) -> np.ndarray:
+    """Cut the central ``ws`` x ``ws`` window from flattened square patches."""
+    x = np.asarray(patches)
+    full = window_size(x.shape[1])
+    if ws < 5 or ws % 2 == 0 or ws > full:
+        raise ValueError(f"window must be odd, at least 5 and at most {full} px; got {ws}")
+    lo = (full - ws) // 2
+    return x.reshape(len(x), full, full)[:, lo : lo + ws, lo : lo + ws].reshape(len(x), -1)
+
+
+SCALE_DEPENDENT = frozenset({"raw", "original_zscore", "original_shadow", "original_shadow_9px"})
+
 PREPROCESSORS: dict[str, Callable[[np.ndarray], np.ndarray]] = {
     "raw": raw,
     "zscore": zscore_patches,
@@ -77,6 +107,11 @@ PREPROCESSORS: dict[str, Callable[[np.ndarray], np.ndarray]] = {
     "blur_zscore": blur_zscore,
     "shadow_features": shadow_features,
     "shadow_features+gradients": lambda p: np.hstack([shadow_features(p), gradient_features(p)]),
+    "original_zscore": original_zscore,
+    "original_shadow": original_shadow,
+    "shadow_features_9px": lambda p: shadow_features(centre_crop(p, 9)),
+    "shadow_features_7px": lambda p: shadow_features(centre_crop(p, 7)),
+    "original_shadow_9px": lambda p: original_shadow(centre_crop(p, 9)),
     "blur_shadow_features": lambda p: shadow_features(
         ndimage.gaussian_filter(_cube(p), sigma=(0, 0.7, 0.7), mode="nearest").reshape(len(p), -1)
     ),

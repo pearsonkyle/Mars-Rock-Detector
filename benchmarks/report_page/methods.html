@@ -14,6 +14,7 @@
 <li><b>Boosted trees.</b> The remaining windows are z-scored (so the model ignores image gain and offset) and passed, with eight shadow features, to 120 gradient-boosted trees. Shadows within 2 px of a pixel the trees call a rock (probability ≥ 0.5) are kept if they are 3 to 400 px in area and no more than 2.5 times as long as wide.</li>
 <li><b>Measurement.</b> The shadow's extent across the sun direction is the rock's diameter, and its extent along it gives the height (Golombek et al. 2008): <span class="eq">D = W · s</span>, <span class="eq">h = L · s / tan(i)</span>, with pixel scale <i>s</i> from <code>MAP_SCALE</code> and incidence <i>i</i> and sun azimuth from the RDR label.</li>
 </ol>
+<div class="callout">Observational limit: only boulders of about 1 m and up are seen. Rocks near the limit are measured about 0.25 m too large, synthetic rocks of 0.75 to 1.5 m are found only 25 to 40% of the time, and the gravel and cobbles that frost sorting moves are far below the pixel size. Read every density here as a lower limit, and every comparison as one about boulders.</div>
 <p>Rocks are counted from 3 px across (about 0.75 m at 0.25 m per pixel). Every scene is processed in overlapping tiles; a rock belongs to the tile that holds its centre, so nothing is lost or counted twice at the seams.</p>
 </div>
 <div>
@@ -55,6 +56,16 @@
 <svg class="chart" id="m-pr-chart" role="img" aria-label="Precision-recall curves of the production classifier, each labelled set held out"></svg></div>
 </div>
 <div class="scroll"><table class="stack" id="m-preptable"></table></div>
+<h3>The original scaling and smaller windows</h3>
+<p>The first version of this classifier scaled each window as <span class="eq">(x − mean) / (1 + std)</span>. The extra 1 DN keeps faint, noisy windows small while real shadows stay near unit size, so some contrast information survives. Below, each scaling is cut at 7 to 19 px from the same 4,462 PSP_001410 labels and scored by 5-fold cross-validation, with gradient-boosted trees.</p>
+<div class="key lgd" id="m-win-key"></div>
+<svg class="chart" id="m-win-chart" role="img" aria-label="Recall at 90% precision against window size for four scalings"></svg>
+<ul>
+<li>Windows of 9 px do slightly better than the 11 px in use, and larger windows do no better: the extra ground mostly adds noise.</li>
+<li>The original scaling beats a plain z-score (recall at 90% precision 0.85 against 0.82 at 11 px), and combined with the shadow features at 9 px it is the best setting: 0.88 against 0.86 for the setting in use, AUC 0.978 against 0.975, and faint windows AUC 0.991 against 0.990.</li>
+<li>On held-out sets the gain shrinks to nothing (mean AUC 0.946 for both, pooled 0.956 against 0.951), and the original scaling alone drops to 0.794 on the big-rock set, which comes from 8-bit images. The extra 1 DN means more in an 8-bit image than in a 10-bit one, so this scaling is not safe across products as it stands.</li>
+<li>So the setting in use stays for now. Original scaling with shadow features at 9 px is the candidate to test next, on the new small-rock labels, which come from the same 8-bit images the survey uses.</li>
+</ul>
 <p class="note">Run with <code>benchmarks/preprocess_compare.py</code>; static figure from <code>benchmarks/plot_classifier_curves.py</code>. AUC: area under the ROC curve. AP: average precision. ECE: mean gap between predicted probability and observed share of rocks.</p>
 </div></section>
 

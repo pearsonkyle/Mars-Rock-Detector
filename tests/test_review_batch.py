@@ -10,7 +10,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
 
-from review_batch import already_seen, pick_reviews  # noqa: E402
+from review_batch import SMALL_D_M, already_seen, pick_reviews, pick_small  # noqa: E402
 
 
 def _rocks(n: int, rng: np.random.Generator) -> pd.DataFrame:
@@ -22,6 +22,7 @@ def _rocks(n: int, rng: np.random.Generator) -> pd.DataFrame:
             "diameter_m": rng.uniform(0.6, 3.0, n),
             "pmax": rng.uniform(0.9, 1.0, n),
             "edge_w": rng.uniform(0, 4, n),
+            "contrast": rng.uniform(0.05, 0.6, n),
             "level": rng.choice([1, 2], n),
             "region": rng.choice(["brain_coral", "outside"], n),
         }
@@ -66,3 +67,24 @@ def test_write_sprite_places_each_chip(tmp_path):
     for c, v in zip(cands, (10, 20, 30), strict=True):
         assert "_chip" not in c
         assert sheet[c["sprite_y"] + 5, c["sprite_x"] + 5] == v
+
+
+def test_pick_small_keeps_small_unseen_rocks_and_tags_reasons():
+    rng = np.random.default_rng(2)
+    df = _rocks(4000, rng)
+    seen = {"S": df[["row", "col"]].to_numpy()[:1500]}
+    out = pick_small(df, "S", seen, rng, n_threshold=6, n_faint=4, n_random=4)
+    assert set(out.reason) == {"small, near threshold", "small, faint", "small, random check"}
+    assert (out.diameter_m < SMALL_D_M).all() and (out.diameter_m >= 0.75).all()
+    assert (out[out.reason == "small, near threshold"].prob < 0.7).all()
+    assert len(out) == 14
+    assert not already_seen(out, "S", seen).any()
+    assert not out.duplicated(["row", "col"]).any()
+
+
+def test_pick_small_faint_rocks_have_the_lowest_contrast():
+    rng = np.random.default_rng(3)
+    df = _rocks(4000, rng)
+    out = pick_small(df, "S", {}, rng, n_threshold=0, n_faint=4, n_random=0)
+    small = df[(df.diameter_m < SMALL_D_M) & (df.diameter_m >= 0.75)]
+    assert out.contrast.max() <= small.contrast.quantile(0.1) + 1e-9

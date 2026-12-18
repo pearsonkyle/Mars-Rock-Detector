@@ -5,6 +5,11 @@ const LOCAL = 'rockdetector.bigRockLabels.v1';
 const VERDICTS = ['rock', 'not', 'unsure'];
 
 const BATCHES = {
+  small: {
+    dir: 'label/small',
+    h1: 'Is this a small rock?',
+    lead: 'Rocks of 0.75 to 1.25 m (3 to 5 pixels), the size where the detector is weakest. New candidates from 19 scenes: the 13 brain coral scenes, 4 controls and 2 brain coral scenes near 43.5°N. Each scene gives four kinds: small rocks it barely accepted, the faintest small rocks it accepted, random small rocks, and small shadows it just rejected. A blurry dark smudge with no clear bright side is fine to call Unsure.',
+  },
   review: {
     dir: 'label/review',
     h1: 'Is this a rock?',
@@ -16,7 +21,7 @@ const BATCHES = {
     lead: 'The first batch: 208 big-rock candidates (1.75 m and up) from the full-, half- and quarter-resolution passes, already labelled. These trained the full-resolution confirmation of big rocks.',
   },
 };
-let batch = 'review';
+let batch = 'small';
 let M = null;
 let at = 0;
 let labels = {}; // id -> {v: 'rock'|'not'|'unsure', d: measured diameter override m|null}
@@ -178,7 +183,7 @@ async function verdict(v) {
 async function exportJson() {
   const mine = Object.fromEntries(M.candidates.filter((q) => labels[q.id]).map((q) => [q.id, labels[q.id]]));
   const body = JSON.stringify({ candidates: `${BATCHES[batch].dir}/candidates.json`, labels: mine }, null, 1);
-  const name = `${batch === 'big' ? 'big_rock' : 'review_rock'}_labels_${new Date().toISOString().slice(0, 10)}.json`;
+  const name = `${{ big: 'big_rock', small: 'small_rock' }[batch] || 'review_rock'}_labels_${new Date().toISOString().slice(0, 10)}.json`;
   if (dl) {
     try {
       await dl.save({ filename: name, mimeType: 'application/json', data: body });
@@ -195,8 +200,8 @@ async function exportJson() {
 
 let started = false;
 let loaded = null;
-export async function initBigRock(which = 'review') {
-  if (!BATCHES[which]) which = 'review';
+export async function initBigRock(which = 'small') {
+  if (!BATCHES[which]) which = 'small';
   if (loaded === which) return;
   batch = which;
   loaded = which;

@@ -42,6 +42,8 @@ CHIP = 160
 CROP = 1024
 MIN_D_M = 0.75
 REASONS = ("near threshold", "big rock", "random check", "below threshold")
+SMALL_D_M = 1.25  # rocks under this are 3-5 px across: the ones the survey's ~1 m limit is about
+SMALL_REASONS = ("small, near threshold", "small, faint", "small, random check", "small, below threshold")
 
 
 def load_seen(paths: list[str]) -> dict[str, np.ndarray]:
@@ -118,6 +120,30 @@ def pick_reviews(
     return pd.concat(out)
 
 
+def pick_small(
+    rocks: pd.DataFrame,
+    scene: str,
+    seen: dict[str, np.ndarray],
+    rng: np.random.Generator,
+    n_threshold: int = 6,
+    n_faint: int = 4,
+    n_random: int = 4,
+) -> pd.DataFrame:
+    """Accepted rocks of 0.75 to 1.25 m: near the threshold, faintest, and a random check."""
+    pool = rocks[
+        (rocks.diameter_m >= MIN_D_M) & (rocks.diameter_m < SMALL_D_M) & ~already_seen(rocks, scene, seen)
+    ]
+    out = []
+    near = _balanced(pool[pool.prob < 0.7], n_threshold, rng)
+    out.append(near.assign(reason="small, near threshold"))
+    faint_cut = pool.contrast.quantile(0.1) if len(pool) else 0.0
+    faint = _balanced(pool[pool.contrast <= faint_cut].drop(near.index, errors="ignore"), n_faint, rng)
+    out.append(faint.assign(reason="small, faint"))
+    rest = pool.drop(near.index).drop(faint.index, errors="ignore")
+    out.append(_balanced(rest, n_random, rng).assign(reason="small, random check"))
+    return pd.concat(out)
+
+
 def below_threshold(
     img: np.ndarray,
     mask: np.ndarray,
@@ -125,6 +151,7 @@ def below_threshold(
     geo: ImageGeometry,
     n: int,
     rng: np.random.Generator,
+    max_d_m: float = np.inf,
 ) -> pd.DataFrame:
     """Shadows scored 0.25 to 0.5 in one random crop (the survey keeps 0.5 and up)."""
     h, w = img.shape
@@ -136,19 +163,24 @@ def below_threshold(
     else:
         return pd.DataFrame()
     df = find_rocks(crop, model, geo, ShadowParams(prob_threshold=0.25), tile=CROP)
-    df = df[(df.prob < 0.5) & (df.diameter_m >= MIN_D_M)]
+    df = df[(df.prob < 0.5) & (df.diameter_m >= MIN_D_M) & (df.diameter_m < max_d_m)]
     if df.empty:
         return df
     df = df.assign(row=df.row + r, col=df.col + c)
     inside = mask_at(mask, img.shape, df.row.to_numpy(), df.col.to_numpy()) > 0
     df = df.assign(region=np.where(inside, "brain_coral", "outside"), level=1)
     return df.sample(min(n, len(df)), random_state=int(rng.integers(1 << 31))).assign(
-        reason="below threshold"
+        reason="below threshold" if np.isinf(max_d_m) else "small, below threshold"
     )
 
 
 def scene_batch(
-    run: Path, model: RockClassifier, seen: dict, rng: np.random.Generator, n_below: int
+    run: Path,
+    model: RockClassifier,
+    seen: dict,
+    rng: np.random.Generator,
+    n_below: int,
+    focus: str = "mixed",
 ) -> list[dict]:
     paths = json.loads((run / "paths.json").read_text())
     meta = json.loads(next(run.glob("*/detect_meta.json")).read_text())
@@ -158,11 +190,16 @@ def scene_batch(
     mask = (mask_img > 0).astype(np.uint8) if mask_img is not None else np.zeros((64, 64), np.uint8)
     terrain = run / "analysis_100m" / "rocks_with_terrain.csv"
     rocks = pd.read_csv(
-        terrain, usecols=["row", "col", "prob", "diameter_m", "pmax", "edge_w", "level", "region"]
+        terrain,
+        usecols=["row", "col", "prob", "diameter_m", "pmax", "edge_w", "level", "region", "contrast"],
     )
     rocks = rocks[rocks.region.isin(["brain_coral", "outside"])]
-    picked = pick_reviews(rocks, run.name, seen, rng)
-    below = below_threshold(img, mask, model, geo, n_below, rng)
+    if focus == "small":
+        picked = pick_small(rocks, run.name, seen, rng)
+        below = below_threshold(img, mask, model, geo, n_below, rng, max_d_m=SMALL_D_M)
+    else:
+        picked = pick_reviews(rocks, run.name, seen, rng)
+        below = below_threshold(img, mask, model, geo, n_below, rng)
     if not below.empty:
         below = below[~already_seen(below, run.name, seen)]
         picked = pd.concat([picked, below])
@@ -175,7 +212,7 @@ def scene_batch(
             continue
         out.append(
             {
-                "id": f"rv_{run.name}_{r}_{c}",
+                "id": f"{'sm' if focus == 'small' else 'rv'}_{run.name}_{r}_{c}",
                 "scene": run.name,
                 "row": float(q.row),
                 "col": float(q.col),
@@ -215,7 +252,10 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--below", type=int, default=3, help="below-threshold candidates per scene")
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--focus", choices=["mixed", "small"], default="mixed")
+    ap.add_argument("--batch", default="review-1", help="batch name stored with the candidates")
     args = ap.parse_args()
+    reasons = SMALL_REASONS if args.focus == "small" else REASONS
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     model = RockClassifier.load(args.model)
@@ -224,14 +264,14 @@ def main() -> None:
     cands: list[dict] = []
     for folder in args.runs:
         for run in sorted(p for p in Path(folder).iterdir() if (p / "paths.json").exists()):
-            got = scene_batch(run, model, seen, rng, args.below)
+            got = scene_batch(run, model, seen, rng, args.below, args.focus)
             cands += got
-            print(run.name, len(got), {r: sum(c["reason"] == r for c in got) for r in REASONS}, flush=True)
+            print(run.name, len(got), {r: sum(c["reason"] == r for c in got) for r in reasons}, flush=True)
     cands = [cands[i] for i in rng.permutation(len(cands))]
     meta = {
         "chip_px": CHIP,
-        "batch": "review-1",
-        "reasons": list(REASONS),
+        "batch": args.batch,
+        "reasons": list(reasons),
         "sprite": write_sprite(cands, out / "sprite.png"),
         "candidates": cands,
     }

@@ -122,7 +122,7 @@ Rocks at least 3 px (about 0.75 m) across, per km², with each image's own scale
 - **Ridges hold more rocks than troughs inside brain coral** in 8 of the 10 Mensae scenes, more strongly than outside, but not at two of the three new sites (Amazonis and Arcadia, ridge ÷ trough 0.63 and 0.57), so the ridge preference is not general. Ridge ÷ trough is rock density on ground more than 0.9 m above the local 100 m plane divided by density more than 0.9 m below it, so terrain shape cancels out. ESP_028531 and ESP_062730 show no ridge preference, the same sites the frost heave study flagged.
 - **Repeat images agree.** ESP_035862/ESP_035928 and ESP_046707/ESP_055146 are the same sites under different sun angles; their densities differ by 3 to 5%.
 - **Cross-check with the old outputs.** The share of brain coral rocks above the local plane matches the frost heave study's old-detector numbers within 4 points in 8 of 10 scenes (6 and 9 points in the other two) (`benchmarks/data/old_rock_sorting_per_image.csv`).
-- Size sorting is not tested: it acts on pebbles far below the 0.75 m limit. Golombek-style models describe smaller rocks on the plains and are not fitted here.
+- **Observational limit: only boulders.** HiRISE at 0.25 m/px resolves rocks of about 1 m (4 px) and up. Planted 0.75 m rocks are measured as about 1.0 m and planted 1 m rocks as about 1.2 m, so sizes near the limit pile up around 1 m, and synthetic rocks of 0.75 to 1.5 m are found only 25 to 40% of the time (median over scenes, `benchmarks/results/injection_recovery.json`). Absolute densities are therefore lower limits; only inside ÷ outside comparisons that carry the same correction are meaningful. Frost sorting moves mostly gravel and cobbles (centimetres to decimetres), far below the pixel size, so these results test only the boulder fraction: a missing signal here says nothing about smaller stones. Golombek-style models describe smaller rocks on the plains and are not fitted here.
 
 Per-scene tables and plots are in `output/<scene>_RED_A_01_ORTHO/rockdetector_v1/`, and `output/rockdetector_v1_region_summary_all_scenes.csv` combines them.
 
@@ -183,6 +183,22 @@ All 17 rows are in `benchmarks/results/preprocess_compare.json` and on the site'
 - The tree models are within 0.01 AUC of each other. A smaller boosted model matches the one in use at 2.6× the speed, and LightGBM at 4.7×, so a switch is a speed choice, not an accuracy one. The model in use stays until a full-scene comparison shows the same rocks.
 - The weakest set is the big-rock candidates (AUC 0.855, AP 0.49 against a 10% base rate): these are hard cases chosen near the decision boundary, which is why big rocks also go through the full-resolution confirmation.
 - Calibration is fair (ECE 0.05) but low probabilities are under-confident: windows scored 0.1 to 0.3 are rocks 30 to 50% of the time.
+
+#### The original scaling and window size
+
+The first classifier (`trainer.py` on `main`) scaled each window as `(x - mean) / (1 + std)`; the extra 1 DN keeps faint, noisy windows small. `benchmarks/window_compare.py` cuts the 19 px PSP_001410 labels (`training_data_361.csv`, `testing_data_361.csv`, 4,462 windows) down to 7–19 px and scores each scaling by 5-fold cross-validation and on the test CSV; results in `benchmarks/results/window_compare.json`. Faint windows are the third with the least spread; small shadows are the third of rocks with the fewest dark pixels.
+
+| Scaling (boosted trees, 5-fold CV) | Window | AUC | Recall at 90% precision | AUC, faint windows | AUC, small shadows |
+| --- | --- | --- | --- | --- | --- |
+| Z-scored | 11 px | 0.970 | 0.819 | 0.985 | 0.981 |
+| Original `(x - mean) / (1 + std)` | 11 px | 0.973 | 0.852 | 0.988 | 0.981 |
+| Z-scored + 8 shadow features (in use) | 11 px | 0.975 | 0.856 | 0.990 | 0.984 |
+| Original + 8 shadow features | 11 px | 0.977 | 0.875 | 0.990 | 0.985 |
+| Original + 8 shadow features | 9 px | **0.978** | **0.884** | **0.991** | **0.986** |
+
+- The original scaling does keep more of the faint signal than a plain z-score, and 9 px windows beat 11 px; larger windows do no better at any scaling.
+- Held out by labelled set (`preprocess_compare.py`, rows added to its JSON), the gain disappears: original + shadow features at 9 px scores mean AUC 0.946 (pooled 0.956) against 0.946 (0.951) for the setting in use. The original scaling alone falls to 0.794 on the big-rock set, which is from 8-bit ORTHO images; 1 DN is a bigger share of an 8-bit window's spread than of a 10-bit one, so the scaling depends on the product.
+- The setting in use stays for now. Original + shadow features at 9 px (also 2.8× faster) is the candidate, to be decided on the new small-rock labels from the survey's own 8-bit images (Label tab, "Small rocks"; `benchmarks/review_batch.py --focus small`).
 
 ## Website: Explore, Analyze, Label, Methods
 

@@ -1,6 +1,6 @@
 <main class="tabpanel" id="p-label" data-tab="label" hidden>
 <section class="band" style="padding-bottom:0"><div class="wrap">
-<div class="seg" role="group" aria-label="Labelling mode"><button id="lm-review" aria-pressed="true">New rocks to review</button><button id="lm-big" aria-pressed="false">Big rocks</button><button id="lm-tiles" aria-pressed="false">Whole tiles</button></div>
+<div class="seg" role="group" aria-label="Labelling mode"><button id="lm-small" aria-pressed="true">Small rocks</button><button id="lm-review" aria-pressed="false">New rocks to review</button><button id="lm-big" aria-pressed="false">Big rocks</button><button id="lm-tiles" aria-pressed="false">Whole tiles</button></div>
 </div></section>
 <section class="band" id="l-big"><div class="wrap">
 <h1 id="b-h1">Is this a rock?</h1>
@@ -84,16 +84,16 @@
 </div></section>
 <script type="module">
 import { initBigRock } from './bigrock.js';
-let mode = 'review';
+let mode = 'small';
 const setMode = (m) => {
   mode = m;
   document.getElementById('l-big').hidden = m === 'tiles';
   document.getElementById('l-tiles').hidden = m !== 'tiles';
-  for (const k of ['review', 'big', 'tiles']) document.getElementById(`lm-${k}`).setAttribute('aria-pressed', m === k);
+  for (const k of ['small', 'review', 'big', 'tiles']) document.getElementById(`lm-${k}`).setAttribute('aria-pressed', m === k);
   if (m !== 'tiles') initBigRock(m);
   else window.dispatchEvent(new CustomEvent('tabshown', { detail: 'label' }));
 };
-for (const k of ['review', 'big', 'tiles']) document.getElementById(`lm-${k}`).onclick = () => setMode(k);
+for (const k of ['small', 'review', 'big', 'tiles']) document.getElementById(`lm-${k}`).onclick = () => setMode(k);
 window.addEventListener('tabshown', (e) => { if (e.detail === 'label' && mode !== 'tiles') initBigRock(mode); });
 if (!document.getElementById('p-label').hidden) initBigRock(mode);
 </script>

@@ -102,6 +102,9 @@ const PREP_NAMES = {
   raw: 'Raw pixels', zscore: 'Z-scored window', minmax: 'Min-max scaled', rank: 'Rank (percentile) scaled',
   blur_zscore: 'Blurred, z-scored', shadow_features: 'Z-scored + 8 shadow features',
   'shadow_features+gradients': 'Shadow features + gradients', blur_shadow_features: 'Blurred + shadow features',
+  original_zscore: 'Original scaling, (x − mean) / (1 + std)', original_shadow: 'Original scaling + 8 shadow features',
+  shadow_features_9px: 'Z-scored + shadow features, 9 px window', shadow_features_7px: 'Z-scored + shadow features, 7 px window',
+  original_shadow_9px: 'Original scaling + shadow features, 9 px window',
 };
 const MODEL_NAMES = {
   hgb: 'Gradient-boosted trees', hgb_small: 'Smaller boosted trees', lightgbm: 'LightGBM',
@@ -133,6 +136,24 @@ function drawPrep() {
   table($('m-preptable'), ['Preprocessing', 'Model', 'AUC, mean of sets', 'AP, mean of sets', 'AUC, pooled', 'ECE', 'Windows per s'], rows, [2, 3, 4, 5, 6]);
   const best = pc.results.slice().sort((a, b) => b.mean_over_sets.AUC - a.mean_over_sets.AUC)[0];
   $('m-prep-text').textContent = `Best by mean held-out AUC: ${PREP_NAMES[best.preprocess] || best.preprocess} with ${(MODEL_NAMES[best.model] || best.model).toLowerCase()}. The curves show the model in use (bold row). Scaling each window (z-score or min-max) matters most; the 8 shadow features add the rest. Tree models are within 0.01 AUC of each other, so speed decides between them.`;
+}
+
+function drawWindow() {
+  const wc = R.window_compare;
+  if (!wc) return;
+  const rows = wc.rows.filter((r) => r.model === 'hgb');
+  const scalings = [...new Set(rows.map((r) => r.scaling))];
+  const ws = [...new Set(rows.map((r) => r.window))].sort((a, b) => a - b);
+  $('m-win-key').innerHTML = scalings.map((sc, i) => `<span><i class="ln" style="background:${COLORS[i]}"></i>${esc(PREP_NAMES[sc] || sc)}</span>`).join('');
+  const lines = scalings.map((sc, i) => ({
+    name: sc, color: COLORS[i], width: 2,
+    pts: ws.map((w) => [w, rows.find((r) => r.scaling === sc && r.window === w).cv.recall_at_p90]),
+  }));
+  const t = [0.8, 0.82, 0.84, 0.86, 0.88, 0.9];
+  svgChart($('m-win-chart'), {
+    x: [ws[0], ws[ws.length - 1]], y: t, ylim: [0.8, 0.9], xlab: 'Window size (px)', ylab: 'Recall at 90% precision',
+    series: { ticks: ws, lines },
+  });
 }
 
 function drawRepeat() {
@@ -261,12 +282,13 @@ export async function initMethods(modelVersion) {
   if (started) {
     drawCurve();
     drawPrep();
+    drawWindow();
     drawRepeat();
     return;
   }
   started = true;
   if (modelVersion) $('m-ver').textContent = modelVersion;
-  const names = ['train_all', 'learning_curve', 'repeat_pairs', 'draft_observables', 'preprocess_compare'];
+  const names = ['train_all', 'learning_curve', 'repeat_pairs', 'draft_observables', 'preprocess_compare', 'window_compare'];
   const got = await Promise.allSettled(names.map(getJSON));
   names.forEach((n, i) => {
     if (got[i].status === 'fulfilled') R[n] = got[i].value;
@@ -275,6 +297,7 @@ export async function initMethods(modelVersion) {
   drawValidation();
   drawCurve();
   drawPrep();
+  drawWindow();
   drawRepeat();
   drawDraft();
 }

@@ -220,15 +220,20 @@ def main() -> None:
     ap.add_argument("--big", default=str(ROOT / "benchmarks" / "data" / "big_rock_patches.npz"))
     ap.add_argument("--out", required=True)
     ap.add_argument("--seeds", type=int, default=2)
+    ap.add_argument(
+        "--only", nargs="*", help="run only these preprocess:model pairs, e.g. original_zscore:random_forest"
+    )
     args = ap.parse_args()
     sets = load_all(Path(args.training), Path(args.big))
     combos = [(p, "hgb") for p in PREPROCESSORS] + [("shadow_features", m) for m in MODELS if m != "hgb"]
     combos += [("zscore", m) for m in ("logistic", "mlp", "random_forest")]
+    if args.only:
+        combos = [tuple(c.split(":", 1)) for c in args.only]
     results = []
     prod_preds = None
     for prep, model in combos:
         seeds = 1 if model == "logistic" else args.seeds
-        with threadpool_limits(4):
+        with threadpool_limits(2):
             preds = held_out(sets, prep, model, seeds)
         row = {"preprocess": prep, "model": model, **summarise(sets, preds)}
         row["patches_per_s"] = throughput(sets, prep, model)
