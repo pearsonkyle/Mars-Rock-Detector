@@ -20,7 +20,7 @@ const VALIDATION = [
   ['Preprocessing and model choice', '8 preprocessing options and 7 classifiers, each labelled set held out in turn', 'prep', 'benchmarks/preprocess_compare.py'],
   ['Big-rock confirmation', 'One classifier at full and half resolution; every rock of 1.5 m or more checked at full resolution against 208 hand labels; capped at 3 m', 'Half-resolution candidates: 7 of 8 rocks and 8 of 57 non-rocks pass (in-sample). Planted 2–3 m rocks found 1.5–2.5× as often and sized 1.8–2.3 m', 'rockdetector/confirm.py'],
   ['Injection recovery', 'Identical synthetic rocks planted in crops inside and outside brain coral, run through the v1.3 survey detector', 'Inside finds 0.82× as many (1–1.5 m), 0.55× at 3 m; corrected deficit 0.90× (0.77–1.06), not significant', 'benchmarks/injection_recovery.py'],
-  ['Null from control scenes', 'Fake brain coral strips on 4 scenes with no brain coral', 'Average of 11 fake sites 0.86–1.13 (95%)', 'benchmarks/control_regions.py'],
+  ['Null from control scenes', 'Fake brain coral strips on 4 scenes with no brain coral', 'Average of 11 fake sites 0.87–1.13 (95%)', 'benchmarks/control_regions.py'],
   ['Cross-check with earlier outputs', 'Share of brain coral rocks above the local plane vs the old pipeline', 'Within 4 points in 8 of 10 scenes', 'benchmarks/data/old_rock_sorting_per_image.csv'],
 ];
 
@@ -227,13 +227,25 @@ function drawDraft() {
     const sum = (k, side) => scenes.reduce((a, s) => a + (k ? d[s].size_by_position.brain_coral[k].n[side] : d[s].size_by_position.brain_coral.area_km2[side]), 0);
     return (sum(key, 'trough') / sum(null, 'trough') / (sum(key, 'ridge') / sum(null, 'ridge'))).toFixed(2);
   };
+  // per DTM site: brain coral trough/ridge divided by the same ratio outside, so scene-wide effects cancel
+  const sites = {};
+  for (const s of scenes) (sites[{ ESP_035928_2195: 'ESP_035862_2195', ESP_055146_2220: 'ESP_046707_2220' }[s] || s] ||= []).push(s);
+  const tr = (sc, reg, key) => {
+    const sum = (k, side) => sc.reduce((a, s) => a + (k ? d[s].size_by_position[reg][k].n[side] : d[s].size_by_position[reg].area_km2[side]), 0);
+    return sum(key, 'trough') / sum(null, 'trough') / (sum(key, 'ridge') / sum(null, 'ridge'));
+  };
+  const dbl = (key) => Object.values(sites).map((sc) => tr(sc, 'brain_coral', key) / tr(sc, 'outside', key));
+  const geo = (v) => Math.exp(v.reduce((a, x) => a + Math.log(x), 0) / v.length);
+  const small = dbl('0.75-1.25 m');
+  const big = dbl('1.5-3 m');
+  const sel = geo(big.map((x, i) => x / small[i]));
   table(
     $('m-draftable'),
     ['Prediction', 'Measured', 'Verdict and caveat'],
     [
-      ['Large rocks sorted onto ridges (troughs lose large rocks first)', `Brain coral trough ÷ ridge density: ${size('0.75-1.25 m')} (0.75–1.25 m), ${size('1.25-1.5 m')} (1.25–1.5 m), ${size('1.5-3 m')} (1.5–3 m). Outside: about 1 at every size.`, 'Troughs lose rocks of every size alike: no size sorting seen. Rocks under 0.75 m cannot be tested.'],
+      ['Large rocks sorted onto ridges (troughs lose large rocks first)', `Brain coral trough ÷ ridge density: ${size('0.75-1.25 m')} (0.75–1.25 m), ${size('1.25-1.5 m')} (1.25–1.5 m), ${size('1.5-3 m')} (1.5–3 m). Outside: about 1 at every size. Per DTM site, relative to the same ratio outside: ${geo(small).toFixed(2)}× for 0.75–1.25 m (${small.filter((x) => x < 1).length} of ${small.length} sites below 1), ${geo(big).toFixed(2)}× for 1.5–3 m; large ÷ small ${sel.toFixed(2)}.`, 'Troughs lose rocks of every size alike: no size sorting seen. Rock height ÷ width in troughs is 4.5% below ridges (2% outside), too small to mean trough rocks are half-buried. Rocks under 0.75 m cannot be tested, and trough shadows may be detected less often.'],
       ['Brain coral sits on ground of 3° or less', `Area at ≤ 3°, brain coral vs outside: ${pct(pooled('100m', 'brain_coral'))} vs ${pct(pooled('100m', 'outside'))} over 100 m; ${pct(pooled('30m', 'brain_coral'))} vs ${pct(pooled('30m', 'outside'))} over 30 m; ${pct(pooled('10m', 'brain_coral'))} vs ${pct(pooled('10m', 'outside'))} over 10 m.`, 'Holds at baselines of 30 m and more; across a single ridge the flanks are steeper.'],
-      ['Ridges 0.2–2 m from base to crest', `Max − min within 21 m after removing a 30 m plane: brain coral median ${rel('brain_coral')} per scene, outside ${rel('outside')} (noise and roughness floor).`, 'Ridges stand 0.6–2.3 m above the floor: the high end of 0.2–2 m. 1 m DTMs smooth narrow ridges.'],
+      ['Ridges 0.2–2 m from base to crest', `Max − min within 21 m after removing a 30 m plane: brain coral median ${rel('brain_coral')} per scene, outside ${rel('outside')} (noise and roughness floor).`, 'Ridges stand 0.2–2.3 m above the floor: the high end of 0.2–2 m. 1 m DTMs smooth narrow ridges.'],
       ['More rocks on closed-cell than open-cell brain coral', 'Not measured.', 'The masks do not separate cell types. Method proposed: classify cells by DTM ridge height and spacing (closed 2–6 m tall, 10–20 m wide; open 0.5–1 m, ~5 m), checked on hand-labelled areas.'],
     ].map((r) => r.map(esc)),
   );
