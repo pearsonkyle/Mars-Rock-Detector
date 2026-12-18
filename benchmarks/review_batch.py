@@ -9,7 +9,7 @@ pixels of an earlier label or labelling candidate). Each scene contributes:
 - below threshold: shadows scored 0.25 to 0.5 in a random crop, which the survey drops,
   for an estimate of what is missed.
 
-The chips and ``candidates.json`` use the big-rock mode's format, so the same
+The chips (one sprite sheet) and ``candidates.json`` use the big-rock mode's format, so the same
 labelling view shows them.
 
     python benchmarks/review_batch.py --runs runs/ control_runs/ --out site/label/review \\
@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -194,6 +195,18 @@ def scene_batch(
     return out
 
 
+def write_sprite(cands: list[dict], path: Path) -> str:
+    """Pack every candidate's chip into one square-ish sheet; record each chip's offset."""
+    cols = max(1, math.ceil(math.sqrt(len(cands))))
+    sheet = np.zeros((math.ceil(len(cands) / cols) * CHIP, cols * CHIP), np.uint8)
+    for i, c in enumerate(cands):
+        y, x = (i // cols) * CHIP, (i % cols) * CHIP
+        sheet[y : y + CHIP, x : x + CHIP] = c.pop("_chip")
+        c["sprite_x"], c["sprite_y"] = x, y
+    cv2.imwrite(str(path), sheet)
+    return path.name
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--runs", nargs="+", required=True)
@@ -204,7 +217,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=7)
     args = ap.parse_args()
     out = Path(args.out)
-    (out / "chips").mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     model = RockClassifier.load(args.model)
     seen = load_seen(args.seen)
     rng = np.random.default_rng(args.seed)
@@ -212,16 +225,15 @@ def main() -> None:
     for folder in args.runs:
         for run in sorted(p for p in Path(folder).iterdir() if (p / "paths.json").exists()):
             got = scene_batch(run, model, seen, rng, args.below)
-            for c in got:
-                cv2.imwrite(str(out / "chips" / f"{c['id']}.png"), c.pop("_chip"))
             cands += got
             print(run.name, len(got), {r: sum(c["reason"] == r for c in got) for r in REASONS}, flush=True)
-    order = rng.permutation(len(cands))
+    cands = [cands[i] for i in rng.permutation(len(cands))]
     meta = {
         "chip_px": CHIP,
         "batch": "review-1",
         "reasons": list(REASONS),
-        "candidates": [cands[i] for i in order],
+        "sprite": write_sprite(cands, out / "sprite.png"),
+        "candidates": cands,
     }
     (out / "candidates.json").write_text(json.dumps(meta, indent=1))
     print("total", len(cands))

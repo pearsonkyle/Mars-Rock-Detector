@@ -23,6 +23,7 @@ let labels = {}; // id -> {v: 'rock'|'not'|'unsure', d: measured diameter overri
 let db = null;
 let dl = null;
 let chip = null;
+let sheet = null; // sprite sheet of the loaded batch, if it has one
 let zoom = 4;
 
 const cand = () => M.candidates[at];
@@ -146,9 +147,20 @@ function draw() {
 async function open(i) {
   at = Math.max(0, Math.min(M.candidates.length - 1, i));
   const c = cand();
-  chip = new Image();
-  chip.src = `${BATCHES[batch].dir}/chips/${c.id}.png`;
-  await chip.decode().catch(() => {});
+  if (M.sprite) {
+    if (!sheet) {
+      sheet = new Image();
+      sheet.src = `${BATCHES[batch].dir}/${M.sprite}`;
+      await sheet.decode().catch(() => {});
+    }
+    chip = document.createElement('canvas');
+    chip.width = chip.height = M.chip_px;
+    chip.getContext('2d').drawImage(sheet, c.sprite_x, c.sprite_y, M.chip_px, M.chip_px, 0, 0, M.chip_px, M.chip_px);
+  } else {
+    chip = new Image();
+    chip.src = `${BATCHES[batch].dir}/chips/${c.id}.png`;
+    await chip.decode().catch(() => {});
+  }
   draw();
 }
 
@@ -188,6 +200,7 @@ export async function initBigRock(which = 'review') {
   if (loaded === which) return;
   batch = which;
   loaded = which;
+  sheet = null;
   $('b-h1').textContent = BATCHES[which].h1;
   $('b-lead').textContent = BATCHES[which].lead;
   try {

@@ -53,3 +53,16 @@ def test_pick_reviews_balances_inside_and_outside():
     rng = np.random.default_rng(1)
     out = pick_reviews(_rocks(3000, rng), "S", {}, rng, n_threshold=6, n_big=0, n_random=0)
     assert (out.region == "brain_coral").sum() == 3
+
+
+def test_write_sprite_places_each_chip(tmp_path):
+    import cv2
+    from review_batch import CHIP, write_sprite
+
+    cands = [{"_chip": np.full((CHIP, CHIP), v, np.uint8)} for v in (10, 20, 30)]
+    name = write_sprite(cands, tmp_path / "s.png")
+    sheet = cv2.imread(str(tmp_path / name), cv2.IMREAD_GRAYSCALE)
+    assert sheet.shape == (2 * CHIP, 2 * CHIP)
+    for c, v in zip(cands, (10, 20, 30), strict=True):
+        assert "_chip" not in c
+        assert sheet[c["sprite_y"] + 5, c["sprite_x"] + 5] == v

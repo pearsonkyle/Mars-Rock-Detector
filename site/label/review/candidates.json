@@ -22,7 +22,9 @@
    "incidence_deg": 59.282225,
    "sub_solar_azimuth_deg": 157.046699,
    "chip_row": 4256,
-   "chip_col": 4778
+   "chip_col": 4778,
+   "sprite_x": 0,
+   "sprite_y": 0
   },
   {
    "id": "rv_ESP_035928_2195_21111_10746",
@@ -38,7 +40,9 @@
    "incidence_deg": 44.825507,
    "sub_solar_azimuth_deg": 175.831843,
    "chip_row": 21031,
-   "chip_col": 10666
+   "chip_col": 10666,
+   "sprite_x": 160,
+   "sprite_y": 0
   },
   {
    "id": "rv_ESP_033653_2225_38582_7466",
@@ -54,7 +58,9 @@
    "incidence_deg": 42.510693,
    "sub_solar_azimuth_deg": 146.057748,
    "chip_row": 38502,
-   "chip_col": 7386
+   "chip_col": 7386,
+   "sprite_x": 320,
+   "sprite_y": 0
   },
   {
    "id": "rv_ESP_016287_2205_36408_8249",
@@ -70,7 +76,9 @@
    "incidence_deg": 43.164773,
    "sub_solar_azimuth_deg": 157.184777,
    "chip_row": 36328,
-   "chip_col": 8169
+   "chip_col": 8169,
+   "sprite_x": 480,
+   "sprite_y": 0
   },
   {
    "id": "rv_ESP_036884_2175_15847_9243",
@@ -86,7 +94,9 @@
    "incidence_deg": 53.265769,
    "sub_solar_azimuth_deg": 170.672831,
    "chip_row": 15767,
-   "chip_col": 9163
+   "chip_col": 9163,
+   "sprite_x": 640,
+   "sprite_y": 0
   },
   {
    "id": "rv_ESP_033963_2230_47013_11124",
@@ -102,7 +112,9 @@
    "incidence_deg": 42.599316,
    "sub_solar_azimuth_deg": 154.403506,
    "chip_row": 46933,
-   "chip_col": 11044
+   "chip_col": 11044,
+   "sprite_x": 800,
+   "sprite_y": 0
   },
   {
    "id": "rv_ESP_046707_2220_2794_11772",
@@ -118,7 +130,9 @@
    "incidence_deg": 62.425979,
    "sub_solar_azimuth_deg": 149.2239,
    "chip_row": 2714,
-   "chip_col": 11692
+   "chip_col": 11692,
+   "sprite_x": 960,
+   "sprite_y": 0
   },
   {
    "id": "rv_ESP_033653_2225_30436_4511",
@@ -134,7 +148,9 @@
    "incidence_deg": 42.510693,
    "sub_solar_azimuth_deg": 146.057748,
    "chip_row": 30356,
-   "chip_col": 4431
+   "chip_col": 4431,
+   "sprite_x": 1120,
+   "sprite_y": 0
   },
   {
    "id": "rv_ESP_042618_2210_70701_9498",
@@ -150,7 +166,9 @@
    "incidence_deg": 40.893554,
    "sub_solar_azimuth_deg": 149.665779,
    "chip_row": 70621,
-   "chip_col": 9418
+   "chip_col": 9418,
+   "sprite_x": 1280,
+   "sprite_y": 0
   },
   {
    "id": "rv_PSP_001410_2210_26060_17365",
@@ -166,7 +184,9 @@
    "incidence_deg": 49.260774,
    "sub_solar_azimuth_deg": 167.321421,
    "chip_row": 25980,
-   "chip_col": 17285
+   "chip_col": 17285,
+   "sprite_x": 1440,
+   "sprite_y": 0
   },
   {
    "id": "rv_ESP_035862_2195_20203_21698",
@@ -182,7 +202,9 @@
    "incidence_deg": 43.17728,
    "sub_solar_azimuth_deg": 174.915736,
    "chip_row": 20123,
-   "chip_col": 21618
+   "chip_col": 21618,
+   "sprite_x": 1600,
+   "sprite_y": 0
   },
   {
    "id": "rv_ESP_033653_2225_49205_16413",
@@ -198,7 +220,9 @@
    "incidence_deg": 42.510693,
    "sub_solar_azimuth_deg": 146.057748,
    "chip_row": 49125,
-   "chip_col": 16333
+   "chip_col": 16333,
+   "sprite_x": 1760,
+   "sprite_y": 0
   },
   {
    "id": "rv_ESP_080745_2240_46109_24190",
@@ -214,7 +238,9 @@
    "incidence_deg": 49.81709,
    "sub_solar_azimuth_deg": 165.718537,
    "chip_row": 46029,
-   "chip_col": 24110
+   "chip_col": 24110,
+   "sprite_x": 1920,
+   "sprite_y": 0
   },
   {
    "id": "rv_ESP_055146_2220_25282_10172",
@@ -230,7 +256,9 @@
    "incidence_deg": 59.282225,
    "sub_solar_azimuth_deg": 157.046699,
    "chip_row": 25202,
-   "chip_col": 10092
+   "chip_col": 10092,
+   "sprite_x": 2080,
+   "sprite_y": 0
   },
   {
    "id": "rv_ESP_033653_2225_16236_17962",
@@ -246,7 +274,9 @@
    "incidence_deg": 42.510693,
    "sub_solar_azimuth_deg": 146.057748,
    "chip_row": 16156,
-   "chip_col": 17882
+   "chip_col": 17882,
+   "sprite_x": 2240,
+   "sprite_y": 0
   },
   {
    "id": "rv_ESP_016287_2205_15498_2171",
@@ -262,7 +292,9 @@
    "incidence_deg": 43.164773,
    "sub_solar_azimuth_deg": 157.184777,
    "chip_row": 15418,
-   "chip_col": 2091
+   "chip_col": 2091,
+   "sprite_x": 2400,
+   "sprite_y": 0
   },
   {
    "id": "rv_ESP_036884_2175_7205_923",
@@ -278,7 +310,9 @@
    "incidence_deg": 53.265769,
    "sub_solar_azimuth_deg": 170.672831,
    "chip_row": 7125,
-   "chip_col": 843
+   "chip_col": 843,
+   "sprite_x": 2560,
+   "sprite_y": 0
   },
   {
    "id": "rv_ESP_055146_2220_24338_10369",
@@ -294,7 +328,9 @@
    "incidence_deg": 59.282225,
    "sub_solar_azimuth_deg": 157.046699,
    "chip_row": 24258,
-   "chip_col": 10289
+   "chip_col": 10289,
+   "sprite_x": 0,
+   "sprite_y": 160
   },
   {
    "id": "rv_ESP_062730_2210_28092_20156",
@@ -310,7 +346,9 @@
    "incidence_deg": 45.935141,
    "sub_solar_azimuth_deg": 171.197016,
    "chip_row": 28012,
-   "chip_col": 20076
+   "chip_col": 20076,
+   "sprite_x": 160,
+   "sprite_y": 160
   },
   {
    "id": "rv_ESP_061075_2195_14003_7400",
@@ -326,7 +364,9 @@
    "incidence_deg": 38.690173,
    "sub_solar_azimuth_deg": 167.150221,
    "chip_row": 13923,
-   "chip_col": 7320
+   "chip_col": 7320,
+   "sprite_x": 320,
+   "sprite_y": 160
   },
   {
    "id": "rv_ESP_016287_2205_46351_23240",
@@ -342,7 +382,9 @@
    "incidence_deg": 43.164773,
    "sub_solar_azimuth_deg": 157.184777,
    "chip_row": 46271,
-   "chip_col": 23160
+   "chip_col": 23160,
+   "sprite_x": 480,
+   "sprite_y": 160
   },
   {
    "id": "rv_ESP_033963_2230_38654_13384",
@@ -358,7 +400,9 @@
    "incidence_deg": 42.599316,
    "sub_solar_azimuth_deg": 154.403506,
    "chip_row": 38574,
-   "chip_col": 13304
+   "chip_col": 13304,
+   "sprite_x": 640,
+   "sprite_y": 160
   },
   {
    "id": "rv_ESP_072039_2190_15823_9332",
@@ -374,7 +418,9 @@
    "incidence_deg": 49.456959,
    "sub_solar_azimuth_deg": 168.308124,
    "chip_row": 15743,
-   "chip_col": 9252
+   "chip_col": 9252,
+   "sprite_x": 800,
+   "sprite_y": 160
   },
   {
    "id": "rv_ESP_035862_2195_19624_21729",
@@ -390,7 +436,9 @@
    "incidence_deg": 43.17728,
    "sub_solar_azimuth_deg": 174.915736,
    "chip_row": 19544,
-   "chip_col": 21649
+   "chip_col": 21649,
+   "sprite_x": 960,
+   "sprite_y": 160
   },
   {
    "id": "rv_ESP_035928_2195_26056_14853",
@@ -406,7 +454,9 @@
    "incidence_deg": 44.825507,
    "sub_solar_azimuth_deg": 175.831843,
    "chip_row": 25976,
-   "chip_col": 14773
+   "chip_col": 14773,
+   "sprite_x": 1120,
+   "sprite_y": 160
   },
   {
    "id": "rv_ESP_033165_2195_2858_13557",
@@ -422,7 +472,9 @@
    "incidence_deg": 45.973997,
    "sub_solar_azimuth_deg": 141.706756,
    "chip_row": 2778,
-   "chip_col": 13477
+   "chip_col": 13477,
+   "sprite_x": 1280,
+   "sprite_y": 160
   },
   {
    "id": "rv_ESP_046707_2220_23906_9499",
@@ -438,7 +490,9 @@
    "incidence_deg": 62.425979,
    "sub_solar_azimuth_deg": 149.2239,
    "chip_row": 23826,
-   "chip_col": 9419
+   "chip_col": 9419,
+   "sprite_x": 1440,
+   "sprite_y": 160
   },
   {
    "id": "rv_ESP_055146_2220_23241_10024",
@@ -454,7 +508,9 @@
    "incidence_deg": 59.282225,
    "sub_solar_azimuth_deg": 157.046699,
    "chip_row": 23161,
-   "chip_col": 9944
+   "chip_col": 9944,
+   "sprite_x": 1600,
+   "sprite_y": 160
   },
   {
    "id": "rv_ESP_035862_2195_11386_10603",
@@ -470,7 +526,9 @@
    "incidence_deg": 43.17728,
    "sub_solar_azimuth_deg": 174.915736,
    "chip_row": 11306,
-   "chip_col": 10523
+   "chip_col": 10523,
+   "sprite_x": 1760,
+   "sprite_y": 160
   },
   {
    "id": "rv_ESP_036884_2175_24231_14032",
@@ -486,7 +544,9 @@
    "incidence_deg": 53.265769,
    "sub_solar_azimuth_deg": 170.672831,
    "chip_row": 24151,
-   "chip_col": 13952
+   "chip_col": 13952,
+   "sprite_x": 1920,
+   "sprite_y": 160
   },
   {
    "id": "rv_ESP_046707_2220_7812_8914",
@@ -502,7 +562,9 @@
    "incidence_deg": 62.425979,
    "sub_solar_azimuth_deg": 149.2239,
    "chip_row": 7732,
-   "chip_col": 8834
+   "chip_col": 8834,
+   "sprite_x": 2080,
+   "sprite_y": 160
   },
   {
    "id": "rv_ESP_062730_2210_29496_22226",
@@ -518,7 +580,9 @@
    "incidence_deg": 45.935141,
    "sub_solar_azimuth_deg": 171.197016,
    "chip_row": 29416,
-   "chip_col": 22146
+   "chip_col": 22146,
+   "sprite_x": 2240,
+   "sprite_y": 160
   },
   {
    "id": "rv_ESP_036884_2175_8366_11470",
@@ -534,7 +598,9 @@
    "incidence_deg": 53.265769,
    "sub_solar_azimuth_deg": 170.672831,
    "chip_row": 8286,
-   "chip_col": 11390
+   "chip_col": 11390,
+   "sprite_x": 2400,
+   "sprite_y": 160
   },
   {
    "id": "rv_ESP_061075_2195_44415_24381",
@@ -550,7 +616,9 @@
    "incidence_deg": 38.690173,
    "sub_solar_azimuth_deg": 167.150221,
    "chip_row": 44335,
-   "chip_col": 24301
+   "chip_col": 24301,
+   "sprite_x": 2560,
+   "sprite_y": 160
   },
   {
    "id": "rv_ESP_042618_2210_46471_16275",
@@ -566,7 +634,9 @@
    "incidence_deg": 40.893554,
    "sub_solar_azimuth_deg": 149.665779,
    "chip_row": 46391,
-   "chip_col": 16195
+   "chip_col": 16195,
+   "sprite_x": 0,
+   "sprite_y": 320
   },
   {
    "id": "rv_ESP_033165_2195_7147_21400",
@@ -582,7 +652,9 @@
    "incidence_deg": 45.973997,
    "sub_solar_azimuth_deg": 141.706756,
    "chip_row": 7067,
-   "chip_col": 21320
+   "chip_col": 21320,
+   "sprite_x": 160,
+   "sprite_y": 320
   },
   {
    "id": "rv_ESP_080745_2240_24382_10079",
@@ -598,7 +670,9 @@
    "incidence_deg": 49.81709,
    "sub_solar_azimuth_deg": 165.718537,
    "chip_row": 24302,
-   "chip_col": 9999
+   "chip_col": 9999,
+   "sprite_x": 320,
+   "sprite_y": 320
   },
   {
    "id": "rv_ESP_055146_2220_18148_2859",
@@ -614,7 +688,9 @@
    "incidence_deg": 59.282225,
    "sub_solar_azimuth_deg": 157.046699,
    "chip_row": 18068,
-   "chip_col": 2779
+   "chip_col": 2779,
+   "sprite_x": 480,
+   "sprite_y": 320
   },
   {
    "id": "rv_ESP_042618_2210_10135_11478",
@@ -630,7 +706,9 @@
    "incidence_deg": 40.893554,
    "sub_solar_azimuth_deg": 149.665779,
    "chip_row": 10055,
-   "chip_col": 11398
+   "chip_col": 11398,
+   "sprite_x": 640,
+   "sprite_y": 320
   },
   {
    "id": "rv_ESP_055146_2220_18131_12527",
@@ -646,7 +724,9 @@
    "incidence_deg": 59.282225,
    "sub_solar_azimuth_deg": 157.046699,
    "chip_row": 18051,
-   "chip_col": 12447
+   "chip_col": 12447,
+   "sprite_x": 800,
+   "sprite_y": 320
   },
   {
    "id": "rv_ESP_080745_2240_6118_12788",
@@ -662,7 +742,9 @@
    "incidence_deg": 49.81709,
    "sub_solar_azimuth_deg": 165.718537,
    "chip_row": 6038,
-   "chip_col": 12708
+   "chip_col": 12708,
+   "sprite_x": 960,
+   "sprite_y": 320
   },
   {
    "id": "rv_ESP_033653_2225_1747_12965",
@@ -678,7 +760,9 @@
    "incidence_deg": 42.510693,
    "sub_solar_azimuth_deg": 146.057748,
    "chip_row": 1667,
-   "chip_col": 12885
+   "chip_col": 12885,
+   "sprite_x": 1120,
+   "sprite_y": 320
   },
   {
    "id": "rv_ESP_035651_2210_12548_7028",
@@ -694,7 +778,9 @@
    "incidence_deg": 42.731701,
    "sub_solar_azimuth_deg": 173.83789,
    "chip_row": 12468,
-   "chip_col": 6948
+   "chip_col": 6948,
+   "sprite_x": 1280,
+   "sprite_y": 320
   },
   {
    "id": "rv_PSP_001410_2210_27949_7796",
@@ -710,7 +796,9 @@
    "incidence_deg": 49.260774,
    "sub_solar_azimuth_deg": 167.321421,
    "chip_row": 27869,
-   "chip_col": 7716
+   "chip_col": 7716,
+   "sprite_x": 1440,
+   "sprite_y": 320
   },
   {
    "id": "rv_ESP_016287_2205_26392_5364",
@@ -726,7 +814,9 @@
    "incidence_deg": 43.164773,
    "sub_solar_azimuth_deg": 157.184777,
    "chip_row": 26312,
-   "chip_col": 5284
+   "chip_col": 5284,
+   "sprite_x": 1600,
+   "sprite_y": 320
   },
   {
    "id": "rv_ESP_035862_2195_19891_21252",
@@ -742,7 +832,9 @@
    "incidence_deg": 43.17728,
    "sub_solar_azimuth_deg": 174.915736,
    "chip_row": 19811,
-   "chip_col": 21172
+   "chip_col": 21172,
+   "sprite_x": 1760,
+   "sprite_y": 320
   },
   {
    "id": "rv_PSP_001410_2210_22214_23728",
@@ -758,7 +850,9 @@
    "incidence_deg": 49.260774,
    "sub_solar_azimuth_deg": 167.321421,
    "chip_row": 22134,
-   "chip_col": 23648
+   "chip_col": 23648,
+   "sprite_x": 1920,
+   "sprite_y": 320
   },
   {
    "id": "rv_ESP_036884_2175_6655_4722",
@@ -774,7 +868,9 @@
    "incidence_deg": 53.265769,
    "sub_solar_azimuth_deg": 170.672831,
    "chip_row": 6575,
-   "chip_col": 4642
+   "chip_col": 4642,
+   "sprite_x": 2080,
+   "sprite_y": 320
   },
   {
    "id": "rv_ESP_028531_2205_22153_20876",
@@ -790,7 +886,9 @@
    "incidence_deg": 55.069277,
    "sub_solar_azimuth_deg": 157.885884,
    "chip_row": 22073,
-   "chip_col": 20796
+   "chip_col": 20796,
+   "sprite_x": 2240,
+   "sprite_y": 320
   },
   {
    "id": "rv_ESP_055146_2220_19309_2156",
@@ -806,7 +904,9 @@
    "incidence_deg": 59.282225,
    "sub_solar_azimuth_deg": 157.046699,
    "chip_row": 19229,
-   "chip_col": 2076
+   "chip_col": 2076,
+   "sprite_x": 2400,
+   "sprite_y": 320
   },
   {
    "id": "rv_ESP_055146_2220_9250_11268",
@@ -822,7 +922,9 @@
    "incidence_deg": 59.282225,
    "sub_solar_azimuth_deg": 157.046699,
    "chip_row": 9170,
-   "chip_col": 11188
+   "chip_col": 11188,
+   "sprite_x": 2560,
+   "sprite_y": 320
   },
   {
    "id": "rv_ESP_035651_2210_17466_13220",
@@ -838,7 +940,9 @@
    "incidence_deg": 42.731701,
    "sub_solar_azimuth_deg": 173.83789,
    "chip_row": 17386,
-   "chip_col": 13140
+   "chip_col": 13140,
+   "sprite_x": 0,
+   "sprite_y": 480
   },
   {
    "id": "rv_ESP_033963_2230_40290_9324",
@@ -854,7 +958,9 @@
    "incidence_deg": 42.599316,
    "sub_solar_azimuth_deg": 154.403506,
    "chip_row": 40210,
-   "chip_col": 9244
+   "chip_col": 9244,
+   "sprite_x": 160,
+   "sprite_y": 480
   },
   {
    "id": "rv_ESP_046707_2220_2230_8915",
@@ -870,7 +976,9 @@
    "incidence_deg": 62.425979,
    "sub_solar_azimuth_deg": 149.2239,
    "chip_row": 2150,
-   "chip_col": 8835
+   "chip_col": 8835,
+   "sprite_x": 320,
+   "sprite_y": 480
   },
   {
    "id": "rv_ESP_061075_2195_19139_16955",
@@ -886,7 +994,9 @@
    "incidence_deg": 38.690173,
    "sub_solar_azimuth_deg": 167.150221,
    "chip_row": 19059,
-   "chip_col": 16875
+   "chip_col": 16875,
+   "sprite_x": 480,
+   "sprite_y": 480
   },
   {
    "id": "rv_ESP_033653_2225_50891_17252",
@@ -902,7 +1012,9 @@
    "incidence_deg": 42.510693,
    "sub_solar_azimuth_deg": 146.057748,
    "chip_row": 50811,
-   "chip_col": 17172
+   "chip_col": 17172,
+   "sprite_x": 640,
+   "sprite_y": 480
   },
   {
    "id": "rv_ESP_042618_2210_46293_16496",
@@ -918,7 +1030,9 @@
    "incidence_deg": 40.893554,
    "sub_solar_azimuth_deg": 149.665779,
    "chip_row": 46213,
-   "chip_col": 16416
+   "chip_col": 16416,
+   "sprite_x": 800,
+   "sprite_y": 480
   },
   {
    "id": "rv_ESP_036884_2175_30097_12807",
@@ -934,7 +1048,9 @@
    "incidence_deg": 53.265769,
    "sub_solar_azimuth_deg": 170.672831,
    "chip_row": 30017,
-   "chip_col": 12727
+   "chip_col": 12727,
+   "sprite_x": 960,
+   "sprite_y": 480
   },
   {
    "id": "rv_ESP_072039_2190_32028_14271",
@@ -950,7 +1066,9 @@
    "incidence_deg": 49.456959,
    "sub_solar_azimuth_deg": 168.308124,
    "chip_row": 31948,
-   "chip_col": 14191
+   "chip_col": 14191,
+   "sprite_x": 1120,
+   "sprite_y": 480
   },
   {
    "id": "rv_ESP_055146_2220_20401_4897",
@@ -966,7 +1084,9 @@
    "incidence_deg": 59.282225,
    "sub_solar_azimuth_deg": 157.046699,
    "chip_row": 20321,
-   "chip_col": 4817
+   "chip_col": 4817,
+   "sprite_x": 1280,
+   "sprite_y": 480
   },
   {
    "id": "rv_ESP_016287_2205_16248_9072",
@@ -982,7 +1102,9 @@
    "incidence_deg": 43.164773,
    "sub_solar_azimuth_deg": 157.184777,
    "chip_row": 16168,
-   "chip_col": 8992
+   "chip_col": 8992,
+   "sprite_x": 1440,
+   "sprite_y": 480
   },
   {
    "id": "rv_ESP_033963_2230_32719_6121",
@@ -998,7 +1120,9 @@
    "incidence_deg": 42.599316,
    "sub_solar_azimuth_deg": 154.403506,
    "chip_row": 32639,
-   "chip_col": 6041
+   "chip_col": 6041,
+   "sprite_x": 1600,
+   "sprite_y": 480
   },
   {
    "id": "rv_ESP_062730_2210_3144_14327",
@@ -1014,7 +1138,9 @@
    "incidence_deg": 45.935141,
    "sub_solar_azimuth_deg": 171.197016,
    "chip_row": 3064,
-   "chip_col": 14247
+   "chip_col": 14247,
+   "sprite_x": 1760,
+   "sprite_y": 480
   },
   {
    "id": "rv_ESP_062730_2210_34116_17862",
@@ -1030,7 +1156,9 @@
    "incidence_deg": 45.935141,
    "sub_solar_azimuth_deg": 171.197016,
    "chip_row": 34036,
-   "chip_col": 17782
+   "chip_col": 17782,
+   "sprite_x": 1920,
+   "sprite_y": 480
   },
   {
    "id": "rv_ESP_055146_2220_13295_12485",
@@ -1046,7 +1174,9 @@
    "incidence_deg": 59.282225,
    "sub_solar_azimuth_deg": 157.046699,
    "chip_row": 13215,
-   "chip_col": 12405
+   "chip_col": 12405,
+   "sprite_x": 2080,
+   "sprite_y": 480
   },
   {
    "id": "rv_ESP_035651_2210_6405_6551",
@@ -1062,7 +1192,9 @@
    "incidence_deg": 42.731701,
    "sub_solar_azimuth_deg": 173.83789,
    "chip_row": 6325,
-   "chip_col": 6471
+   "chip_col": 6471,
+   "sprite_x": 2240,
+   "sprite_y": 480
   },
   {
    "id": "rv_ESP_035862_2195_31830_4462",
@@ -1078,7 +1210,9 @@
    "incidence_deg": 43.17728,
    "sub_solar_azimuth_deg": 174.915736,
    "chip_row": 31750,
-   "chip_col": 4382
+   "chip_col": 4382,
+   "sprite_x": 2400,
+   "sprite_y": 480
   },
   {
    "id": "rv_ESP_080745_2240_16172_9338",
@@ -1094,7 +1228,9 @@
    "incidence_deg": 49.81709,
    "sub_solar_azimuth_deg": 165.718537,
    "chip_row": 16092,
-   "chip_col": 9258
+   "chip_col": 9258,
+   "sprite_x": 2560,
+   "sprite_y": 480
   },
   {
    "id": "rv_ESP_042618_2210_5087_17379",
@@ -1110,7 +1246,9 @@
    "incidence_deg": 40.893554,
    "sub_solar_azimuth_deg": 149.665779,
    "chip_row": 5007,
-   "chip_col": 17299
+   "chip_col": 17299,
+   "sprite_x": 0,
+   "sprite_y": 640
   },
   {
    "id": "rv_ESP_046707_2220_1325_2020",
@@ -1126,7 +1264,9 @@
    "incidence_deg": 62.425979,
    "sub_solar_azimuth_deg": 149.2239,
    "chip_row": 1245,
-   "chip_col": 1940
+   "chip_col": 1940,
+   "sprite_x": 160,
+   "sprite_y": 640
   },
   {
    "id": "rv_ESP_042618_2210_43967_10061",
@@ -1142,7 +1282,9 @@
    "incidence_deg": 40.893554,
    "sub_solar_azimuth_deg": 149.665779,
    "chip_row": 43887,
-   "chip_col": 9981
+   "chip_col": 9981,
+   "sprite_x": 320,
+   "sprite_y": 640
   },
   {
    "id": "rv_ESP_062730_2210_9618_3717",
@@ -1158,7 +1300,9 @@
    "incidence_deg": 45.935141,
    "sub_solar_azimuth_deg": 171.197016,
    "chip_row": 9538,
-   "chip_col": 3637
+   "chip_col": 3637,
+   "sprite_x": 480,
+   "sprite_y": 640
   },
   {
    "id": "rv_ESP_042618_2210_6881_21095",
@@ -1174,7 +1318,9 @@
    "incidence_deg": 40.893554,
    "sub_solar_azimuth_deg": 149.665779,
    "chip_row": 6801,
-   "chip_col": 21015
+   "chip_col": 21015,
+   "sprite_x": 640,
+   "sprite_y": 640
   },
   {
    "id": "rv_ESP_035651_2210_5461_16576",
@@ -1190,7 +1336,9 @@
    "incidence_deg": 42.731701,
    "sub_solar_azimuth_deg": 173.83789,
    "chip_row": 5381,
-   "chip_col": 16496
+   "chip_col": 16496,
+   "sprite_x": 800,
+   "sprite_y": 640
   },
   {
    "id": "rv_ESP_042618_2210_4978_5410",
@@ -1206,7 +1354,9 @@
    "incidence_deg": 40.893554,
    "sub_solar_azimuth_deg": 149.665779,
    "chip_row": 4898,
-   "chip_col": 5330
+   "chip_col": 5330,
+   "sprite_x": 960,
+   "sprite_y": 640
   },
   {
    "id": "rv_ESP_046707_2220_23166_6599",
@@ -1222,7 +1372,9 @@
    "incidence_deg": 62.425979,
    "sub_solar_azimuth_deg": 149.2239,
    "chip_row": 23086,
-   "chip_col": 6519
+   "chip_col": 6519,
+   "sprite_x": 1120,
+   "sprite_y": 640
   },
   {
    "id": "rv_ESP_028531_2205_50115_25219",
@@ -1238,7 +1390,9 @@
    "incidence_deg": 55.069277,
    "sub_solar_azimuth_deg": 157.885884,
    "chip_row": 50035,
-   "chip_col": 25139
+   "chip_col": 25139,
+   "sprite_x": 1280,
+   "sprite_y": 640
   },
   {
    "id": "rv_ESP_028531_2205_6214_8318",
@@ -1254,7 +1408,9 @@
    "incidence_deg": 55.069277,
    "sub_solar_azimuth_deg": 157.885884,
    "chip_row": 6134,
-   "chip_col": 8238
+   "chip_col": 8238,
+   "sprite_x": 1440,
+   "sprite_y": 640
   },
   {
    "id": "rv_ESP_061075_2195_26484_19382",
@@ -1270,7 +1426,9 @@
    "incidence_deg": 38.690173,
    "sub_solar_azimuth_deg": 167.150221,
    "chip_row": 26404,
-   "chip_col": 19302
+   "chip_col": 19302,
+   "sprite_x": 1600,
+   "sprite_y": 640
   },
   {
    "id": "rv_ESP_072039_2190_5850_7186",
@@ -1286,7 +1444,9 @@
    "incidence_deg": 49.456959,
    "sub_solar_azimuth_deg": 168.308124,
    "chip_row": 5770,
-   "chip_col": 7106
+   "chip_col": 7106,
+   "sprite_x": 1760,
+   "sprite_y": 640
   },
   {
    "id": "rv_ESP_028531_2205_9916_17739",
@@ -1302,7 +1462,9 @@
    "incidence_deg": 55.069277,
    "sub_solar_azimuth_deg": 157.885884,
    "chip_row": 9836,
-   "chip_col": 17659
+   "chip_col": 17659,
+   "sprite_x": 1920,
+   "sprite_y": 640
   },
   {
    "id": "rv_ESP_033165_2195_21267_13840",
@@ -1318,7 +1480,9 @@
    "incidence_deg": 45.973997,
    "sub_solar_azimuth_deg": 141.706756,
    "chip_row": 21187,
-   "chip_col": 13760
+   "chip_col": 13760,
+   "sprite_x": 2080,
+   "sprite_y": 640
   },
   {
    "id": "rv_ESP_033653_2225_13851_4810",
@@ -1334,7 +1498,9 @@
    "incidence_deg": 42.510693,
    "sub_solar_azimuth_deg": 146.057748,
    "chip_row": 13771,
-   "chip_col": 4730
+   "chip_col": 4730,
+   "sprite_x": 2240,
+   "sprite_y": 640
   },
   {
    "id": "rv_ESP_028531_2205_26835_21190",
@@ -1350,7 +1516,9 @@
    "incidence_deg": 55.069277,
    "sub_solar_azimuth_deg": 157.885884,
    "chip_row": 26755,
-   "chip_col": 21110
+   "chip_col": 21110,
+   "sprite_x": 2400,
+   "sprite_y": 640
   },
   {
    "id": "rv_ESP_080745_2240_9263_14079",
@@ -1366,7 +1534,9 @@
    "incidence_deg": 49.81709,
    "sub_solar_azimuth_deg": 165.718537,
    "chip_row": 9183,
-   "chip_col": 13999
+   "chip_col": 13999,
+   "sprite_x": 2560,
+   "sprite_y": 640
   },
   {
    "id": "rv_ESP_035862_2195_12728_11415",
@@ -1382,7 +1552,9 @@
    "incidence_deg": 43.17728,
    "sub_solar_azimuth_deg": 174.915736,
    "chip_row": 12648,
-   "chip_col": 11335
+   "chip_col": 11335,
+   "sprite_x": 0,
+   "sprite_y": 800
   },
   {
    "id": "rv_ESP_072039_2190_4528_15375",
@@ -1398,7 +1570,9 @@
    "incidence_deg": 49.456959,
    "sub_solar_azimuth_deg": 168.308124,
    "chip_row": 4448,
-   "chip_col": 15295
+   "chip_col": 15295,
+   "sprite_x": 160,
+   "sprite_y": 800
   },
   {
    "id": "rv_ESP_028531_2205_42674_19154",
@@ -1414,7 +1588,9 @@
    "incidence_deg": 55.069277,
    "sub_solar_azimuth_deg": 157.885884,
    "chip_row": 42594,
-   "chip_col": 19074
+   "chip_col": 19074,
+   "sprite_x": 320,
+   "sprite_y": 800
   },
   {
    "id": "rv_ESP_016287_2205_7640_20685",
@@ -1430,7 +1606,9 @@
    "incidence_deg": 43.164773,
    "sub_solar_azimuth_deg": 157.184777,
    "chip_row": 7560,
-   "chip_col": 20605
+   "chip_col": 20605,
+   "sprite_x": 480,
+   "sprite_y": 800
   },
   {
    "id": "rv_ESP_072039_2190_15719_5185",
@@ -1446,7 +1624,9 @@
    "incidence_deg": 49.456959,
    "sub_solar_azimuth_deg": 168.308124,
    "chip_row": 15639,
-   "chip_col": 5105
+   "chip_col": 5105,
+   "sprite_x": 640,
+   "sprite_y": 800
   },
   {
    "id": "rv_ESP_035928_2195_20788_10350",
@@ -1462,7 +1642,9 @@
    "incidence_deg": 44.825507,
    "sub_solar_azimuth_deg": 175.831843,
    "chip_row": 20708,
-   "chip_col": 10270
+   "chip_col": 10270,
+   "sprite_x": 800,
+   "sprite_y": 800
   },
   {
    "id": "rv_ESP_035928_2195_11180_5612",
@@ -1478,7 +1660,9 @@
    "incidence_deg": 44.825507,
    "sub_solar_azimuth_deg": 175.831843,
    "chip_row": 11100,
-   "chip_col": 5532
+   "chip_col": 5532,
+   "sprite_x": 960,
+   "sprite_y": 800
   },
   {
    "id": "rv_ESP_035928_2195_32694_18099",
@@ -1494,7 +1678,9 @@
    "incidence_deg": 44.825507,
    "sub_solar_azimuth_deg": 175.831843,
    "chip_row": 32614,
-   "chip_col": 18019
+   "chip_col": 18019,
+   "sprite_x": 1120,
+   "sprite_y": 800
   },
   {
    "id": "rv_ESP_016287_2205_46360_23908",
@@ -1510,7 +1696,9 @@
    "incidence_deg": 43.164773,
    "sub_solar_azimuth_deg": 157.184777,
    "chip_row": 46280,
-   "chip_col": 23828
+   "chip_col": 23828,
+   "sprite_x": 1280,
+   "sprite_y": 800
   },
   {
    "id": "rv_ESP_033653_2225_15607_21886",
@@ -1526,7 +1714,9 @@
    "incidence_deg": 42.510693,
    "sub_solar_azimuth_deg": 146.057748,
    "chip_row": 15527,
-   "chip_col": 21806
+   "chip_col": 21806,
+   "sprite_x": 1440,
+   "sprite_y": 800
   },
   {
    "id": "rv_ESP_036884_2175_2495_7232",
@@ -1542,7 +1732,9 @@
    "incidence_deg": 53.265769,
    "sub_solar_azimuth_deg": 170.672831,
    "chip_row": 2415,
-   "chip_col": 7152
+   "chip_col": 7152,
+   "sprite_x": 1600,
+   "sprite_y": 800
   },
   {
    "id": "rv_ESP_072039_2190_8292_23129",
@@ -1558,7 +1750,9 @@
    "incidence_deg": 49.456959,
    "sub_solar_azimuth_deg": 168.308124,
    "chip_row": 8212,
-   "chip_col": 23049
+   "chip_col": 23049,
+   "sprite_x": 1760,
+   "sprite_y": 800
   },
   {
    "id": "rv_ESP_028531_2205_43685_25426",
@@ -1574,7 +1768,9 @@
    "incidence_deg": 55.069277,
    "sub_solar_azimuth_deg": 157.885884,
    "chip_row": 43605,
-   "chip_col": 25346
+   "chip_col": 25346,
+   "sprite_x": 1920,
+   "sprite_y": 800
   },
   {
    "id": "rv_ESP_061075_2195_44695_25159",
@@ -1590,7 +1786,9 @@
    "incidence_deg": 38.690173,
    "sub_solar_azimuth_deg": 167.150221,
    "chip_row": 44615,
-   "chip_col": 25079
+   "chip_col": 25079,
+   "sprite_x": 2080,
+   "sprite_y": 800
   },
   {
    "id": "rv_PSP_001410_2210_6516_11127",
@@ -1606,7 +1804,9 @@
    "incidence_deg": 49.260774,
    "sub_solar_azimuth_deg": 167.321421,
    "chip_row": 6436,
-   "chip_col": 11047
+   "chip_col": 11047,
+   "sprite_x": 2240,
+   "sprite_y": 800
   },
   {
    "id": "rv_ESP_035651_2210_6158_17282",
@@ -1622,7 +1822,9 @@
    "incidence_deg": 42.731701,
    "sub_solar_azimuth_deg": 173.83789,
    "chip_row": 6078,
-   "chip_col": 17202
+   "chip_col": 17202,
+   "sprite_x": 2400,
+   "sprite_y": 800
   },
   {
    "id": "rv_ESP_035862_2195_12792_14068",
@@ -1638,7 +1840,9 @@
    "incidence_deg": 43.17728,
    "sub_solar_azimuth_deg": 174.915736,
    "chip_row": 12712,
-   "chip_col": 13988
+   "chip_col": 13988,
+   "sprite_x": 2560,
+   "sprite_y": 800
   },
   {
    "id": "rv_ESP_035928_2195_14414_5000",
@@ -1654,7 +1858,9 @@
    "incidence_deg": 44.825507,
    "sub_solar_azimuth_deg": 175.831843,
    "chip_row": 14334,
-   "chip_col": 4920
+   "chip_col": 4920,
+   "sprite_x": 0,
+   "sprite_y": 960
   },
   {
    "id": "rv_ESP_035651_2210_31719_10035",
@@ -1670,7 +1876,9 @@
    "incidence_deg": 42.731701,
    "sub_solar_azimuth_deg": 173.83789,
    "chip_row": 31639,
-   "chip_col": 9955
+   "chip_col": 9955,
+   "sprite_x": 160,
+   "sprite_y": 960
   },
   {
    "id": "rv_ESP_080745_2240_35226_9633",
@@ -1686,7 +1894,9 @@
    "incidence_deg": 49.81709,
    "sub_solar_azimuth_deg": 165.718537,
    "chip_row": 35146,
-   "chip_col": 9553
+   "chip_col": 9553,
+   "sprite_x": 320,
+   "sprite_y": 960
   },
   {
    "id": "rv_ESP_035862_2195_11738_12197",
@@ -1702,7 +1912,9 @@
    "incidence_deg": 43.17728,
    "sub_solar_azimuth_deg": 174.915736,
    "chip_row": 11658,
-   "chip_col": 12117
+   "chip_col": 12117,
+   "sprite_x": 480,
+   "sprite_y": 960
   },
   {
    "id": "rv_ESP_035862_2195_5388_2481",
@@ -1718,7 +1930,9 @@
    "incidence_deg": 43.17728,
    "sub_solar_azimuth_deg": 174.915736,
    "chip_row": 5308,
-   "chip_col": 2401
+   "chip_col": 2401,
+   "sprite_x": 640,
+   "sprite_y": 960
   },
   {
    "id": "rv_ESP_062730_2210_21115_14989",
@@ -1734,7 +1948,9 @@
    "incidence_deg": 45.935141,
    "sub_solar_azimuth_deg": 171.197016,
    "chip_row": 21035,
-   "chip_col": 14909
+   "chip_col": 14909,
+   "sprite_x": 800,
+   "sprite_y": 960
   },
   {
    "id": "rv_ESP_033165_2195_46932_20175",
@@ -1750,7 +1966,9 @@
    "incidence_deg": 45.973997,
    "sub_solar_azimuth_deg": 141.706756,
    "chip_row": 46852,
-   "chip_col": 20095
+   "chip_col": 20095,
+   "sprite_x": 960,
+   "sprite_y": 960
   },
   {
    "id": "rv_ESP_033165_2195_48069_8360",
@@ -1766,7 +1984,9 @@
    "incidence_deg": 45.973997,
    "sub_solar_azimuth_deg": 141.706756,
    "chip_row": 47989,
-   "chip_col": 8280
+   "chip_col": 8280,
+   "sprite_x": 1120,
+   "sprite_y": 960
   },
   {
    "id": "rv_ESP_033165_2195_17755_20384",
@@ -1782,7 +2002,9 @@
    "incidence_deg": 45.973997,
    "sub_solar_azimuth_deg": 141.706756,
    "chip_row": 17675,
-   "chip_col": 20304
+   "chip_col": 20304,
+   "sprite_x": 1280,
+   "sprite_y": 960
   },
   {
    "id": "rv_ESP_033165_2195_22892_6686",
@@ -1798,7 +2020,9 @@
    "incidence_deg": 45.973997,
    "sub_solar_azimuth_deg": 141.706756,
    "chip_row": 22812,
-   "chip_col": 6606
+   "chip_col": 6606,
+   "sprite_x": 1440,
+   "sprite_y": 960
   },
   {
    "id": "rv_ESP_035862_2195_21687_4214",
@@ -1814,7 +2038,9 @@
    "incidence_deg": 43.17728,
    "sub_solar_azimuth_deg": 174.915736,
    "chip_row": 21607,
-   "chip_col": 4134
+   "chip_col": 4134,
+   "sprite_x": 1600,
+   "sprite_y": 960
   },
   {
    "id": "rv_ESP_035651_2210_1444_11964",
@@ -1830,7 +2056,9 @@
    "incidence_deg": 42.731701,
    "sub_solar_azimuth_deg": 173.83789,
    "chip_row": 1364,
-   "chip_col": 11884
+   "chip_col": 11884,
+   "sprite_x": 1760,
+   "sprite_y": 960
   },
   {
    "id": "rv_ESP_061075_2195_13968_6071",
@@ -1846,7 +2074,9 @@
    "incidence_deg": 38.690173,
    "sub_solar_azimuth_deg": 167.150221,
    "chip_row": 13888,
-   "chip_col": 5991
+   "chip_col": 5991,
+   "sprite_x": 1920,
+   "sprite_y": 960
   },
   {
    "id": "rv_ESP_016287_2205_39112_8964",
@@ -1862,7 +2092,9 @@
    "incidence_deg": 43.164773,
    "sub_solar_azimuth_deg": 157.184777,
    "chip_row": 39032,
-   "chip_col": 8884
+   "chip_col": 8884,
+   "sprite_x": 2080,
+   "sprite_y": 960
   },
   {
    "id": "rv_ESP_033653_2225_42462_19729",
@@ -1878,7 +2110,9 @@
    "incidence_deg": 42.510693,
    "sub_solar_azimuth_deg": 146.057748,
    "chip_row": 42382,
-   "chip_col": 19649
+   "chip_col": 19649,
+   "sprite_x": 2240,
+   "sprite_y": 960
   },
   {
    "id": "rv_ESP_062730_2210_21314_2953",
@@ -1894,7 +2128,9 @@
    "incidence_deg": 45.935141,
    "sub_solar_azimuth_deg": 171.197016,
    "chip_row": 21234,
-   "chip_col": 2873
+   "chip_col": 2873,
+   "sprite_x": 2400,
+   "sprite_y": 960
   },
   {
    "id": "rv_ESP_042618_2210_33300_22098",
@@ -1910,7 +2146,9 @@
    "incidence_deg": 40.893554,
    "sub_solar_azimuth_deg": 149.665779,
    "chip_row": 33220,
-   "chip_col": 22018
+   "chip_col": 22018,
+   "sprite_x": 2560,
+   "sprite_y": 960
   },
   {
    "id": "rv_ESP_035862_2195_35654_16770",
@@ -1926,7 +2164,9 @@
    "incidence_deg": 43.17728,
    "sub_solar_azimuth_deg": 174.915736,
    "chip_row": 35574,
-   "chip_col": 16690
+   "chip_col": 16690,
+   "sprite_x": 0,
+   "sprite_y": 1120
   },
   {
    "id": "rv_ESP_035862_2195_7464_11769",
@@ -1942,7 +2182,9 @@
    "incidence_deg": 43.17728,
    "sub_solar_azimuth_deg": 174.915736,
    "chip_row": 7384,
-   "chip_col": 11689
+   "chip_col": 11689,
+   "sprite_x": 160,
+   "sprite_y": 1120
   },
   {
    "id": "rv_ESP_055146_2220_8470_7794",
@@ -1958,7 +2200,9 @@
    "incidence_deg": 59.282225,
    "sub_solar_azimuth_deg": 157.046699,
    "chip_row": 8390,
-   "chip_col": 7714
+   "chip_col": 7714,
+   "sprite_x": 320,
+   "sprite_y": 1120
   },
   {
    "id": "rv_ESP_036884_2175_24137_18943",
@@ -1974,7 +2218,9 @@
    "incidence_deg": 53.265769,
    "sub_solar_azimuth_deg": 170.672831,
    "chip_row": 24057,
-   "chip_col": 18863
+   "chip_col": 18863,
+   "sprite_x": 480,
+   "sprite_y": 1120
   },
   {
    "id": "rv_ESP_061075_2195_45817_20709",
@@ -1990,7 +2236,9 @@
    "incidence_deg": 38.690173,
    "sub_solar_azimuth_deg": 167.150221,
    "chip_row": 45737,
-   "chip_col": 20629
+   "chip_col": 20629,
+   "sprite_x": 640,
+   "sprite_y": 1120
   },
   {
    "id": "rv_ESP_072039_2190_15709_9256",
@@ -2006,7 +2254,9 @@
    "incidence_deg": 49.456959,
    "sub_solar_azimuth_deg": 168.308124,
    "chip_row": 15629,
-   "chip_col": 9176
+   "chip_col": 9176,
+   "sprite_x": 800,
+   "sprite_y": 1120
   },
   {
    "id": "rv_ESP_072039_2190_28237_11712",
@@ -2022,7 +2272,9 @@
    "incidence_deg": 49.456959,
    "sub_solar_azimuth_deg": 168.308124,
    "chip_row": 28157,
-   "chip_col": 11632
+   "chip_col": 11632,
+   "sprite_x": 960,
+   "sprite_y": 1120
   },
   {
    "id": "rv_ESP_035862_2195_24574_13842",
@@ -2038,7 +2290,9 @@
    "incidence_deg": 43.17728,
    "sub_solar_azimuth_deg": 174.915736,
    "chip_row": 24494,
-   "chip_col": 13762
+   "chip_col": 13762,
+   "sprite_x": 1120,
+   "sprite_y": 1120
   },
   {
    "id": "rv_ESP_061075_2195_14181_7464",
@@ -2054,7 +2308,9 @@
    "incidence_deg": 38.690173,
    "sub_solar_azimuth_deg": 167.150221,
    "chip_row": 14101,
-   "chip_col": 7384
+   "chip_col": 7384,
+   "sprite_x": 1280,
+   "sprite_y": 1120
   },
   {
    "id": "rv_ESP_046707_2220_10572_6324",
@@ -2070,7 +2326,9 @@
    "incidence_deg": 62.425979,
    "sub_solar_azimuth_deg": 149.2239,
    "chip_row": 10492,
-   "chip_col": 6244
+   "chip_col": 6244,
+   "sprite_x": 1440,
+   "sprite_y": 1120
   },
   {
    "id": "rv_ESP_035651_2210_27778_13195",
@@ -2086,7 +2344,9 @@
    "incidence_deg": 42.731701,
    "sub_solar_azimuth_deg": 173.83789,
    "chip_row": 27698,
-   "chip_col": 13115
+   "chip_col": 13115,
+   "sprite_x": 1600,
+   "sprite_y": 1120
   },
   {
    "id": "rv_ESP_033653_2225_42509_19703",
@@ -2102,7 +2362,9 @@
    "incidence_deg": 42.510693,
    "sub_solar_azimuth_deg": 146.057748,
    "chip_row": 42429,
-   "chip_col": 19623
+   "chip_col": 19623,
+   "sprite_x": 1760,
+   "sprite_y": 1120
   },
   {
    "id": "rv_ESP_028531_2205_29278_23328",
@@ -2118,7 +2380,9 @@
    "incidence_deg": 55.069277,
    "sub_solar_azimuth_deg": 157.885884,
    "chip_row": 29198,
-   "chip_col": 23248
+   "chip_col": 23248,
+   "sprite_x": 1920,
+   "sprite_y": 1120
   },
   {
    "id": "rv_ESP_028531_2205_3837_20341",
@@ -2134,7 +2398,9 @@
    "incidence_deg": 55.069277,
    "sub_solar_azimuth_deg": 157.885884,
    "chip_row": 3757,
-   "chip_col": 20261
+   "chip_col": 20261,
+   "sprite_x": 2080,
+   "sprite_y": 1120
   },
   {
    "id": "rv_ESP_035928_2195_4076_11006",
@@ -2150,7 +2416,9 @@
    "incidence_deg": 44.825507,
    "sub_solar_azimuth_deg": 175.831843,
    "chip_row": 3996,
-   "chip_col": 10926
+   "chip_col": 10926,
+   "sprite_x": 2240,
+   "sprite_y": 1120
   },
   {
    "id": "rv_ESP_035651_2210_4311_12452",
@@ -2166,7 +2434,9 @@
    "incidence_deg": 42.731701,
    "sub_solar_azimuth_deg": 173.83789,
    "chip_row": 4231,
-   "chip_col": 12372
+   "chip_col": 12372,
+   "sprite_x": 2400,
+   "sprite_y": 1120
   },
   {
    "id": "rv_ESP_033963_2230_14263_22481",
@@ -2182,7 +2452,9 @@
    "incidence_deg": 42.599316,
    "sub_solar_azimuth_deg": 154.403506,
    "chip_row": 14183,
-   "chip_col": 22401
+   "chip_col": 22401,
+   "sprite_x": 2560,
+   "sprite_y": 1120
   },
   {
    "id": "rv_ESP_062730_2210_21404_3079",
@@ -2198,7 +2470,9 @@
    "incidence_deg": 45.935141,
    "sub_solar_azimuth_deg": 171.197016,
    "chip_row": 21324,
-   "chip_col": 2999
+   "chip_col": 2999,
+   "sprite_x": 0,
+   "sprite_y": 1280
   },
   {
    "id": "rv_ESP_080745_2240_29438_8507",
@@ -2214,7 +2488,9 @@
    "incidence_deg": 49.81709,
    "sub_solar_azimuth_deg": 165.718537,
    "chip_row": 29358,
-   "chip_col": 8427
+   "chip_col": 8427,
+   "sprite_x": 160,
+   "sprite_y": 1280
   },
   {
    "id": "rv_ESP_035651_2210_22263_18370",
@@ -2230,7 +2506,9 @@
    "incidence_deg": 42.731701,
    "sub_solar_azimuth_deg": 173.83789,
    "chip_row": 22183,
-   "chip_col": 18290
+   "chip_col": 18290,
+   "sprite_x": 320,
+   "sprite_y": 1280
   },
   {
    "id": "rv_ESP_035862_2195_19646_20644",
@@ -2246,7 +2524,9 @@
    "incidence_deg": 43.17728,
    "sub_solar_azimuth_deg": 174.915736,
    "chip_row": 19566,
-   "chip_col": 20564
+   "chip_col": 20564,
+   "sprite_x": 480,
+   "sprite_y": 1280
   },
   {
    "id": "rv_ESP_033963_2230_46793_11229",
@@ -2262,7 +2542,9 @@
    "incidence_deg": 42.599316,
    "sub_solar_azimuth_deg": 154.403506,
    "chip_row": 46713,
-   "chip_col": 11149
+   "chip_col": 11149,
+   "sprite_x": 640,
+   "sprite_y": 1280
   },
   {
    "id": "rv_ESP_055146_2220_28779_7391",
@@ -2278,7 +2560,9 @@
    "incidence_deg": 59.282225,
    "sub_solar_azimuth_deg": 157.046699,
    "chip_row": 28699,
-   "chip_col": 7311
+   "chip_col": 7311,
+   "sprite_x": 800,
+   "sprite_y": 1280
   },
   {
    "id": "rv_ESP_036884_2175_23250_19402",
@@ -2294,7 +2578,9 @@
    "incidence_deg": 53.265769,
    "sub_solar_azimuth_deg": 170.672831,
    "chip_row": 23170,
-   "chip_col": 19322
+   "chip_col": 19322,
+   "sprite_x": 960,
+   "sprite_y": 1280
   },
   {
    "id": "rv_ESP_028531_2205_53782_28621",
@@ -2310,7 +2596,9 @@
    "incidence_deg": 55.069277,
    "sub_solar_azimuth_deg": 157.885884,
    "chip_row": 53702,
-   "chip_col": 28541
+   "chip_col": 28541,
+   "sprite_x": 1120,
+   "sprite_y": 1280
   },
   {
    "id": "rv_ESP_042618_2210_32853_21065",
@@ -2326,7 +2614,9 @@
    "incidence_deg": 40.893554,
    "sub_solar_azimuth_deg": 149.665779,
    "chip_row": 32773,
-   "chip_col": 20985
+   "chip_col": 20985,
+   "sprite_x": 1280,
+   "sprite_y": 1280
   },
   {
    "id": "rv_ESP_061075_2195_26093_19988",
@@ -2342,7 +2632,9 @@
    "incidence_deg": 38.690173,
    "sub_solar_azimuth_deg": 167.150221,
    "chip_row": 26013,
-   "chip_col": 19908
+   "chip_col": 19908,
+   "sprite_x": 1440,
+   "sprite_y": 1280
   },
   {
    "id": "rv_ESP_035928_2195_22436_24321",
@@ -2358,7 +2650,9 @@
    "incidence_deg": 44.825507,
    "sub_solar_azimuth_deg": 175.831843,
    "chip_row": 22356,
-   "chip_col": 24241
+   "chip_col": 24241,
+   "sprite_x": 1600,
+   "sprite_y": 1280
   },
   {
    "id": "rv_ESP_016287_2205_30915_16646",
@@ -2374,7 +2668,9 @@
    "incidence_deg": 43.164773,
    "sub_solar_azimuth_deg": 157.184777,
    "chip_row": 30835,
-   "chip_col": 16566
+   "chip_col": 16566,
+   "sprite_x": 1760,
+   "sprite_y": 1280
   },
   {
    "id": "rv_ESP_062730_2210_31021_12367",
@@ -2390,7 +2686,9 @@
    "incidence_deg": 45.935141,
    "sub_solar_azimuth_deg": 171.197016,
    "chip_row": 30941,
-   "chip_col": 12287
+   "chip_col": 12287,
+   "sprite_x": 1920,
+   "sprite_y": 1280
   },
   {
    "id": "rv_ESP_036884_2175_12196_1359",
@@ -2406,7 +2704,9 @@
    "incidence_deg": 53.265769,
    "sub_solar_azimuth_deg": 170.672831,
    "chip_row": 12116,
-   "chip_col": 1279
+   "chip_col": 1279,
+   "sprite_x": 2080,
+   "sprite_y": 1280
   },
   {
    "id": "rv_ESP_080745_2240_9619_10617",
@@ -2422,7 +2722,9 @@
    "incidence_deg": 49.81709,
    "sub_solar_azimuth_deg": 165.718537,
    "chip_row": 9539,
-   "chip_col": 10537
+   "chip_col": 10537,
+   "sprite_x": 2240,
+   "sprite_y": 1280
   },
   {
    "id": "rv_ESP_028531_2205_28822_24171",
@@ -2438,7 +2740,9 @@
    "incidence_deg": 55.069277,
    "sub_solar_azimuth_deg": 157.885884,
    "chip_row": 28742,
-   "chip_col": 24091
+   "chip_col": 24091,
+   "sprite_x": 2400,
+   "sprite_y": 1280
   },
   {
    "id": "rv_ESP_046707_2220_10166_6872",
@@ -2454,7 +2758,9 @@
    "incidence_deg": 62.425979,
    "sub_solar_azimuth_deg": 149.2239,
    "chip_row": 10086,
-   "chip_col": 6792
+   "chip_col": 6792,
+   "sprite_x": 2560,
+   "sprite_y": 1280
   },
   {
    "id": "rv_ESP_033165_2195_32321_20127",
@@ -2470,7 +2776,9 @@
    "incidence_deg": 45.973997,
    "sub_solar_azimuth_deg": 141.706756,
    "chip_row": 32241,
-   "chip_col": 20047
+   "chip_col": 20047,
+   "sprite_x": 0,
+   "sprite_y": 1440
   },
   {
    "id": "rv_PSP_001410_2210_16936_24857",
@@ -2486,7 +2794,9 @@
    "incidence_deg": 49.260774,
    "sub_solar_azimuth_deg": 167.321421,
    "chip_row": 16856,
-   "chip_col": 24777
+   "chip_col": 24777,
+   "sprite_x": 160,
+   "sprite_y": 1440
   },
   {
    "id": "rv_ESP_033653_2225_50230_21576",
@@ -2502,7 +2812,9 @@
    "incidence_deg": 42.510693,
    "sub_solar_azimuth_deg": 146.057748,
    "chip_row": 50150,
-   "chip_col": 21496
+   "chip_col": 21496,
+   "sprite_x": 320,
+   "sprite_y": 1440
   },
   {
    "id": "rv_ESP_062730_2210_29511_11141",
@@ -2518,7 +2830,9 @@
    "incidence_deg": 45.935141,
    "sub_solar_azimuth_deg": 171.197016,
    "chip_row": 29431,
-   "chip_col": 11061
+   "chip_col": 11061,
+   "sprite_x": 480,
+   "sprite_y": 1440
   },
   {
    "id": "rv_PSP_001410_2210_31637_12567",
@@ -2534,7 +2848,9 @@
    "incidence_deg": 49.260774,
    "sub_solar_azimuth_deg": 167.321421,
    "chip_row": 31557,
-   "chip_col": 12487
+   "chip_col": 12487,
+   "sprite_x": 640,
+   "sprite_y": 1440
   },
   {
    "id": "rv_ESP_033165_2195_21284_13400",
@@ -2550,7 +2866,9 @@
    "incidence_deg": 45.973997,
    "sub_solar_azimuth_deg": 141.706756,
    "chip_row": 21204,
-   "chip_col": 13320
+   "chip_col": 13320,
+   "sprite_x": 800,
+   "sprite_y": 1440
   },
   {
    "id": "rv_ESP_061075_2195_46440_16763",
@@ -2566,7 +2884,9 @@
    "incidence_deg": 38.690173,
    "sub_solar_azimuth_deg": 167.150221,
    "chip_row": 46360,
-   "chip_col": 16683
+   "chip_col": 16683,
+   "sprite_x": 960,
+   "sprite_y": 1440
   },
   {
    "id": "rv_ESP_036884_2175_24030_19486",
@@ -2582,7 +2902,9 @@
    "incidence_deg": 53.265769,
    "sub_solar_azimuth_deg": 170.672831,
    "chip_row": 23950,
-   "chip_col": 19406
+   "chip_col": 19406,
+   "sprite_x": 1120,
+   "sprite_y": 1440
   },
   {
    "id": "rv_ESP_080745_2240_46079_22133",
@@ -2598,7 +2920,9 @@
    "incidence_deg": 49.81709,
    "sub_solar_azimuth_deg": 165.718537,
    "chip_row": 45999,
-   "chip_col": 22053
+   "chip_col": 22053,
+   "sprite_x": 1280,
+   "sprite_y": 1440
   },
   {
    "id": "rv_ESP_033963_2230_31742_17753",
@@ -2614,7 +2938,9 @@
    "incidence_deg": 42.599316,
    "sub_solar_azimuth_deg": 154.403506,
    "chip_row": 31662,
-   "chip_col": 17673
+   "chip_col": 17673,
+   "sprite_x": 1440,
+   "sprite_y": 1440
   },
   {
    "id": "rv_ESP_028531_2205_28611_23435",
@@ -2630,7 +2956,9 @@
    "incidence_deg": 55.069277,
    "sub_solar_azimuth_deg": 157.885884,
    "chip_row": 28531,
-   "chip_col": 23355
+   "chip_col": 23355,
+   "sprite_x": 1600,
+   "sprite_y": 1440
   },
   {
    "id": "rv_ESP_033165_2195_37469_7925",
@@ -2646,7 +2974,9 @@
    "incidence_deg": 45.973997,
    "sub_solar_azimuth_deg": 141.706756,
    "chip_row": 37389,
-   "chip_col": 7845
+   "chip_col": 7845,
+   "sprite_x": 1760,
+   "sprite_y": 1440
   },
   {
    "id": "rv_ESP_062730_2210_4144_19448",
@@ -2662,7 +2992,9 @@
    "incidence_deg": 45.935141,
    "sub_solar_azimuth_deg": 171.197016,
    "chip_row": 4064,
-   "chip_col": 19368
+   "chip_col": 19368,
+   "sprite_x": 1920,
+   "sprite_y": 1440
   },
   {
    "id": "rv_ESP_062730_2210_32492_23184",
@@ -2678,7 +3010,9 @@
    "incidence_deg": 45.935141,
    "sub_solar_azimuth_deg": 171.197016,
    "chip_row": 32412,
-   "chip_col": 23104
+   "chip_col": 23104,
+   "sprite_x": 2080,
+   "sprite_y": 1440
   },
   {
    "id": "rv_ESP_035928_2195_21107_10041",
@@ -2694,7 +3028,9 @@
    "incidence_deg": 44.825507,
    "sub_solar_azimuth_deg": 175.831843,
    "chip_row": 21027,
-   "chip_col": 9961
+   "chip_col": 9961,
+   "sprite_x": 2240,
+   "sprite_y": 1440
   },
   {
    "id": "rv_ESP_035651_2210_12671_5480",
@@ -2710,7 +3046,9 @@
    "incidence_deg": 42.731701,
    "sub_solar_azimuth_deg": 173.83789,
    "chip_row": 12591,
-   "chip_col": 5400
+   "chip_col": 5400,
+   "sprite_x": 2400,
+   "sprite_y": 1440
   },
   {
    "id": "rv_ESP_028531_2205_25806_6094",
@@ -2726,7 +3064,9 @@
    "incidence_deg": 55.069277,
    "sub_solar_azimuth_deg": 157.885884,
    "chip_row": 25726,
-   "chip_col": 6014
+   "chip_col": 6014,
+   "sprite_x": 2560,
+   "sprite_y": 1440
   },
   {
    "id": "rv_ESP_046707_2220_20795_5830",
@@ -2742,7 +3082,9 @@
    "incidence_deg": 62.425979,
    "sub_solar_azimuth_deg": 149.2239,
    "chip_row": 20715,
-   "chip_col": 5750
+   "chip_col": 5750,
+   "sprite_x": 0,
+   "sprite_y": 1600
   },
   {
    "id": "rv_ESP_016287_2205_39539_6754",
@@ -2758,7 +3100,9 @@
    "incidence_deg": 43.164773,
    "sub_solar_azimuth_deg": 157.184777,
    "chip_row": 39459,
-   "chip_col": 6674
+   "chip_col": 6674,
+   "sprite_x": 160,
+   "sprite_y": 1600
   },
   {
    "id": "rv_ESP_033963_2230_2443_8480",
@@ -2774,7 +3118,9 @@
    "incidence_deg": 42.599316,
    "sub_solar_azimuth_deg": 154.403506,
    "chip_row": 2363,
-   "chip_col": 8400
+   "chip_col": 8400,
+   "sprite_x": 320,
+   "sprite_y": 1600
   },
   {
    "id": "rv_ESP_016287_2205_42460_12534",
@@ -2790,7 +3136,9 @@
    "incidence_deg": 43.164773,
    "sub_solar_azimuth_deg": 157.184777,
    "chip_row": 42380,
-   "chip_col": 12454
+   "chip_col": 12454,
+   "sprite_x": 480,
+   "sprite_y": 1600
   },
   {
    "id": "rv_ESP_028531_2205_7476_7809",
@@ -2806,7 +3154,9 @@
    "incidence_deg": 55.069277,
    "sub_solar_azimuth_deg": 157.885884,
    "chip_row": 7396,
-   "chip_col": 7729
+   "chip_col": 7729,
+   "sprite_x": 640,
+   "sprite_y": 1600
   },
   {
    "id": "rv_ESP_042618_2210_32005_18238",
@@ -2822,7 +3172,9 @@
    "incidence_deg": 40.893554,
    "sub_solar_azimuth_deg": 149.665779,
    "chip_row": 31925,
-   "chip_col": 18158
+   "chip_col": 18158,
+   "sprite_x": 800,
+   "sprite_y": 1600
   },
   {
    "id": "rv_ESP_072039_2190_26739_7773",
@@ -2838,7 +3190,9 @@
    "incidence_deg": 49.456959,
    "sub_solar_azimuth_deg": 168.308124,
    "chip_row": 26659,
-   "chip_col": 7693
+   "chip_col": 7693,
+   "sprite_x": 960,
+   "sprite_y": 1600
   },
   {
    "id": "rv_ESP_080745_2240_22268_14354",
@@ -2854,7 +3208,9 @@
    "incidence_deg": 49.81709,
    "sub_solar_azimuth_deg": 165.718537,
    "chip_row": 22188,
-   "chip_col": 14274
+   "chip_col": 14274,
+   "sprite_x": 1120,
+   "sprite_y": 1600
   },
   {
    "id": "rv_ESP_042618_2210_46122_16608",
@@ -2870,7 +3226,9 @@
    "incidence_deg": 40.893554,
    "sub_solar_azimuth_deg": 149.665779,
    "chip_row": 46042,
-   "chip_col": 16528
+   "chip_col": 16528,
+   "sprite_x": 1280,
+   "sprite_y": 1600
   },
   {
    "id": "rv_ESP_033963_2230_16391_21419",
@@ -2886,7 +3244,9 @@
    "incidence_deg": 42.599316,
    "sub_solar_azimuth_deg": 154.403506,
    "chip_row": 16311,
-   "chip_col": 21339
+   "chip_col": 21339,
+   "sprite_x": 1440,
+   "sprite_y": 1600
   },
   {
    "id": "rv_ESP_046707_2220_24282_9665",
@@ -2902,7 +3262,9 @@
    "incidence_deg": 62.425979,
    "sub_solar_azimuth_deg": 149.2239,
    "chip_row": 24202,
-   "chip_col": 9585
+   "chip_col": 9585,
+   "sprite_x": 1600,
+   "sprite_y": 1600
   },
   {
    "id": "rv_ESP_036884_2175_26405_4061",
@@ -2918,7 +3280,9 @@
    "incidence_deg": 53.265769,
    "sub_solar_azimuth_deg": 170.672831,
    "chip_row": 26325,
-   "chip_col": 3981
+   "chip_col": 3981,
+   "sprite_x": 1760,
+   "sprite_y": 1600
   },
   {
    "id": "rv_ESP_046707_2220_15152_6654",
@@ -2934,7 +3298,9 @@
    "incidence_deg": 62.425979,
    "sub_solar_azimuth_deg": 149.2239,
    "chip_row": 15072,
-   "chip_col": 6574
+   "chip_col": 6574,
+   "sprite_x": 1920,
+   "sprite_y": 1600
   },
   {
    "id": "rv_ESP_080745_2240_5845_12865",
@@ -2950,7 +3316,9 @@
    "incidence_deg": 49.81709,
    "sub_solar_azimuth_deg": 165.718537,
    "chip_row": 5765,
-   "chip_col": 12785
+   "chip_col": 12785,
+   "sprite_x": 2080,
+   "sprite_y": 1600
   },
   {
    "id": "rv_PSP_001410_2210_16113_19445",
@@ -2966,7 +3334,9 @@
    "incidence_deg": 49.260774,
    "sub_solar_azimuth_deg": 167.321421,
    "chip_row": 16033,
-   "chip_col": 19365
+   "chip_col": 19365,
+   "sprite_x": 2240,
+   "sprite_y": 1600
   },
   {
    "id": "rv_ESP_033653_2225_18678_11090",
@@ -2982,7 +3352,9 @@
    "incidence_deg": 42.510693,
    "sub_solar_azimuth_deg": 146.057748,
    "chip_row": 18598,
-   "chip_col": 11010
+   "chip_col": 11010,
+   "sprite_x": 2400,
+   "sprite_y": 1600
   },
   {
    "id": "rv_ESP_080745_2240_27567_7053",
@@ -2998,7 +3370,9 @@
    "incidence_deg": 49.81709,
    "sub_solar_azimuth_deg": 165.718537,
    "chip_row": 27487,
-   "chip_col": 6973
+   "chip_col": 6973,
+   "sprite_x": 2560,
+   "sprite_y": 1600
   },
   {
    "id": "rv_ESP_061075_2195_26237_19496",
@@ -3014,7 +3388,9 @@
    "incidence_deg": 38.690173,
    "sub_solar_azimuth_deg": 167.150221,
    "chip_row": 26157,
-   "chip_col": 19416
+   "chip_col": 19416,
+   "sprite_x": 0,
+   "sprite_y": 1760
   },
   {
    "id": "rv_ESP_046707_2220_7896_11834",
@@ -3030,7 +3406,9 @@
    "incidence_deg": 62.425979,
    "sub_solar_azimuth_deg": 149.2239,
    "chip_row": 7816,
-   "chip_col": 11754
+   "chip_col": 11754,
+   "sprite_x": 160,
+   "sprite_y": 1760
   },
   {
    "id": "rv_ESP_062730_2210_8997_8155",
@@ -3046,7 +3424,9 @@
    "incidence_deg": 45.935141,
    "sub_solar_azimuth_deg": 171.197016,
    "chip_row": 8917,
-   "chip_col": 8075
+   "chip_col": 8075,
+   "sprite_x": 320,
+   "sprite_y": 1760
   },
   {
    "id": "rv_ESP_035928_2195_22696_13630",
@@ -3062,7 +3442,9 @@
    "incidence_deg": 44.825507,
    "sub_solar_azimuth_deg": 175.831843,
    "chip_row": 22616,
-   "chip_col": 13550
+   "chip_col": 13550,
+   "sprite_x": 480,
+   "sprite_y": 1760
   },
   {
    "id": "rv_ESP_062730_2210_3976_18941",
@@ -3078,7 +3460,9 @@
    "incidence_deg": 45.935141,
    "sub_solar_azimuth_deg": 171.197016,
    "chip_row": 3896,
-   "chip_col": 18861
+   "chip_col": 18861,
+   "sprite_x": 640,
+   "sprite_y": 1760
   },
   {
    "id": "rv_ESP_035862_2195_35030_16234",
@@ -3094,7 +3478,9 @@
    "incidence_deg": 43.17728,
    "sub_solar_azimuth_deg": 174.915736,
    "chip_row": 34950,
-   "chip_col": 16154
+   "chip_col": 16154,
+   "sprite_x": 800,
+   "sprite_y": 1760
   },
   {
    "id": "rv_ESP_036884_2175_1863_3730",
@@ -3110,7 +3496,9 @@
    "incidence_deg": 53.265769,
    "sub_solar_azimuth_deg": 170.672831,
    "chip_row": 1783,
-   "chip_col": 3650
+   "chip_col": 3650,
+   "sprite_x": 960,
+   "sprite_y": 1760
   },
   {
    "id": "rv_ESP_046707_2220_24101_9263",
@@ -3126,7 +3514,9 @@
    "incidence_deg": 62.425979,
    "sub_solar_azimuth_deg": 149.2239,
    "chip_row": 24021,
-   "chip_col": 9183
+   "chip_col": 9183,
+   "sprite_x": 1120,
+   "sprite_y": 1760
   },
   {
    "id": "rv_ESP_035928_2195_26630_21076",
@@ -3142,7 +3532,9 @@
    "incidence_deg": 44.825507,
    "sub_solar_azimuth_deg": 175.831843,
    "chip_row": 26550,
-   "chip_col": 20996
+   "chip_col": 20996,
+   "sprite_x": 1280,
+   "sprite_y": 1760
   },
   {
    "id": "rv_ESP_072039_2190_19462_4486",
@@ -3158,7 +3550,9 @@
    "incidence_deg": 49.456959,
    "sub_solar_azimuth_deg": 168.308124,
    "chip_row": 19382,
-   "chip_col": 4406
+   "chip_col": 4406,
+   "sprite_x": 1440,
+   "sprite_y": 1760
   },
   {
    "id": "rv_ESP_016287_2205_14316_20275",
@@ -3174,7 +3568,9 @@
    "incidence_deg": 43.164773,
    "sub_solar_azimuth_deg": 157.184777,
    "chip_row": 14236,
-   "chip_col": 20195
+   "chip_col": 20195,
+   "sprite_x": 1600,
+   "sprite_y": 1760
   },
   {
    "id": "rv_ESP_033165_2195_22734_25082",
@@ -3190,7 +3586,9 @@
    "incidence_deg": 45.973997,
    "sub_solar_azimuth_deg": 141.706756,
    "chip_row": 22654,
-   "chip_col": 25002
+   "chip_col": 25002,
+   "sprite_x": 1760,
+   "sprite_y": 1760
   },
   {
    "id": "rv_PSP_001410_2210_36579_23392",
@@ -3206,7 +3604,9 @@
    "incidence_deg": 49.260774,
    "sub_solar_azimuth_deg": 167.321421,
    "chip_row": 36499,
-   "chip_col": 23312
+   "chip_col": 23312,
+   "sprite_x": 1920,
+   "sprite_y": 1760
   },
   {
    "id": "rv_ESP_046707_2220_6750_5739",
@@ -3222,7 +3622,9 @@
    "incidence_deg": 62.425979,
    "sub_solar_azimuth_deg": 149.2239,
    "chip_row": 6670,
-   "chip_col": 5659
+   "chip_col": 5659,
+   "sprite_x": 2080,
+   "sprite_y": 1760
   },
   {
    "id": "rv_PSP_001410_2210_40813_14109",
@@ -3238,7 +3640,9 @@
    "incidence_deg": 49.260774,
    "sub_solar_azimuth_deg": 167.321421,
    "chip_row": 40733,
-   "chip_col": 14029
+   "chip_col": 14029,
+   "sprite_x": 2240,
+   "sprite_y": 1760
   },
   {
    "id": "rv_ESP_016287_2205_44339_26342",
@@ -3254,7 +3658,9 @@
    "incidence_deg": 43.164773,
    "sub_solar_azimuth_deg": 157.184777,
    "chip_row": 44259,
-   "chip_col": 26262
+   "chip_col": 26262,
+   "sprite_x": 2400,
+   "sprite_y": 1760
   },
   {
    "id": "rv_ESP_036884_2175_32286_15113",
@@ -3270,7 +3676,9 @@
    "incidence_deg": 53.265769,
    "sub_solar_azimuth_deg": 170.672831,
    "chip_row": 32206,
-   "chip_col": 15033
+   "chip_col": 15033,
+   "sprite_x": 2560,
+   "sprite_y": 1760
   },
   {
    "id": "rv_ESP_080745_2240_6691_12923",
@@ -3286,7 +3694,9 @@
    "incidence_deg": 49.81709,
    "sub_solar_azimuth_deg": 165.718537,
    "chip_row": 6611,
-   "chip_col": 12843
+   "chip_col": 12843,
+   "sprite_x": 0,
+   "sprite_y": 1920
   },
   {
    "id": "rv_ESP_033165_2195_28117_10182",
@@ -3302,7 +3712,9 @@
    "incidence_deg": 45.973997,
    "sub_solar_azimuth_deg": 141.706756,
    "chip_row": 28037,
-   "chip_col": 10102
+   "chip_col": 10102,
+   "sprite_x": 160,
+   "sprite_y": 1920
   },
   {
    "id": "rv_ESP_033165_2195_21378_13921",
@@ -3318,7 +3730,9 @@
    "incidence_deg": 45.973997,
    "sub_solar_azimuth_deg": 141.706756,
    "chip_row": 21298,
-   "chip_col": 13841
+   "chip_col": 13841,
+   "sprite_x": 320,
+   "sprite_y": 1920
   },
   {
    "id": "rv_ESP_028531_2205_59182_24795",
@@ -3334,7 +3748,9 @@
    "incidence_deg": 55.069277,
    "sub_solar_azimuth_deg": 157.885884,
    "chip_row": 59102,
-   "chip_col": 24715
+   "chip_col": 24715,
+   "sprite_x": 480,
+   "sprite_y": 1920
   },
   {
    "id": "rv_PSP_001410_2210_7160_10727",
@@ -3350,7 +3766,9 @@
    "incidence_deg": 49.260774,
    "sub_solar_azimuth_deg": 167.321421,
    "chip_row": 7080,
-   "chip_col": 10647
+   "chip_col": 10647,
+   "sprite_x": 640,
+   "sprite_y": 1920
   },
   {
    "id": "rv_ESP_033653_2225_6621_7000",
@@ -3366,7 +3784,9 @@
    "incidence_deg": 42.510693,
    "sub_solar_azimuth_deg": 146.057748,
    "chip_row": 6541,
-   "chip_col": 6920
+   "chip_col": 6920,
+   "sprite_x": 800,
+   "sprite_y": 1920
   },
   {
    "id": "rv_ESP_035928_2195_13016_10559",
@@ -3382,7 +3802,9 @@
    "incidence_deg": 44.825507,
    "sub_solar_azimuth_deg": 175.831843,
    "chip_row": 12936,
-   "chip_col": 10479
+   "chip_col": 10479,
+   "sprite_x": 960,
+   "sprite_y": 1920
   },
   {
    "id": "rv_ESP_033165_2195_3102_13898",
@@ -3398,7 +3820,9 @@
    "incidence_deg": 45.973997,
    "sub_solar_azimuth_deg": 141.706756,
    "chip_row": 3022,
-   "chip_col": 13818
+   "chip_col": 13818,
+   "sprite_x": 1120,
+   "sprite_y": 1920
   },
   {
    "id": "rv_ESP_035862_2195_35646_16844",
@@ -3414,7 +3838,9 @@
    "incidence_deg": 43.17728,
    "sub_solar_azimuth_deg": 174.915736,
    "chip_row": 35566,
-   "chip_col": 16764
+   "chip_col": 16764,
+   "sprite_x": 1280,
+   "sprite_y": 1920
   },
   {
    "id": "rv_ESP_033963_2230_16267_9797",
@@ -3430,7 +3856,9 @@
    "incidence_deg": 42.599316,
    "sub_solar_azimuth_deg": 154.403506,
    "chip_row": 16187,
-   "chip_col": 9717
+   "chip_col": 9717,
+   "sprite_x": 1440,
+   "sprite_y": 1920
   },
   {
    "id": "rv_PSP_001410_2210_7085_11439",
@@ -3446,7 +3874,9 @@
    "incidence_deg": 49.260774,
    "sub_solar_azimuth_deg": 167.321421,
    "chip_row": 7005,
-   "chip_col": 11359
+   "chip_col": 11359,
+   "sprite_x": 1600,
+   "sprite_y": 1920
   },
   {
    "id": "rv_ESP_061075_2195_45480_25908",
@@ -3462,7 +3892,9 @@
    "incidence_deg": 38.690173,
    "sub_solar_azimuth_deg": 167.150221,
    "chip_row": 45400,
-   "chip_col": 25828
+   "chip_col": 25828,
+   "sprite_x": 1760,
+   "sprite_y": 1920
   },
   {
    "id": "rv_ESP_042618_2210_18041_20482",
@@ -3478,7 +3910,9 @@
    "incidence_deg": 40.893554,
    "sub_solar_azimuth_deg": 149.665779,
    "chip_row": 17961,
-   "chip_col": 20402
+   "chip_col": 20402,
+   "sprite_x": 1920,
+   "sprite_y": 1920
   },
   {
    "id": "rv_ESP_033165_2195_45841_8048",
@@ -3494,7 +3928,9 @@
    "incidence_deg": 45.973997,
    "sub_solar_azimuth_deg": 141.706756,
    "chip_row": 45761,
-   "chip_col": 7968
+   "chip_col": 7968,
+   "sprite_x": 2080,
+   "sprite_y": 1920
   },
   {
    "id": "rv_ESP_016287_2205_46387_23915",
@@ -3510,7 +3946,9 @@
    "incidence_deg": 43.164773,
    "sub_solar_azimuth_deg": 157.184777,
    "chip_row": 46307,
-   "chip_col": 23835
+   "chip_col": 23835,
+   "sprite_x": 2240,
+   "sprite_y": 1920
   },
   {
    "id": "rv_ESP_033963_2230_26344_5672",
@@ -3526,7 +3964,9 @@
    "incidence_deg": 42.599316,
    "sub_solar_azimuth_deg": 154.403506,
    "chip_row": 26264,
-   "chip_col": 5592
+   "chip_col": 5592,
+   "sprite_x": 2400,
+   "sprite_y": 1920
   },
   {
    "id": "rv_ESP_035928_2195_26683_16682",
@@ -3542,7 +3982,9 @@
    "incidence_deg": 44.825507,
    "sub_solar_azimuth_deg": 175.831843,
    "chip_row": 26603,
-   "chip_col": 16602
+   "chip_col": 16602,
+   "sprite_x": 2560,
+   "sprite_y": 1920
   },
   {
    "id": "rv_ESP_036884_2175_23445_10222",
@@ -3558,7 +4000,9 @@
    "incidence_deg": 53.265769,
    "sub_solar_azimuth_deg": 170.672831,
    "chip_row": 23365,
-   "chip_col": 10142
+   "chip_col": 10142,
+   "sprite_x": 0,
+   "sprite_y": 2080
   },
   {
    "id": "rv_ESP_035651_2210_6370_12770",
@@ -3574,7 +4018,9 @@
    "incidence_deg": 42.731701,
    "sub_solar_azimuth_deg": 173.83789,
    "chip_row": 6290,
-   "chip_col": 12690
+   "chip_col": 12690,
+   "sprite_x": 160,
+   "sprite_y": 2080
   },
   {
    "id": "rv_ESP_072039_2190_16100_10125",
@@ -3590,7 +4036,9 @@
    "incidence_deg": 49.456959,
    "sub_solar_azimuth_deg": 168.308124,
    "chip_row": 16020,
-   "chip_col": 10045
+   "chip_col": 10045,
+   "sprite_x": 320,
+   "sprite_y": 2080
   },
   {
    "id": "rv_ESP_055146_2220_10299_4111",
@@ -3606,7 +4054,9 @@
    "incidence_deg": 59.282225,
    "sub_solar_azimuth_deg": 157.046699,
    "chip_row": 10219,
-   "chip_col": 4031
+   "chip_col": 4031,
+   "sprite_x": 480,
+   "sprite_y": 2080
   },
   {
    "id": "rv_ESP_072039_2190_34641_14728",
@@ -3622,7 +4072,9 @@
    "incidence_deg": 49.456959,
    "sub_solar_azimuth_deg": 168.308124,
    "chip_row": 34561,
-   "chip_col": 14648
+   "chip_col": 14648,
+   "sprite_x": 640,
+   "sprite_y": 2080
   },
   {
    "id": "rv_PSP_001410_2210_28094_14084",
@@ -3638,7 +4090,9 @@
    "incidence_deg": 49.260774,
    "sub_solar_azimuth_deg": 167.321421,
    "chip_row": 28014,
-   "chip_col": 14004
+   "chip_col": 14004,
+   "sprite_x": 800,
+   "sprite_y": 2080
   },
   {
    "id": "rv_ESP_042618_2210_18775_16759",
@@ -3654,7 +4108,9 @@
    "incidence_deg": 40.893554,
    "sub_solar_azimuth_deg": 149.665779,
    "chip_row": 18695,
-   "chip_col": 16679
+   "chip_col": 16679,
+   "sprite_x": 960,
+   "sprite_y": 2080
   },
   {
    "id": "rv_ESP_061075_2195_27246_10806",
@@ -3670,7 +4126,9 @@
    "incidence_deg": 38.690173,
    "sub_solar_azimuth_deg": 167.150221,
    "chip_row": 27166,
-   "chip_col": 10726
+   "chip_col": 10726,
+   "sprite_x": 1120,
+   "sprite_y": 2080
   },
   {
    "id": "rv_ESP_061075_2195_9463_17436",
@@ -3686,7 +4144,9 @@
    "incidence_deg": 38.690173,
    "sub_solar_azimuth_deg": 167.150221,
    "chip_row": 9383,
-   "chip_col": 17356
+   "chip_col": 17356,
+   "sprite_x": 1280,
+   "sprite_y": 2080
   },
   {
    "id": "rv_ESP_033963_2230_32352_22395",
@@ -3702,7 +4162,9 @@
    "incidence_deg": 42.599316,
    "sub_solar_azimuth_deg": 154.403506,
    "chip_row": 32272,
-   "chip_col": 22315
+   "chip_col": 22315,
+   "sprite_x": 1440,
+   "sprite_y": 2080
   },
   {
    "id": "rv_ESP_033963_2230_6608_5337",
@@ -3718,7 +4180,9 @@
    "incidence_deg": 42.599316,
    "sub_solar_azimuth_deg": 154.403506,
    "chip_row": 6528,
-   "chip_col": 5257
+   "chip_col": 5257,
+   "sprite_x": 1600,
+   "sprite_y": 2080
   },
   {
    "id": "rv_ESP_016287_2205_54108_26148",
@@ -3734,7 +4198,9 @@
    "incidence_deg": 43.164773,
    "sub_solar_azimuth_deg": 157.184777,
    "chip_row": 54028,
-   "chip_col": 26068
+   "chip_col": 26068,
+   "sprite_x": 1760,
+   "sprite_y": 2080
   },
   {
    "id": "rv_ESP_080745_2240_52983_26687",
@@ -3750,7 +4216,9 @@
    "incidence_deg": 49.81709,
    "sub_solar_azimuth_deg": 165.718537,
    "chip_row": 52903,
-   "chip_col": 26607
+   "chip_col": 26607,
+   "sprite_x": 1920,
+   "sprite_y": 2080
   },
   {
    "id": "rv_PSP_001410_2210_2571_10072",
@@ -3766,7 +4234,9 @@
    "incidence_deg": 49.260774,
    "sub_solar_azimuth_deg": 167.321421,
    "chip_row": 2491,
-   "chip_col": 9992
+   "chip_col": 9992,
+   "sprite_x": 2080,
+   "sprite_y": 2080
   },
   {
    "id": "rv_ESP_033653_2225_6259_2217",
@@ -3782,7 +4252,9 @@
    "incidence_deg": 42.510693,
    "sub_solar_azimuth_deg": 146.057748,
    "chip_row": 6179,
-   "chip_col": 2137
+   "chip_col": 2137,
+   "sprite_x": 2240,
+   "sprite_y": 2080
   },
   {
    "id": "rv_ESP_036884_2175_21514_9470",
@@ -3798,7 +4270,9 @@
    "incidence_deg": 53.265769,
    "sub_solar_azimuth_deg": 170.672831,
    "chip_row": 21434,
-   "chip_col": 9390
+   "chip_col": 9390,
+   "sprite_x": 2400,
+   "sprite_y": 2080
   },
   {
    "id": "rv_ESP_061075_2195_33954_14460",
@@ -3814,7 +4288,9 @@
    "incidence_deg": 38.690173,
    "sub_solar_azimuth_deg": 167.150221,
    "chip_row": 33874,
-   "chip_col": 14380
+   "chip_col": 14380,
+   "sprite_x": 2560,
+   "sprite_y": 2080
   },
   {
    "id": "rv_ESP_062730_2210_19272_11450",
@@ -3830,7 +4306,9 @@
    "incidence_deg": 45.935141,
    "sub_solar_azimuth_deg": 171.197016,
    "chip_row": 19192,
-   "chip_col": 11370
+   "chip_col": 11370,
+   "sprite_x": 0,
+   "sprite_y": 2240
   },
   {
    "id": "rv_PSP_001410_2210_31740_21098",
@@ -3846,7 +4324,9 @@
    "incidence_deg": 49.260774,
    "sub_solar_azimuth_deg": 167.321421,
    "chip_row": 31660,
-   "chip_col": 21018
+   "chip_col": 21018,
+   "sprite_x": 160,
+   "sprite_y": 2240
   },
   {
    "id": "rv_ESP_072039_2190_30062_26220",
@@ -3862,7 +4342,9 @@
    "incidence_deg": 49.456959,
    "sub_solar_azimuth_deg": 168.308124,
    "chip_row": 29982,
-   "chip_col": 26140
+   "chip_col": 26140,
+   "sprite_x": 320,
+   "sprite_y": 2240
   },
   {
    "id": "rv_ESP_033963_2230_10712_12312",
@@ -3878,7 +4360,9 @@
    "incidence_deg": 42.599316,
    "sub_solar_azimuth_deg": 154.403506,
    "chip_row": 10632,
-   "chip_col": 12232
+   "chip_col": 12232,
+   "sprite_x": 480,
+   "sprite_y": 2240
   },
   {
    "id": "rv_ESP_062730_2210_17405_14129",
@@ -3894,7 +4378,9 @@
    "incidence_deg": 45.935141,
    "sub_solar_azimuth_deg": 171.197016,
    "chip_row": 17325,
-   "chip_col": 14049
+   "chip_col": 14049,
+   "sprite_x": 640,
+   "sprite_y": 2240
   },
   {
    "id": "rv_ESP_033963_2230_15360_9214",
@@ -3910,7 +4396,9 @@
    "incidence_deg": 42.599316,
    "sub_solar_azimuth_deg": 154.403506,
    "chip_row": 15280,
-   "chip_col": 9134
+   "chip_col": 9134,
+   "sprite_x": 800,
+   "sprite_y": 2240
   },
   {
    "id": "rv_ESP_055146_2220_6504_3067",
@@ -3926,7 +4414,9 @@
    "incidence_deg": 59.282225,
    "sub_solar_azimuth_deg": 157.046699,
    "chip_row": 6424,
-   "chip_col": 2987
+   "chip_col": 2987,
+   "sprite_x": 960,
+   "sprite_y": 2240
   },
   {
    "id": "rv_ESP_046707_2220_24543_9650",
@@ -3942,7 +4432,9 @@
    "incidence_deg": 62.425979,
    "sub_solar_azimuth_deg": 149.2239,
    "chip_row": 24463,
-   "chip_col": 9570
+   "chip_col": 9570,
+   "sprite_x": 1120,
+   "sprite_y": 2240
   },
   {
    "id": "rv_ESP_035928_2195_15472_13579",
@@ -3958,7 +4450,9 @@
    "incidence_deg": 44.825507,
    "sub_solar_azimuth_deg": 175.831843,
    "chip_row": 15392,
-   "chip_col": 13499
+   "chip_col": 13499,
+   "sprite_x": 1280,
+   "sprite_y": 2240
   },
   {
    "id": "rv_ESP_035651_2210_10238_17896",
@@ -3974,7 +4468,9 @@
    "incidence_deg": 42.731701,
    "sub_solar_azimuth_deg": 173.83789,
    "chip_row": 10158,
-   "chip_col": 17816
+   "chip_col": 17816,
+   "sprite_x": 1440,
+   "sprite_y": 2240
   },
   {
    "id": "rv_ESP_061075_2195_34446_4630",
@@ -3990,7 +4486,9 @@
    "incidence_deg": 38.690173,
    "sub_solar_azimuth_deg": 167.150221,
    "chip_row": 34366,
-   "chip_col": 4550
+   "chip_col": 4550,
+   "sprite_x": 1600,
+   "sprite_y": 2240
   },
   {
    "id": "rv_ESP_016287_2205_57113_28159",
@@ -4006,7 +4504,9 @@
    "incidence_deg": 43.164773,
    "sub_solar_azimuth_deg": 157.184777,
    "chip_row": 57033,
-   "chip_col": 28079
+   "chip_col": 28079,
+   "sprite_x": 1760,
+   "sprite_y": 2240
   },
   {
    "id": "rv_ESP_035928_2195_1867_11515",
@@ -4022,7 +4522,9 @@
    "incidence_deg": 44.825507,
    "sub_solar_azimuth_deg": 175.831843,
    "chip_row": 1787,
-   "chip_col": 11435
+   "chip_col": 11435,
+   "sprite_x": 1920,
+   "sprite_y": 2240
   },
   {
    "id": "rv_ESP_072039_2190_2116_18486",
@@ -4038,7 +4540,9 @@
    "incidence_deg": 49.456959,
    "sub_solar_azimuth_deg": 168.308124,
    "chip_row": 2036,
-   "chip_col": 18406
+   "chip_col": 18406,
+   "sprite_x": 2080,
+   "sprite_y": 2240
   },
   {
    "id": "rv_ESP_035651_2210_27800_3637",
@@ -4054,7 +4558,9 @@
    "incidence_deg": 42.731701,
    "sub_solar_azimuth_deg": 173.83789,
    "chip_row": 27720,
-   "chip_col": 3557
+   "chip_col": 3557,
+   "sprite_x": 2240,
+   "sprite_y": 2240
   },
   {
    "id": "rv_ESP_072039_2190_6519_3797",
@@ -4070,7 +4576,9 @@
    "incidence_deg": 49.456959,
    "sub_solar_azimuth_deg": 168.308124,
    "chip_row": 6439,
-   "chip_col": 3717
+   "chip_col": 3717,
+   "sprite_x": 2400,
+   "sprite_y": 2240
   },
   {
    "id": "rv_ESP_072039_2190_32446_8163",
@@ -4086,7 +4594,9 @@
    "incidence_deg": 49.456959,
    "sub_solar_azimuth_deg": 168.308124,
    "chip_row": 32366,
-   "chip_col": 8083
+   "chip_col": 8083,
+   "sprite_x": 2560,
+   "sprite_y": 2240
   },
   {
    "id": "rv_ESP_033653_2225_42690_19418",
@@ -4102,7 +4612,9 @@
    "incidence_deg": 42.510693,
    "sub_solar_azimuth_deg": 146.057748,
    "chip_row": 42610,
-   "chip_col": 19338
+   "chip_col": 19338,
+   "sprite_x": 0,
+   "sprite_y": 2400
   },
   {
    "id": "rv_ESP_055146_2220_22730_9057",
@@ -4118,7 +4630,9 @@
    "incidence_deg": 59.282225,
    "sub_solar_azimuth_deg": 157.046699,
    "chip_row": 22650,
-   "chip_col": 8977
+   "chip_col": 8977,
+   "sprite_x": 160,
+   "sprite_y": 2400
   },
   {
    "id": "rv_PSP_001410_2210_41341_5322",
@@ -4134,7 +4648,9 @@
    "incidence_deg": 49.260774,
    "sub_solar_azimuth_deg": 167.321421,
    "chip_row": 41261,
-   "chip_col": 5242
+   "chip_col": 5242,
+   "sprite_x": 320,
+   "sprite_y": 2400
   },
   {
    "id": "rv_ESP_033963_2230_47115_10464",
@@ -4150,7 +4666,9 @@
    "incidence_deg": 42.599316,
    "sub_solar_azimuth_deg": 154.403506,
    "chip_row": 47035,
-   "chip_col": 10384
+   "chip_col": 10384,
+   "sprite_x": 480,
+   "sprite_y": 2400
   },
   {
    "id": "rv_ESP_033165_2195_6376_4095",
@@ -4166,7 +4684,9 @@
    "incidence_deg": 45.973997,
    "sub_solar_azimuth_deg": 141.706756,
    "chip_row": 6296,
-   "chip_col": 4015
+   "chip_col": 4015,
+   "sprite_x": 640,
+   "sprite_y": 2400
   },
   {
    "id": "rv_PSP_001410_2210_41748_12778",
@@ -4182,7 +4702,9 @@
    "incidence_deg": 49.260774,
    "sub_solar_azimuth_deg": 167.321421,
    "chip_row": 41668,
-   "chip_col": 12698
+   "chip_col": 12698,
+   "sprite_x": 800,
+   "sprite_y": 2400
   },
   {
    "id": "rv_ESP_035928_2195_8940_10448",
@@ -4198,7 +4720,9 @@
    "incidence_deg": 44.825507,
    "sub_solar_azimuth_deg": 175.831843,
    "chip_row": 8860,
-   "chip_col": 10368
+   "chip_col": 10368,
+   "sprite_x": 960,
+   "sprite_y": 2400
   },
   {
    "id": "rv_ESP_061075_2195_39900_17332",
@@ -4214,7 +4738,9 @@
    "incidence_deg": 38.690173,
    "sub_solar_azimuth_deg": 167.150221,
    "chip_row": 39820,
-   "chip_col": 17252
+   "chip_col": 17252,
+   "sprite_x": 1120,
+   "sprite_y": 2400
   },
   {
    "id": "rv_ESP_042618_2210_34973_9725",
@@ -4230,7 +4756,9 @@
    "incidence_deg": 40.893554,
    "sub_solar_azimuth_deg": 149.665779,
    "chip_row": 34893,
-   "chip_col": 9645
+   "chip_col": 9645,
+   "sprite_x": 1280,
+   "sprite_y": 2400
   },
   {
    "id": "rv_ESP_036884_2175_16444_9219",
@@ -4246,7 +4774,9 @@
    "incidence_deg": 53.265769,
    "sub_solar_azimuth_deg": 170.672831,
    "chip_row": 16364,
-   "chip_col": 9139
+   "chip_col": 9139,
+   "sprite_x": 1440,
+   "sprite_y": 2400
   },
   {
    "id": "rv_ESP_072039_2190_10534_3695",
@@ -4262,7 +4792,9 @@
    "incidence_deg": 49.456959,
    "sub_solar_azimuth_deg": 168.308124,
    "chip_row": 10454,
-   "chip_col": 3615
+   "chip_col": 3615,
+   "sprite_x": 1600,
+   "sprite_y": 2400
   },
   {
    "id": "rv_ESP_055146_2220_24854_10624",
@@ -4278,7 +4810,9 @@
    "incidence_deg": 59.282225,
    "sub_solar_azimuth_deg": 157.046699,
    "chip_row": 24774,
-   "chip_col": 10544
+   "chip_col": 10544,
+   "sprite_x": 1760,
+   "sprite_y": 2400
   },
   {
    "id": "rv_ESP_016287_2205_5118_18922",
@@ -4294,7 +4828,9 @@
    "incidence_deg": 43.164773,
    "sub_solar_azimuth_deg": 157.184777,
    "chip_row": 5038,
-   "chip_col": 18842
+   "chip_col": 18842,
+   "sprite_x": 1920,
+   "sprite_y": 2400
   },
   {
    "id": "rv_ESP_033963_2230_32528_20960",
@@ -4310,7 +4846,9 @@
    "incidence_deg": 42.599316,
    "sub_solar_azimuth_deg": 154.403506,
    "chip_row": 32448,
-   "chip_col": 20880
+   "chip_col": 20880,
+   "sprite_x": 2080,
+   "sprite_y": 2400
   },
   {
    "id": "rv_ESP_033165_2195_20075_23357",
@@ -4326,7 +4864,9 @@
    "incidence_deg": 45.973997,
    "sub_solar_azimuth_deg": 141.706756,
    "chip_row": 19995,
-   "chip_col": 23277
+   "chip_col": 23277,
+   "sprite_x": 2240,
+   "sprite_y": 2400
   },
   {
    "id": "rv_ESP_033653_2225_51441_23533",
@@ -4342,7 +4882,9 @@
    "incidence_deg": 42.510693,
    "sub_solar_azimuth_deg": 146.057748,
    "chip_row": 51361,
-   "chip_col": 23453
+   "chip_col": 23453,
+   "sprite_x": 2400,
+   "sprite_y": 2400
   },
   {
    "id": "rv_PSP_001410_2210_15404_10874",
@@ -4358,7 +4900,9 @@
    "incidence_deg": 49.260774,
    "sub_solar_azimuth_deg": 167.321421,
    "chip_row": 15324,
-   "chip_col": 10794
+   "chip_col": 10794,
+   "sprite_x": 2560,
+   "sprite_y": 2400
   },
   {
    "id": "rv_ESP_033653_2225_9408_21290",
@@ -4374,7 +4918,9 @@
    "incidence_deg": 42.510693,
    "sub_solar_azimuth_deg": 146.057748,
    "chip_row": 9328,
-   "chip_col": 21210
+   "chip_col": 21210,
+   "sprite_x": 0,
+   "sprite_y": 2560
   },
   {
    "id": "rv_ESP_035862_2195_33936_24078",
@@ -4390,7 +4936,9 @@
    "incidence_deg": 43.17728,
    "sub_solar_azimuth_deg": 174.915736,
    "chip_row": 33856,
-   "chip_col": 23998
+   "chip_col": 23998,
+   "sprite_x": 160,
+   "sprite_y": 2560
   },
   {
    "id": "rv_ESP_035651_2210_14302_9920",
@@ -4406,7 +4954,9 @@
    "incidence_deg": 42.731701,
    "sub_solar_azimuth_deg": 173.83789,
    "chip_row": 14222,
-   "chip_col": 9840
+   "chip_col": 9840,
+   "sprite_x": 320,
+   "sprite_y": 2560
   },
   {
    "id": "rv_ESP_035651_2210_30494_11977",
@@ -4422,7 +4972,9 @@
    "incidence_deg": 42.731701,
    "sub_solar_azimuth_deg": 173.83789,
    "chip_row": 30414,
-   "chip_col": 11897
+   "chip_col": 11897,
+   "sprite_x": 480,
+   "sprite_y": 2560
   },
   {
    "id": "rv_ESP_028531_2205_61408_12908",
@@ -4438,7 +4990,9 @@
    "incidence_deg": 55.069277,
    "sub_solar_azimuth_deg": 157.885884,
    "chip_row": 61328,
-   "chip_col": 12828
+   "chip_col": 12828,
+   "sprite_x": 640,
+   "sprite_y": 2560
   },
   {
    "id": "rv_ESP_062730_2210_22304_3531",
@@ -4454,7 +5008,9 @@
    "incidence_deg": 45.935141,
    "sub_solar_azimuth_deg": 171.197016,
    "chip_row": 22224,
-   "chip_col": 3451
+   "chip_col": 3451,
+   "sprite_x": 800,
+   "sprite_y": 2560
   },
   {
    "id": "rv_ESP_028531_2205_15616_22227",
@@ -4470,7 +5026,9 @@
    "incidence_deg": 55.069277,
    "sub_solar_azimuth_deg": 157.885884,
    "chip_row": 15536,
-   "chip_col": 22147
+   "chip_col": 22147,
+   "sprite_x": 960,
+   "sprite_y": 2560
   },
   {
    "id": "rv_ESP_042618_2210_34158_22829",
@@ -4486,7 +5044,9 @@
    "incidence_deg": 40.893554,
    "sub_solar_azimuth_deg": 149.665779,
    "chip_row": 34078,
-   "chip_col": 22749
+   "chip_col": 22749,
+   "sprite_x": 1120,
+   "sprite_y": 2560
   },
   {
    "id": "rv_ESP_080745_2240_21475_23165",
@@ -4502,7 +5062,9 @@
    "incidence_deg": 49.81709,
    "sub_solar_azimuth_deg": 165.718537,
    "chip_row": 21395,
-   "chip_col": 23085
+   "chip_col": 23085,
+   "sprite_x": 1280,
+   "sprite_y": 2560
   },
   {
    "id": "rv_ESP_080745_2240_19190_9271",
@@ -4518,7 +5080,9 @@
    "incidence_deg": 49.81709,
    "sub_solar_azimuth_deg": 165.718537,
    "chip_row": 19110,
-   "chip_col": 9191
+   "chip_col": 9191,
+   "sprite_x": 1440,
+   "sprite_y": 2560
   },
   {
    "id": "rv_ESP_035651_2210_5553_17381",
@@ -4534,7 +5098,9 @@
    "incidence_deg": 42.731701,
    "sub_solar_azimuth_deg": 173.83789,
    "chip_row": 5473,
-   "chip_col": 17301
+   "chip_col": 17301,
+   "sprite_x": 1600,
+   "sprite_y": 2560
   },
   {
    "id": "rv_ESP_035928_2195_26436_10959",
@@ -4550,7 +5116,9 @@
    "incidence_deg": 44.825507,
    "sub_solar_azimuth_deg": 175.831843,
    "chip_row": 26356,
-   "chip_col": 10879
+   "chip_col": 10879,
+   "sprite_x": 1760,
+   "sprite_y": 2560
   },
   {
    "id": "rv_ESP_046707_2220_10831_6501",
@@ -4566,7 +5134,9 @@
    "incidence_deg": 62.425979,
    "sub_solar_azimuth_deg": 149.2239,
    "chip_row": 10751,
-   "chip_col": 6421
+   "chip_col": 6421,
+   "sprite_x": 1920,
+   "sprite_y": 2560
   },
   {
    "id": "rv_ESP_042618_2210_18703_23284",
@@ -4582,7 +5152,9 @@
    "incidence_deg": 40.893554,
    "sub_solar_azimuth_deg": 149.665779,
    "chip_row": 18623,
-   "chip_col": 23204
+   "chip_col": 23204,
+   "sprite_x": 2080,
+   "sprite_y": 2560
   },
   {
    "id": "rv_ESP_080745_2240_12977_7324",
@@ -4598,7 +5170,9 @@
    "incidence_deg": 49.81709,
    "sub_solar_azimuth_deg": 165.718537,
    "chip_row": 12897,
-   "chip_col": 7244
+   "chip_col": 7244,
+   "sprite_x": 2240,
+   "sprite_y": 2560
   },
   {
    "id": "rv_ESP_055146_2220_9227_9458",
@@ -4614,7 +5188,9 @@
    "incidence_deg": 59.282225,
    "sub_solar_azimuth_deg": 157.046699,
    "chip_row": 9147,
-   "chip_col": 9378
+   "chip_col": 9378,
+   "sprite_x": 2400,
+   "sprite_y": 2560
   },
   {
    "id": "rv_ESP_046707_2220_13690_9702",
@@ -4630,7 +5206,10 @@
    "incidence_deg": 62.425979,
    "sub_solar_azimuth_deg": 149.2239,
    "chip_row": 13610,
-   "chip_col": 9622
+   "chip_col": 9622,
+   "sprite_x": 2560,
+   "sprite_y": 2560
   }
- ]
+ ],
+ "sprite": "sprite.png"
 }
